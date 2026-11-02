@@ -20,6 +20,13 @@ jobs:
       - name: Build the app
         run: ./gradlew assembleCcc39c3
 
+      - name: Verify VERSION.TXT is up to date
+        run: |
+          git diff --exit-code -- VERSION.TXT || {
+            echo "::error file=VERSION.TXT::VERSION.TXT is outdated. Build the app locally and commit the updated file."
+            exit 1
+          }
+
       - name: Unit Tests
         run: ./gradlew testDebugUnitTest testCcc39c3DebugUnitTest assembleCcc39c3Debug lintAnalyzeCcc39c3Debug
 

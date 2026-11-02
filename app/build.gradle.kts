@@ -1,5 +1,6 @@
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.android.build.api.dsl.ApplicationProductFlavor
+import com.android.build.api.variant.VariantOutputConfiguration
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -22,6 +23,14 @@ val unitTestMaxParallelForks = maxOf(1, Runtime.getRuntime().availableProcessors
 
 apply(from = "../gradle/sonarqube.gradle")
 
+val versionMajor = 1
+val versionMinor = 78
+val versionPatch = 0
+
+require(versionMajor in 0..99) { "versionMajor must be in 0..99 but is $versionMajor." }
+require(versionMinor in 0..99) { "versionMinor must be in 0..99 but is $versionMinor." }
+require(versionPatch in 0..9) { "versionPatch must be in 0..9 but is $versionPatch." }
+
 android {
     namespace = "nerd.tuxmobil.fahrplan.congress"
 
@@ -29,8 +38,8 @@ android {
     buildToolsVersion = config.versions.build.tools.get()
 
     defaultConfig {
-        versionCode = 122
-        versionName = "1.78.0"
+        versionCode = versionMajor * 100_000 + versionMinor * 1_000 + versionPatch * 100
+        versionName = "${versionMajor}.${versionMinor}.${versionPatch}"
         minSdk = config.versions.min.sdk.get().toInt()
         targetSdk = config.versions.target.sdk.get().toInt()
         base.archivesName = "Fahrplan-$versionName"
@@ -227,6 +236,104 @@ gradle.projectsEvaluated {
 
 configurations {
     maybeCreate("roborazziPluginRequiredDirectDeps")
+}
+
+// Keeps VERSION.TXT (read by F-Droid's update check) in sync with the build configuration.
+// Values are always taken from the release variant of the flavor, so that debug builds
+// do not write their "-DEBUG" version name suffix into the file.
+// The update runs before every build of the flavor (assemble, bundle, install, ...).
+// Multiple flavors may exist, but the build fails if flavors built together would write different values.
+val versionFileWriters = gradle.sharedServices.registerIfAbsent("versionFileWriters", VersionFileWriters::class) {}
+
+androidComponents {
+    finalizeDsl { extension ->
+        val flavorNames = extension.productFlavors.map { it.name }.ifEmpty { listOf("") }
+        flavorNames.forEach { flavorName ->
+            tasks.register<UpdateVersionFileTask>(versionFileTaskName(flavorName)) {
+                group = "build"
+                description = "Writes version code and name of the ${flavorName}Release variant to VERSION.TXT."
+                this.flavorName.set(flavorName)
+                versionFile.set(rootProject.layout.projectDirectory.file("VERSION.TXT"))
+            }
+        }
+    }
+    onVariants { variant ->
+        val updateTask = tasks.named<UpdateVersionFileTask>(versionFileTaskName(variant.flavorName.orEmpty()))
+        if (variant.buildType == "release") {
+            val mainOutput = variant.outputs.firstOrNull { it.outputType == VariantOutputConfiguration.OutputType.SINGLE }
+                ?: variant.outputs.firstOrNull { it.outputType == VariantOutputConfiguration.OutputType.UNIVERSAL }
+                ?: variant.outputs.first()
+            updateTask.configure {
+                versionCode.set(mainOutput.versionCode)
+                versionName.set(mainOutput.versionName)
+            }
+        }
+        variant.lifecycleTasks.registerPreBuild(updateTask)
+    }
+}
+
+fun versionFileTaskName(flavorName: String) =
+    "update${flavorName.replaceFirstChar(Char::uppercase)}VersionFile"
+
+/**
+ * Remembers what each flavor writes to VERSION.TXT during one build,
+ * to detect flavors overwriting each other's values.
+ */
+abstract class VersionFileWriters : BuildService<BuildServiceParameters.None> {
+
+    private val contentByFlavor = mutableMapOf<String, String>()
+
+    @Synchronized
+    fun register(flavorName: String, content: String) {
+        contentByFlavor[flavorName] = content
+        if (contentByFlavor.values.distinct().size > 1) {
+            val details = contentByFlavor.entries.joinToString("; ") { (flavor, text) ->
+                "$flavor: ${text.trim().replace("\n", ", ")}"
+            }
+            throw GradleException(
+                "Flavors built together would write different values to VERSION.TXT ($details). " +
+                    "Build only one flavor at a time, e.g. via assemble<Flavor>Release."
+            )
+        }
+    }
+}
+
+abstract class UpdateVersionFileTask : DefaultTask() {
+
+    @get:Input
+    abstract val flavorName: Property<String>
+
+    // Not present if the release variant is disabled. Then the task is skipped.
+    @get:Input
+    @get:Optional
+    abstract val versionCode: Property<Int>
+
+    @get:Input
+    @get:Optional
+    abstract val versionName: Property<String>
+
+    @get:OutputFile
+    abstract val versionFile: RegularFileProperty
+
+    @get:ServiceReference("versionFileWriters")
+    abstract val writers: Property<VersionFileWriters>
+
+    init {
+        onlyIf("release variant values are present") { versionCode.isPresent && versionName.isPresent }
+        // Always run, so that every flavor of the build is checked against the others.
+        outputs.upToDateWhen { false }
+    }
+
+    @TaskAction
+    fun update() {
+        val file = versionFile.get().asFile
+        val content = "versioncode=${versionCode.get()}\nversionname=${versionName.get()}\n"
+        writers.get().register(flavorName.get(), content)
+        if (!file.exists() || file.readText() != content) {
+            file.writeText(content)
+            logger.lifecycle("Updated ${file.name}: ${content.trim().replace("\n", ", ")}")
+        }
+    }
 }
 
 dependencies {

@@ -98,3 +98,6 @@ script:
   - sudo rm -rf /home/travis/.gradle/caches/transforms-*
 
   - ./gradlew testDebugUnitTest testCcc39c3DebugUnitTest assembleCcc39c3Debug
+
+  # Fail if the build updated VERSION.TXT, i.e. the committed file is outdated
+  - git diff --exit-code -- VERSION.TXT || { echo "VERSION.TXT is outdated. Build the app locally and commit the updated file."; false; }
