@@ -22,6 +22,14 @@ val unitTestMaxParallelForks = maxOf(1, Runtime.getRuntime().availableProcessors
 
 apply(from = "../gradle/sonarqube.gradle")
 
+val versionMajor = 1
+val versionMinor = 78
+val versionPatch = 0
+
+require(versionMajor in 0..99) { "versionMajor must be in 0..99 but is $versionMajor." }
+require(versionMinor in 0..99) { "versionMinor must be in 0..99 but is $versionMinor." }
+require(versionPatch in 0..9) { "versionPatch must be in 0..9 but is $versionPatch." }
+
 android {
     namespace = "nerd.tuxmobil.fahrplan.congress"
 
@@ -29,8 +37,8 @@ android {
     buildToolsVersion = config.versions.build.tools.get()
 
     defaultConfig {
-        versionCode = 122
-        versionName = "1.78.0"
+        versionCode = versionMajor * 100_000 + versionMinor * 1_000 + versionPatch * 100
+        versionName = "${versionMajor}.${versionMinor}.${versionPatch}"
         minSdk = config.versions.min.sdk.get().toInt()
         targetSdk = config.versions.target.sdk.get().toInt()
         base.archivesName = "Fahrplan-$versionName"
