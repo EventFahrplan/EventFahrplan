@@ -24,19 +24,22 @@ public class FahrplanParser {
     @NonNull
     private final Logging logging;
 
+    private final boolean useLegacySessionId;
+
     @Nullable
     private ParserTask task;
 
     @NonNull
     private OnParseCompleteListener listener;
 
-    public FahrplanParser(@NonNull Logging logging) {
+    public FahrplanParser(@NonNull Logging logging, boolean useLegacySessionId) {
         this.logging = logging;
+        this.useLegacySessionId = useLegacySessionId;
         task = null;
     }
 
     public void parse(@NonNull String fahrplan, @NonNull HttpHeader httpHeader) {
-        task = new ParserTask(logging, listener);
+        task = new ParserTask(logging, useLegacySessionId, listener);
         task.execute(fahrplan, httpHeader.getETag(), httpHeader.getLastModified());
     }
 

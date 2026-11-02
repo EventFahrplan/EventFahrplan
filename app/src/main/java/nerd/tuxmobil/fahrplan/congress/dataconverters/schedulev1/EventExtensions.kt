@@ -13,8 +13,9 @@ fun Event.toSessionNetworkModel(
     day: Day,
     roomGuid: String,
     roomIndex: Int,
+    useLegacySessionId: Boolean,
 ) = SessionNetworkModel(
-    sessionId = id.toString(),
+    sessionId = if (useLegacySessionId) id.toString() else guid.toString(),
     sessionGuid = guid.toString(),
     dayIndex = day.index,
     dateText = day.date.toString(),

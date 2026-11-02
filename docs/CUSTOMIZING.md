@@ -57,18 +57,19 @@ what you need to customize your app.
 3. Add a new product flavor in *app/build.gradle.kts* e.g. `awesome2021` and the corresponding folder e.g. `app/src/awesome2021`
 4. Configure all required properties in your flavor (`applicationId`, `versionName`, `buildConfigField`, `resValue`)
 5. Configure the `SCHEDULE_URL` and `SCHEDULE_FILE_FORMAT` `buildConfigField` properties in your flavor. The latter currently allows the following values: `schedule_v1_xml`, `schedule_v1_json`, `schedule_v2_json`.
-6. Enable showing the app disclaimer via `SHOW_APP_DISCLAIMER` to acknowledge its origin in your flavor
-7. Add a new signing config in `app/gradle.properties`
-8. Customize texts for the languages which you want to offer (`values/strings.xml`, `values-de/strings.xml`, ...) in your flavor to overwrite `main`, see placeholders in `app/src/main/res/values/strings_placeholders.xml`
-9. Add the name/s (and website/s) of the authors of the logo(s) in `copyright_logo`
-10. Add track resource names in `res/xml/track_resource_names.xml` in your flavor
-11. Customize track colors in `res/values/colors_congress.xml` in your flavor - brighter colors in `res/values`, darker colors `res/values-night`
-12. Customize app colors in `res/values/colors.xml` in your flavor - good default colors are defined in `app/src/main`
-13. Verify colors both in light and dark modes
-14. Add a launcher icon in different resolutions as `res/drawable/ic_launcher_foreground.xml`, `res/mipmap-[...]/ic_launcher.webp`, `ic_launcher_background` color in your flavor to overwrite `main`
-15. Add a notification icon in different resolutions as `res/drawable-[...]/ic_notification.png` in your flavor to overwrite `main`
-16. Add an about dialog logo as `res/drawable/dialog_logo.xml` and `res/drawable-night/dialog_logo.xml` in your flavor to overwrite `main`
-17. Customize bell and video recording icons in `res/drawable/` (optional) in your flavor
+6. Configure with `USE_LEGACY_SESSION_ID_INSTEAD_OF_GUID` if the legacy `id` or the `guid` property should be taken as a reference to identify sessions uniquely. Do not change this config field for an update of an existing app with user data.
+7. Enable showing the app disclaimer via `SHOW_APP_DISCLAIMER` to acknowledge its origin in your flavor
+8. Add a new signing config in `app/gradle.properties`
+9. Customize texts for the languages which you want to offer (`values/strings.xml`, `values-de/strings.xml`, ...) in your flavor to overwrite `main`, see placeholders in `app/src/main/res/values/strings_placeholders.xml`
+10. Add the name/s (and website/s) of the authors of the logo(s) in `copyright_logo`
+11. Add track resource names in `res/xml/track_resource_names.xml` in your flavor
+12. Customize track colors in `res/values/colors_congress.xml` in your flavor - brighter colors in `res/values`, darker colors `res/values-night`
+13. Customize app colors in `res/values/colors.xml` in your flavor - good default colors are defined in `app/src/main`
+14. Verify colors both in light and dark modes
+15. Add a launcher icon in different resolutions as `res/drawable/ic_launcher_foreground.xml`, `res/mipmap-[...]/ic_launcher.webp`, `ic_launcher_background` color in your flavor to overwrite `main`
+16. Add a notification icon in different resolutions as `res/drawable-[...]/ic_notification.png` in your flavor to overwrite `main`
+17. Add an about dialog logo as `res/drawable/dialog_logo.xml` and `res/drawable-night/dialog_logo.xml` in your flavor to overwrite `main`
+18. Customize bell and video recording icons in `res/drawable/` (optional) in your flavor
 
 ### 3.1. Customizing illustrations shown at empty screens
 

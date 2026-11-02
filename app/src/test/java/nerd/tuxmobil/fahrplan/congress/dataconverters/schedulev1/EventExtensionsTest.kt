@@ -10,6 +10,8 @@ import info.metadude.kotlin.library.schedule.v1.models.Link
 import info.metadude.kotlin.library.schedule.v1.models.Person
 import info.metadude.kotlin.library.schedule.v1.models.Room
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 import org.threeten.bp.LocalDate
 import org.threeten.bp.LocalTime
 import org.threeten.bp.OffsetDateTime
@@ -66,6 +68,7 @@ class EventExtensionsTest {
             day = day,
             roomGuid = room.guid.toString(),
             roomIndex = 7,
+            useLegacySessionId = true,
         )
 
         assertThat(session.sessionId).isEqualTo("4711")
@@ -94,6 +97,35 @@ class EventExtensionsTest {
         assertThat(session.slug).isEqualTo("session-slug")
         assertThat(session.recordingLicense).isEqualTo("CC-BY")
         assertThat(session.recordingOptOut).isTrue()
+    }
+
+    @ParameterizedTest(name = "useLegacySessionId = {0} -> sessionId = {1}")
+    @CsvSource(
+        "true, 4711",
+        "false, 00000000-0000-0000-0000-000000000123",
+    )
+    fun `toSessionNetworkModel uses id or guid as session id`(useLegacySessionId: Boolean, expectedSessionId: String) {
+        val event = eventOf(
+            id = 4711,
+            guid = "00000000-0000-0000-0000-000000000123",
+            startsAt = OffsetDateTime.parse("2025-12-27T09:30:00+01:00"),
+            startsAtHourMinute = LocalTime.of(9, 30),
+        )
+        val day = dayOf(
+            index = 1,
+            date = LocalDate.parse("2025-12-27"),
+            startsAt = OffsetDateTime.parse("2025-12-27T06:00:00+01:00"),
+            endsAt = OffsetDateTime.parse("2025-12-28T06:00:00+01:00"),
+        )
+        val session = event.toSessionNetworkModel(
+            day = day,
+            roomGuid = "",
+            roomIndex = 0,
+            useLegacySessionId = useLegacySessionId,
+        )
+
+        assertThat(session.sessionId).isEqualTo(expectedSessionId)
+        assertThat(session.sessionGuid).isEqualTo("00000000-0000-0000-0000-000000000123")
     }
 
     private fun eventOf(

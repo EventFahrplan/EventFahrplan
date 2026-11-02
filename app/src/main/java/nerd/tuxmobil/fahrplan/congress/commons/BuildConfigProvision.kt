@@ -23,4 +23,5 @@ interface BuildConfigProvision {
     val serverBackendType: ServerBackendType
     val enableEngelsystemShifts: Boolean
     val enableChaosflixExport: Boolean
+    val useLegacySessionIdInsteadOfGuid: Boolean
 }

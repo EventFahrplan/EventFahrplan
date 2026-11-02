@@ -38,6 +38,7 @@ interface ScheduleSource {
             scheduleRepository: ScheduleRepository,
             scheduleSourceRepository: ScheduleSourceRepository,
             logging: Logging,
+            useLegacySessionId: Boolean,
         ): ScheduleSource = when (scheduleFileFormat) {
             SCHEDULE_V1_XML -> ScheduleV1XmlSource(
                 okHttpClient = okHttpClient,
@@ -50,6 +51,7 @@ interface ScheduleSource {
                 scheduleRepository = scheduleRepository,
                 scheduleSourceRepository = scheduleSourceRepository,
                 logging = logging,
+                useLegacySessionId = useLegacySessionId,
             )
 
             SCHEDULE_V2_JSON -> ScheduleV2JsonSource(

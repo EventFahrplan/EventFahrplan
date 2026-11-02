@@ -441,7 +441,10 @@ object AppRepository : SearchRepository,
             favoritesDatabaseRepository: FavoritesDatabaseRepository = FavoritesDatabaseRepository.get(context),
             sessionsDatabaseRepository: SessionsDatabaseRepository = SessionsDatabaseRepository.get(context, logging),
             metaDatabaseRepository: MetaDatabaseRepository = MetaDatabaseRepository.get(context),
-            scheduleNetworkRepository: ScheduleNetworkRepository = RealScheduleNetworkRepository(logging),
+            scheduleNetworkRepository: ScheduleNetworkRepository = RealScheduleNetworkRepository(
+                logging = logging,
+                useLegacySessionId = buildConfigProvision.useLegacySessionIdInsteadOfGuid,
+            ),
             scheduleRepository: ScheduleRepository = SimpleScheduleRepository(
                 callFactory = okHttpClient,
                 logging = { jsonElement, throwable -> logging.e(LOG_TAG, "Skipping: $jsonElement, $throwable") },
@@ -461,6 +464,7 @@ object AppRepository : SearchRepository,
                 scheduleRepository = scheduleRepository,
                 scheduleSourceRepository = this,
                 logging = logging,
+                useLegacySessionId = buildConfigProvision.useLegacySessionIdInsteadOfGuid,
             ),
     ) {
         this.logging = logging

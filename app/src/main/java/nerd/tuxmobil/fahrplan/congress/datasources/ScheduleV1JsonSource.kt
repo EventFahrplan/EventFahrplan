@@ -39,6 +39,7 @@ class ScheduleV1JsonSource(
     private val scheduleRepository: ScheduleRepository,
     private val scheduleSourceRepository: ScheduleSourceRepository,
     private val logging: Logging,
+    private val useLegacySessionId: Boolean,
 ) : ScheduleSource {
 
     private companion object {
@@ -91,7 +92,7 @@ class ScheduleV1JsonSource(
                         responseLastModifiedAt = state.responseLastModifiedAt,
                     ).validate()
                     scheduleSourceRepository.updateMeta(newMeta.toMetaDatabaseModel())
-                    scheduleSourceRepository.updateSessions(state.scheduleV1.toSessionsNetworkModel())
+                    scheduleSourceRepository.updateSessions(state.scheduleV1.toSessionsNetworkModel(useLegacySessionId))
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {

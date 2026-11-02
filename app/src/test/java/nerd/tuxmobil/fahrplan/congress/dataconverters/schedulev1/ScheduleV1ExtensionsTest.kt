@@ -104,7 +104,7 @@ class ScheduleV1ExtensionsTest {
             ),
         )
 
-        val sessions = scheduleV1Of(conference).toSessionsNetworkModel()
+        val sessions = scheduleV1Of(conference).toSessionsNetworkModel(useLegacySessionId = true)
 
         assertThat(sessions.map { it.sessionId }).isEqualTo(listOf("2", "1"))
         assertThat(sessions.map { it.roomName }).isEqualTo(listOf("Hall 2", "Hall 1"))

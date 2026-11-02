@@ -27,7 +27,9 @@ fun ScheduleV1.toMetaNetworkModel(
     version = schedule.version,
 )
 
-fun ScheduleV1.toSessionsNetworkModel(): List<SessionNetworkModel> {
+fun ScheduleV1.toSessionsNetworkModel(
+    useLegacySessionId: Boolean,
+): List<SessionNetworkModel> {
     val conference = schedule.conference
     val roomIndexByRoomName = conference.toRoomIndexByRoomName()
     val roomGuidByRoomName = conference.rooms.associate { it.name to it.guid.toString() }
@@ -40,6 +42,7 @@ fun ScheduleV1.toSessionsNetworkModel(): List<SessionNetworkModel> {
                     day = day,
                     roomGuid = roomGuid,
                     roomIndex = roomIndex,
+                    useLegacySessionId = useLegacySessionId,
                 )
             }
         }

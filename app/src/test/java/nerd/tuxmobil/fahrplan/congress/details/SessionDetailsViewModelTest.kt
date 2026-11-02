@@ -812,6 +812,7 @@ class SessionDetailsViewModelTest {
         override val serverBackendType: ServerBackendType = PRETALX
         override val enableEngelsystemShifts: Boolean = false
         override val enableChaosflixExport: Boolean = false
+        override val useLegacySessionIdInsteadOfGuid: Boolean = false
     }
 
 }

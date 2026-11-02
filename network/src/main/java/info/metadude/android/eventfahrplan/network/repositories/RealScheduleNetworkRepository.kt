@@ -12,11 +12,12 @@ import okhttp3.OkHttpClient
 class RealScheduleNetworkRepository(
 
     logging: Logging,
+    useLegacySessionId: Boolean,
 
 ) : ScheduleNetworkRepository {
 
     private val fetcher = FetchFahrplan(logging)
-    private val parser = FahrplanParser(logging)
+    private val parser = FahrplanParser(logging, useLegacySessionId)
 
     override fun fetchSchedule(okHttpClient: OkHttpClient,
                                url: String,
