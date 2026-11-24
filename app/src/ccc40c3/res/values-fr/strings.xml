@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Programme du 40C3</string>
+    <string name="app_hardcoded_subtitle">
+        27–30 décembre 2026, Messe Hamburg
+    </string>
+    <string name="copyright_logo">
+        <![CDATA[40C3 conçu par <a href="https://mcgraw.club">mcgraw</a>, CC0]]>
+    </string>
+    <string name="about_logo_content_description">
+        Logo du 40C3 : un cube géométrique intégrant un œil stylisé et le texte 40C3
+    </string>
+</resources>
