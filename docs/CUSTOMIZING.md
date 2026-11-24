@@ -59,7 +59,7 @@ what you need to customize your app.
 5. Configure the `SCHEDULE_URL` and `SCHEDULE_FILE_FORMAT` `buildConfigField` properties in your flavor. The latter currently allows the following values: `schedule_v1_xml`, `schedule_v1_json`, `schedule_v2_json`.
 6. Enable showing the app disclaimer via `SHOW_APP_DISCLAIMER` to acknowledge its origin in your flavor
 7. Add a new signing config in `app/gradle.properties`
-8. Customize texts for the languages which you want to offer (`values/strings.xml`, `values-de/strings.xml`, ...) in your flavor
+8. Customize texts for the languages which you want to offer (`values/strings.xml`, `values-de/strings.xml`, ...) in your flavor to overwrite `main`, see placeholders in `app/src/main/res/values/strings_placeholders.xml`
 9. Add the name/s (and website/s) of the authors of the logo(s) in `copyright_logo`
 10. Add track resource names in `res/xml/track_resource_names.xml` in your flavor
 11. Customize track colors in `res/values/colors_congress.xml` in your flavor - brighter colors in `res/values`, darker colors `res/values-night`
