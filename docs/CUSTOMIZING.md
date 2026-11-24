@@ -65,7 +65,7 @@ what you need to customize your app.
 11. Customize track colors in `res/values/colors_congress.xml` in your flavor - brighter colors in `res/values`, darker colors `res/values-night`
 12. Customize app colors in `res/values/colors.xml` in your flavor - good default colors are defined in `app/src/main`
 13. Verify colors both in light and dark modes
-14. Add a launcher icon in different resolutions as `res/mipmap-[...]/ic_launcher.png` in your flavor
+14. Add a launcher icon in different resolutions as `res/drawable/ic_launcher_foreground.xml`, `res/mipmap-[...]/ic_launcher.webp`, `ic_launcher_background` color in your flavor to overwrite `main`
 15. Add a notification icon in different resolutions as `res/drawable-[...]/ic_notification.png` in your flavor to overwrite `main`
 16. Add an about dialog logo as `res/drawable/dialog_logo.xml` in your flavor
 17. Customize bell and video recording icons in `res/drawable/` (optional) in your flavor
