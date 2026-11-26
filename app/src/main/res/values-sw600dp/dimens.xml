@@ -1,5 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Copyright (C) 2010 Johan Nilsson <http://markupartist.com>
+<?xml version="1.0" encoding="utf-8"?><!-- Copyright (C) 2010 Johan Nilsson <http://markupartist.com>
 
      Licensed under the Apache License, Version 2.0 (the "License");
      you may not use this file except in compliance with the License.
@@ -14,9 +13,9 @@
      limitations under the License.
 -->
 <resources>
-    <item type="integer" name="max_cols">4</item>
-    <item type="integer" name="min_width_dip">160</item>
-    <item type="integer" name="room_title_size">16</item>
+    <item name="max_cols" type="integer">4</item>
+    <item name="min_width_dip" type="integer">160</item>
+    <item name="room_title_size" type="integer">16</item>
 
     <!-- Session details text sizes -->
     <dimen name="session_detailbar_text">14sp</dimen>

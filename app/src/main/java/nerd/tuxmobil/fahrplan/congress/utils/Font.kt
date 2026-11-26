@@ -6,9 +6,7 @@ package nerd.tuxmobil.fahrplan.congress.utils
 sealed class Font(val fileName: String) {
 
     sealed class Roboto(fileName: String) : Font(fileName) {
-
         data object Light : Roboto("Roboto-Light.ttf")
-
     }
 
 }
