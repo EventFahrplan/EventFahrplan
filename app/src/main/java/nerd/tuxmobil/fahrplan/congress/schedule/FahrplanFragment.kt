@@ -138,6 +138,7 @@ class FahrplanFragment : Fragment(), MenuProvider {
     private lateinit var inflater: LayoutInflater
     private lateinit var connectivityObserver: ConnectivityObserver
     private lateinit var roomTitleTypeFace: Typeface
+    private lateinit var timeTextTypeFace: Typeface
     private lateinit var viewModel: FahrplanViewModel
 
     private val logging = Logging.get()
@@ -211,7 +212,9 @@ class FahrplanFragment : Fragment(), MenuProvider {
 
         requireActivity().addMenuProvider(this, this, RESUMED)
         val context = requireContext()
-        roomTitleTypeFace = TypefaceFactory.getNewInstance(context).getTypeface(Font.Roboto.Light)
+        val typefaceFactory = TypefaceFactory.getNewInstance(context)
+        roomTitleTypeFace = typefaceFactory.getTypeface(Font.Roboto.Light)
+        timeTextTypeFace = typefaceFactory.getTypeface(Font.Roboto.Regular)
         connectivityObserver = ConnectivityObserver(context, onConnectionAvailable = {
             logging.d(LOG_TAG, "Network is available.")
             viewModel.onViewEvent(OnConnectionAvailable)
@@ -810,6 +813,7 @@ class FahrplanFragment : Fragment(), MenuProvider {
             val textColor = ContextCompat.getColor(timeTextView.context, textColorRes)
             timeTextView.requireViewByIdCompat<TextView>(R.id.schedule_time_column_time_text_view).apply {
                 text = titleText
+                typeface = timeTextTypeFace
                 setTextColor(textColor)
                 updateLayoutParams {
                     width = timeTextColumnLayoutWidth + timeTextColumnEdgeToEdge.leftWindowInset
