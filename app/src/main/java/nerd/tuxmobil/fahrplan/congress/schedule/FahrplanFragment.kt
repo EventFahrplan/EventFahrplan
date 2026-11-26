@@ -213,8 +213,14 @@ class FahrplanFragment : Fragment(), MenuProvider {
         requireActivity().addMenuProvider(this, this, RESUMED)
         val context = requireContext()
         val typefaceFactory = TypefaceFactory.getNewInstance(context)
-        roomTitleTypeFace = typefaceFactory.getTypeface(Font.Roboto.Light)
-        timeTextTypeFace = typefaceFactory.getTypeface(Font.Roboto.Regular)
+        @Suppress("KotlinConstantConditions", "SimplifyBooleanWithConstants")
+        if (BuildConfig.FLAVOR == "ccc40c3") {
+            roomTitleTypeFace = typefaceFactory.getTypeface(Font.Jersey.Normal)
+            timeTextTypeFace = typefaceFactory.getTypeface(Font.Hack.Regular)
+        } else {
+            roomTitleTypeFace = typefaceFactory.getTypeface(Font.Roboto.Light)
+            timeTextTypeFace = typefaceFactory.getTypeface(Font.Roboto.Regular)
+        }
         connectivityObserver = ConnectivityObserver(context, onConnectionAvailable = {
             logging.d(LOG_TAG, "Network is available.")
             viewModel.onViewEvent(OnConnectionAvailable)
@@ -739,7 +745,8 @@ class FahrplanFragment : Fragment(), MenuProvider {
                 updatePadding(right = paddingRight)
                 gravity = CENTER
                 typeface = roomTitleTypeFace
-                text = roomName
+                @Suppress("KotlinConstantConditions", "SimplifyBooleanWithConstants")
+                text = if (BuildConfig.FLAVOR == "ccc40c3") roomName.uppercase() else roomName
                 setTextColor(titleTextColor)
                 contentDescription = getString(R.string.session_list_item_room_content_description, roomName)
                 textSize = titleTextSize
