@@ -200,11 +200,11 @@ internal fun SessionDetailsContent(
 private val textLinkStyles: TextLinkStyles
     @Composable
     get() = TextLinkStyles(
-        style = TextStyle(
+        style = EventFahrplanTheme.typography.bodyLarge.copy(
             color = EventFahrplanTheme.colorScheme.textLink,
             textDecoration = TextDecoration.Underline,
         ).toSpanStyle(),
-        pressedStyle = TextStyle(
+        pressedStyle = EventFahrplanTheme.typography.bodyLarge.copy(
             background = EventFahrplanTheme.colorScheme.textLinkPressedBackground,
         ).toSpanStyle(),
     )
