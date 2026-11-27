@@ -2,4 +2,7 @@
 <resources>
     <item name="room_title_size" type="integer">18</item>
     <dimen name="schedule_time_column_text_size">10sp</dimen>
+    <dimen name="toolbar_title_text_size">28sp</dimen>
+    <dimen name="toolbar_menu_text_size">18sp</dimen>
+    <dimen name="toolbar_overflow_menu_text_size">14sp</dimen>
 </resources>
