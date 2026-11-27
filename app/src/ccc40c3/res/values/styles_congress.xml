@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="TextAppearance.Congress.Toolbar.Title" parent="TextAppearance.Widget.AppCompat.Toolbar.Title">
+        <item name="android:fontFamily">@font/jersey_10_latin_400_normal</item>
+        <item name="fontFamily">@font/jersey_10_latin_400_normal</item>
+        <item name="android:textSize">@dimen/toolbar_title_text_size</item>
+        <item name="android:letterSpacing">0.025</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="textAllCaps">true</item>
+    </style>
+
+    <style name="TextAppearance.Congress.PopupMenu.Large" parent="TextAppearance.AppCompat.Widget.PopupMenu.Large">
+        <item name="android:fontFamily">@font/hack_regular</item>
+        <item name="fontFamily">@font/hack_regular</item>
+        <item name="android:textSize">@dimen/toolbar_overflow_menu_text_size</item>
+    </style>
+
+    <style name="TextAppearance.Congress.PopupMenu.Small" parent="TextAppearance.AppCompat.Widget.PopupMenu.Small">
+        <item name="android:fontFamily">@font/hack_regular</item>
+        <item name="fontFamily">@font/hack_regular</item>
+        <item name="android:textSize">@dimen/toolbar_overflow_menu_text_size</item>
+    </style>
+
+    <style name="TextAppearance.Congress.DayMenu.Title" parent="TextAppearance.AppCompat.Widget.ActionBar.Title">
+        <item name="android:fontFamily">@font/hack_regular</item>
+        <item name="fontFamily">@font/hack_regular</item>
+        <item name="android:textSize">@dimen/toolbar_menu_text_size</item>
+    </style>
+
+    <style name="TextAppearance.Congress.DayMenu.Item" parent="TextAppearance.AppCompat.Widget.DropDownItem">
+        <item name="android:fontFamily">@font/hack_regular</item>
+        <item name="fontFamily">@font/hack_regular</item>
+        <item name="android:textSize">@dimen/toolbar_menu_text_size</item>
+    </style>
+
+</resources>
