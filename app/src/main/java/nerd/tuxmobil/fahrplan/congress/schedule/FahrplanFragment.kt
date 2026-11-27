@@ -138,6 +138,7 @@ class FahrplanFragment : Fragment(), MenuProvider {
     private lateinit var inflater: LayoutInflater
     private lateinit var connectivityObserver: ConnectivityObserver
     private lateinit var roomTitleTypeFace: Typeface
+    private var roomTitleLetterSpacing = 0f
     private lateinit var timeTextTypeFace: Typeface
     private lateinit var viewModel: FahrplanViewModel
 
@@ -216,6 +217,7 @@ class FahrplanFragment : Fragment(), MenuProvider {
         @Suppress("KotlinConstantConditions", "SimplifyBooleanWithConstants")
         if (BuildConfig.FLAVOR == "ccc40c3") {
             roomTitleTypeFace = typefaceFactory.getTypeface(Font.Jersey.Normal)
+            roomTitleLetterSpacing = 0.025f
             timeTextTypeFace = typefaceFactory.getTypeface(Font.Hack.Regular)
         } else {
             roomTitleTypeFace = typefaceFactory.getTypeface(Font.Roboto.Light)
@@ -745,6 +747,7 @@ class FahrplanFragment : Fragment(), MenuProvider {
                 updatePadding(right = paddingRight)
                 gravity = CENTER
                 typeface = roomTitleTypeFace
+                letterSpacing = roomTitleLetterSpacing
                 @Suppress("KotlinConstantConditions", "SimplifyBooleanWithConstants")
                 text = if (BuildConfig.FLAVOR == "ccc40c3") roomName.uppercase() else roomName
                 setTextColor(titleTextColor)
