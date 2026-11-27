@@ -540,17 +540,17 @@ private fun TextMarkdown(
             content = text,
             colors = LocalMarkdownColors.current,
             typography = markdownTypography(
-                h1 = TextStyle(
+                h1 = EventFahrplanTheme.typography.headlineLarge.copy(
                     fontSize = dimensionResource(R.dimen.session_details_headline1).toTextUnit(),
                     fontWeight = FontWeight.Bold,
                     textDecoration = TextDecoration.Underline,
                 ),
-                h2 = TextStyle(
+                h2 = EventFahrplanTheme.typography.headlineMedium.copy(
                     fontSize = dimensionResource(R.dimen.session_details_headline2).toTextUnit(),
                     fontWeight = FontWeight.Bold,
                     textDecoration = TextDecoration.Underline,
                 ),
-                h3 = TextStyle(
+                h3 = EventFahrplanTheme.typography.headlineSmall.copy(
                     fontSize = dimensionResource(R.dimen.session_details_headline3).toTextUnit(),
                     fontWeight = FontWeight.Bold,
                     textDecoration = TextDecoration.None,
