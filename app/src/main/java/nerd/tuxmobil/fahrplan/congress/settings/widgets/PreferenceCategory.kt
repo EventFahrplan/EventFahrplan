@@ -25,7 +25,7 @@ internal fun PreferenceCategory(
 
         Text(
             text = text,
-            style = EventFahrplanTheme.typography.titleSmall,
+            style = EventFahrplanTheme.typography.preferenceCategoryTitle,
             color = EventFahrplanTheme.colorScheme.primary,
             modifier = Modifier.padding(horizontal = PREFERENCE_HORIZONTAL_PADDING_DP.dp)
         )
