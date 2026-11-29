@@ -140,6 +140,8 @@ class FahrplanFragment : Fragment(), MenuProvider {
     private lateinit var roomTitleTypeFace: Typeface
     private var roomTitleLetterSpacing = 0f
     private lateinit var timeTextTypeFace: Typeface
+    private lateinit var noContentSubtitleTypeFace: Typeface
+    private lateinit var noContentTitleTypeFace: Typeface
     private lateinit var viewModel: FahrplanViewModel
 
     private val logging = Logging.get()
@@ -219,9 +221,13 @@ class FahrplanFragment : Fragment(), MenuProvider {
             roomTitleTypeFace = typefaceFactory.getTypeface(Font.Jersey.Normal)
             roomTitleLetterSpacing = 0.025f
             timeTextTypeFace = typefaceFactory.getTypeface(Font.Hack.Regular)
+            noContentTitleTypeFace = typefaceFactory.getTypeface(Font.Hack.Regular)
+            noContentSubtitleTypeFace = typefaceFactory.getTypeface(Font.Hack.Regular)
         } else {
             roomTitleTypeFace = typefaceFactory.getTypeface(Font.Roboto.Light)
             timeTextTypeFace = typefaceFactory.getTypeface(Font.Roboto.Regular)
+            noContentTitleTypeFace = typefaceFactory.getTypeface(Font.Roboto.Regular)
+            noContentSubtitleTypeFace = typefaceFactory.getTypeface(Font.Roboto.Regular)
         }
         connectivityObserver = ConnectivityObserver(context, onConnectionAvailable = {
             logging.d(LOG_TAG, "Network is available.")
@@ -272,7 +278,12 @@ class FahrplanFragment : Fragment(), MenuProvider {
         val timeTextColumn = view.requireViewByIdCompat<LinearLayout>(R.id.times_layout)
         timeTextColumnEdgeToEdge.applyInsets(view, timeTextColumn)
 
-        view.requireViewByIdCompat<View>(R.id.schedule_no_content_view).applyImeBottomPadding()
+        val noContentView = view.requireViewByIdCompat<View>(R.id.schedule_no_content_view)
+        noContentView.applyImeBottomPadding()
+        noContentView.requireViewByIdCompat<TextView>(R.id.schedule_no_content_title_view)
+            .setTypeface(noContentTitleTypeFace, Typeface.BOLD)
+        noContentView.requireViewByIdCompat<TextView>(R.id.schedule_no_content_subtitle_view)
+            .setTypeface(noContentSubtitleTypeFace, Typeface.NORMAL)
 
         view.requireViewByIdCompat<ComposeView>(R.id.alarm_time_picker_view)
             .setContent {
