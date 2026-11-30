@@ -41,7 +41,6 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.LinkInteractionListener
 import androidx.compose.ui.text.TextLinkStyles
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow.Companion.Visible
@@ -69,7 +68,6 @@ import nerd.tuxmobil.fahrplan.congress.designsystem.bars.NavigationBarProtection
 import nerd.tuxmobil.fahrplan.congress.designsystem.bars.StatusBarProtection
 import nerd.tuxmobil.fahrplan.congress.designsystem.buttons.ButtonBox
 import nerd.tuxmobil.fahrplan.congress.designsystem.icons.IconDecorative
-import nerd.tuxmobil.fahrplan.congress.designsystem.resources.floatResource
 import nerd.tuxmobil.fahrplan.congress.designsystem.screenstates.Loading
 import nerd.tuxmobil.fahrplan.congress.designsystem.templates.NavigationSection
 import nerd.tuxmobil.fahrplan.congress.designsystem.templates.NavigationSectionWithContent
@@ -200,11 +198,11 @@ internal fun SessionDetailsContent(
 private val textLinkStyles: TextLinkStyles
     @Composable
     get() = TextLinkStyles(
-        style = TextStyle(
+        style = EventFahrplanTheme.typography.bodyLarge.copy(
             color = EventFahrplanTheme.colorScheme.textLink,
             textDecoration = TextDecoration.Underline,
         ).toSpanStyle(),
-        pressedStyle = TextStyle(
+        pressedStyle = EventFahrplanTheme.typography.bodyLarge.copy(
             background = EventFahrplanTheme.colorScheme.textLinkPressedBackground,
         ).toSpanStyle(),
     )
@@ -232,7 +230,7 @@ fun SessionDetails(
                 verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.session_details_common_space_between_sections)),
             ) {
                 RoomState(showRoomState, roomStateMessage)
-                Title(title, showTitleBoxed)
+                Title(title)
                 Subtitle(subtitle)
                 Column(Modifier.padding(top = dimensionResource(R.dimen.session_details_extra_space_above_metadata))) {
                     SpeakerNamesAndLanguages(
@@ -304,27 +302,16 @@ private fun RoomState(showRoomState: Boolean, roomStateMessage: String) {
 @Composable
 private fun Title(
     property: SessionDetailsProperty<String>,
-    showBoxed: Boolean,
     modifier: Modifier = Modifier,
 ) {
     if (property.value.isNotEmpty()) {
-        val fontSize = dimensionResource(R.dimen.session_details_title).toTextUnit()
-        val multiplier = floatResource(R.dimen.session_details_title_line_spacing_multiplier)
-        val lineHeight = fontSize.times(multiplier)
-        val backgroundColor = if (showBoxed) EventFahrplanTheme.colorScheme.onBackground else Color.Transparent
-        val padding = if (showBoxed) 8.dp else 0.dp
-        val textColor = if (showBoxed) EventFahrplanTheme.colorScheme.background else EventFahrplanTheme.colorScheme.onBackground
-        TextSectionHeader(
+        Text(
             modifier = modifier
-                .background(backgroundColor)
-                .padding(padding)
                 .semantics {
                     contentDescription = property.contentDescription
                 },
             text = property.value,
-            color = textColor,
-            fontSize = fontSize,
-            lineHeight = lineHeight,
+            style = EventFahrplanTheme.typography.sessionDetailsTitle,
         )
     }
 }
@@ -540,17 +527,17 @@ private fun TextMarkdown(
             content = text,
             colors = LocalMarkdownColors.current,
             typography = markdownTypography(
-                h1 = TextStyle(
+                h1 = EventFahrplanTheme.typography.headlineLarge.copy(
                     fontSize = dimensionResource(R.dimen.session_details_headline1).toTextUnit(),
                     fontWeight = FontWeight.Bold,
                     textDecoration = TextDecoration.Underline,
                 ),
-                h2 = TextStyle(
+                h2 = EventFahrplanTheme.typography.headlineMedium.copy(
                     fontSize = dimensionResource(R.dimen.session_details_headline2).toTextUnit(),
                     fontWeight = FontWeight.Bold,
                     textDecoration = TextDecoration.Underline,
                 ),
-                h3 = TextStyle(
+                h3 = EventFahrplanTheme.typography.headlineSmall.copy(
                     fontSize = dimensionResource(R.dimen.session_details_headline3).toTextUnit(),
                     fontWeight = FontWeight.Bold,
                     textDecoration = TextDecoration.None,
@@ -742,14 +729,12 @@ private fun TextSectionHeader(
 private fun TextSectionHeader(
     text: String,
     modifier: Modifier = Modifier,
-    color: Color = Color.Unspecified,
     fontSize: TextUnit = TextUnit.Unspecified,
     lineHeight: TextUnit = TextUnit.Unspecified,
 ) {
     TextSection(
         modifier = modifier,
         text = text,
-        color = color,
         fontSize = fontSize,
         fontWeight = FontWeight.Bold,
         lineHeight = lineHeight,
@@ -777,7 +762,6 @@ private fun TextSection(
 private fun TextSection(
     text: String,
     modifier: Modifier = Modifier,
-    color: Color = Color.Unspecified,
     fontSize: TextUnit = TextUnit.Unspecified,
     fontWeight: FontWeight? = null,
     lineHeight: TextUnit = TextUnit.Unspecified,
@@ -785,7 +769,6 @@ private fun TextSection(
     Text(
         modifier = modifier,
         text = text,
-        color = color,
         fontSize = if (fontSize == TextUnit.Unspecified) dimensionResource(R.dimen.session_details_text).toTextUnit() else fontSize,
         fontWeight = fontWeight,
         lineHeight = lineHeight,

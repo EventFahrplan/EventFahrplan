@@ -48,7 +48,9 @@ This list is for your preparation. The specific folders and files are mentioned 
 
 ## 3. Your custom app step by step
 
-For some steps, the easiest approach is to copy and adapt configuration settings, folders and files from an existing flavor.
+The easiest approach is to start with a minimal product flavor. Default configuration settings (see `defaultConfig` in
+`app/build.gradle.kts`), strings, colors and graphics will be loaded from `app/src/main`. You can step by step overwrite
+what you need to customize your app.
 
 1. Fork the repository
 2. Create a new branch for your event, e.g. `awesome-event-2021`

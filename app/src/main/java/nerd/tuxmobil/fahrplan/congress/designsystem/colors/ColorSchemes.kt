@@ -36,7 +36,6 @@ internal fun darkColorScheme() = androidx.compose.material3.darkColorScheme(
     // Alarms screen
     sessionAlarmItemBellIconText = colorResource(R.color.session_alarm_item_bell_icon_text),
     // Session details screen
-    sessionDetailBarBackground = colorResource(R.color.session_detailbar_background),
     sessionDetailBarText = colorResource(R.color.session_detailbar_text),
     sessionDetailBarIcon = colorResource(R.color.session_detailbar_icon),
     sessionDetailsRoomStateInfoBackground = colorResource(R.color.session_details_room_state_info_background),
@@ -94,7 +93,6 @@ internal fun lightColorScheme() = androidx.compose.material3.lightColorScheme(
     // Alarms screen
     sessionAlarmItemBellIconText = colorResource(R.color.session_alarm_item_bell_icon_text),
     // Session details screen
-    sessionDetailBarBackground = colorResource(R.color.session_detailbar_background),
     sessionDetailBarText = colorResource(R.color.session_detailbar_text),
     sessionDetailBarIcon = colorResource(R.color.session_detailbar_icon),
     sessionDetailsRoomStateInfoBackground = colorResource(R.color.session_details_room_state_info_background),
@@ -141,7 +139,6 @@ private fun Material3ColorScheme.toColorScheme(
     appBarNavigationIcon: Color,
     appBarActionIcon: Color,
     sessionAlarmItemBellIconText: Color,
-    sessionDetailBarBackground: Color,
     sessionDetailBarText: Color,
     sessionDetailBarIcon: Color,
     sessionDetailsRoomStateInfoBackground: Color,
@@ -229,7 +226,6 @@ private fun Material3ColorScheme.toColorScheme(
         appBarNavigationIcon = appBarNavigationIcon,
         appBarActionIcon = appBarActionIcon,
         sessionAlarmItemBellIconText = sessionAlarmItemBellIconText,
-        sessionDetailBarBackground = sessionDetailBarBackground,
         sessionDetailBarText = sessionDetailBarText,
         sessionDetailBarIcon = sessionDetailBarIcon,
         sessionDetailsRoomStateInfoBackground = sessionDetailsRoomStateInfoBackground,

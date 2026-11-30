@@ -43,8 +43,6 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.Font
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow.Companion.Ellipsis
 import androidx.compose.ui.tooling.preview.Preview
@@ -396,11 +394,10 @@ private fun Title(
                     contentDescription = property.contentDescription
                 },
             text = property.value,
-            fontFamily = FontFamily(Font(R.font.roboto_condensed_medium)),
-            fontSize = dimensionResource(R.dimen.session_drawable_title).toTextUnit(),
             color = textColor,
             maxLines = property.maxLines,
             overflow = Ellipsis,
+            style = EventFahrplanTheme.typography.sessionCardTitle,
         )
     }
 }
@@ -419,11 +416,10 @@ private fun Subtitle(
                     contentDescription = property.contentDescription
                 },
             text = property.value,
-            fontFamily = FontFamily(Font(R.font.roboto_condensed_regular)),
-            fontSize = dimensionResource(R.dimen.session_drawable_subtitle).toTextUnit(),
             color = textColor,
             maxLines = 2,
             overflow = Ellipsis,
+            style = EventFahrplanTheme.typography.sessionCardSubtitle,
         )
     }
 }
@@ -450,11 +446,10 @@ private fun SpeakerNames(
                         contentDescription = property.contentDescription
                     },
                 text = property.value,
-                fontFamily = FontFamily(Font(R.font.roboto_condensed_regular)),
-                fontSize = dimensionResource(R.dimen.session_drawable_speakers).toTextUnit(),
                 color = textColor,
                 maxLines = 1,
                 overflow = Ellipsis,
+                style = EventFahrplanTheme.typography.sessionCardSpeakerNames,
             )
         }
     }
@@ -473,11 +468,10 @@ private fun Languages(
                     contentDescription = property.contentDescription
                 },
             text = "[${property.value}]",
-            fontFamily = FontFamily(Font(R.font.roboto_condensed_regular)),
-            fontSize = dimensionResource(R.dimen.session_drawable_languages).toTextUnit(),
             color = textColor,
             maxLines = 1,
             overflow = Ellipsis,
+            style = EventFahrplanTheme.typography.sessionCardLanguages,
         )
     }
 }
@@ -505,11 +499,10 @@ private fun TrackName(
             Text(
                 textAlign = TextAlign.Center,
                 text = property.value,
-                fontFamily = FontFamily(Font(R.font.roboto_condensed_medium)),
-                fontSize = dimensionResource(R.dimen.session_drawable_track).toTextUnit(),
                 color = EventFahrplanTheme.colorScheme.sessionCardTrackNameText,
                 maxLines = 1,
                 overflow = Ellipsis,
+                style = EventFahrplanTheme.typography.sessionCardTrackNames,
             )
         }
     }

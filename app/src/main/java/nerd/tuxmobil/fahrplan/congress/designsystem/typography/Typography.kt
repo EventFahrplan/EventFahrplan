@@ -25,7 +25,14 @@ data class Typography(
     val labelSmall: TextStyle,
 
     // App-specific
+    val preferenceCategoryTitle: TextStyle,
     val preferenceTitle: TextStyle,
+    val sessionCardTitle: TextStyle,
+    val sessionCardSubtitle: TextStyle,
+    val sessionCardSpeakerNames: TextStyle,
+    val sessionCardLanguages: TextStyle,
+    val sessionCardTrackNames: TextStyle,
+    val sessionDetailsTitle: TextStyle,
 )
 
 fun Typography.toMaterial3Typography(): Material3Typography {

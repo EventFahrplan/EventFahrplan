@@ -15,7 +15,4 @@
     <color name="schedule_horizontal_time_line">#4dffffff</color>
     <color name="schedule_room_name_header_text">@color/colorAccent</color>
 
-    <!-- Session details -->
-    <color name="session_detailbar_background">#2E2E2E</color>
-
 </resources>
