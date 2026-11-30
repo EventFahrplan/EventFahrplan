@@ -32,6 +32,7 @@ data class Typography(
     val sessionCardSpeakerNames: TextStyle,
     val sessionCardLanguages: TextStyle,
     val sessionCardTrackNames: TextStyle,
+    val sessionDetailsTitle: TextStyle,
 )
 
 fun Typography.toMaterial3Typography(): Material3Typography {

@@ -7,7 +7,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration.Companion.None
 import androidx.compose.ui.unit.sp
 import nerd.tuxmobil.fahrplan.congress.R
+import nerd.tuxmobil.fahrplan.congress.designsystem.fonts.roboto
 import nerd.tuxmobil.fahrplan.congress.designsystem.fonts.robotoCondensed
+import nerd.tuxmobil.fahrplan.congress.designsystem.resources.floatResource
 import nerd.tuxmobil.fahrplan.congress.extensions.toTextUnit
 import androidx.compose.material3.Typography as Material3Typography
 
@@ -67,6 +69,15 @@ internal fun createEventFahrplanTypography(typography: Material3Typography): Typ
             fontWeight = FontWeight.Medium,
             fontStyle = FontStyle.Normal,
             fontSize = dimensionResource(R.dimen.session_drawable_track).toTextUnit(),
+            textDecoration = None,
+        ),
+        sessionDetailsTitle = typography.bodyLarge.copy(
+            fontFamily = roboto,
+            fontWeight = FontWeight.Black,
+            fontStyle = FontStyle.Normal,
+            fontSize = dimensionResource(R.dimen.session_details_title).toTextUnit(),
+            lineHeight = dimensionResource(R.dimen.session_details_title).toTextUnit()
+                .times(floatResource(R.dimen.session_details_title_line_spacing_multiplier)),
             textDecoration = None,
         ),
     )
