@@ -47,11 +47,11 @@ android {
         // Build configuration / feature flags
         buildConfigField("String", "F_DROID_URL", """""""")
         buildConfigField("boolean", "USE_LEGACY_SESSION_ID_INSTEAD_OF_GUID", "false")
+        buildConfigField("String", "EVENT_POSTAL_ADDRESS", """""""")
         buildConfigField("String", "TRANSLATION_PLATFORM_URL", """"https://crowdin.com/project/eventfahrplan"""")
         buildConfigField("String", "SOURCE_CODE_URL", """"https://github.com/EventFahrplan/EventFahrplan"""")
         buildConfigField("String", "ISSUES_URL", """"https://github.com/EventFahrplan/EventFahrplan/issues"""")
         buildConfigField("String", "DATA_PRIVACY_STATEMENT_DE_URL", """"https://github.com/EventFahrplan/EventFahrplan/blob/master/DATA-PRIVACY-DE.md"""")
-        buildConfigField("String", "EVENT_POSTAL_ADDRESS", """""""")
         buildConfigField("boolean", "ENGAGE_C3NAV_APP_INSTALLATION", "false")
         buildConfigField("String", "C3NAV_URL", """""""")
         buildConfigField("boolean", "ENABLE_ALTERNATIVE_SCHEDULE_URL", "false")
@@ -98,37 +98,12 @@ android {
     }
 
     signingConfigs {
-        create("ccc39c3")
     }
 
     val defaultDimension = "default"
     flavorDimensions += defaultDimension
 
     productFlavors {
-        create("ccc39c3") {
-            dimension = defaultDimension
-            applicationId = "info.metadude.android.congress.schedule"
-            buildConfigField("String", "GOOGLE_PLAY_URL", """"https://play.google.com/store/apps/details?id=info.metadude.android.congress.schedule"""")
-            buildConfigField("String", "F_DROID_URL", """"https://f-droid.org/packages/info.metadude.android.congress.schedule"""")
-            buildConfigField("String", "SCHEDULE_URL", """"https://fahrplan.events.ccc.de/congress/2025/fahrplan/schedules/schedule.xml"""")
-            buildConfigField("String", "SCHEDULE_FILE_FORMAT", """"schedule_v1_xml"""")
-            buildConfigField("boolean", "USE_LEGACY_SESSION_ID_INSTEAD_OF_GUID", "true")
-            buildConfigField("String", "EVENT_URL", """""""")
-            buildConfigField("String", "EVENT_WEBSITE_URL", """"https://events.ccc.de/congress/2025/"""")
-            buildConfigField("String", "EVENT_POSTAL_ADDRESS", """"Congressplatz 1, 20355 Hamburg"""")
-            buildConfigField("String", "SERVER_BACKEND_TYPE", """"frab"""")
-            buildConfigField("boolean", "SHOW_APP_DISCLAIMER", "false")
-            buildConfigField("boolean", "ENGAGE_C3NAV_APP_INSTALLATION", "true")
-            buildConfigField("String", "C3NAV_URL", """"https://39c3.c3nav.de/l/"""")
-            buildConfigField("boolean", "ENABLE_ALTERNATIVE_SCHEDULE_URL", "true")
-            buildConfigField("boolean", "ENABLE_CHAOSFLIX_EXPORT", "true")
-            buildConfigField("boolean", "ENABLE_ENGELSYSTEM_SHIFTS", "true")
-            resValue("string", "preference_hint_engelsystem_json_export_url", """"https://engel.events.ccc.de/shifts-json-export?key=YOUR_KEY"""")
-            buildConfigField("String", "SOCIAL_MEDIA_HASHTAGS_HANDLES", """"#39c3 #fahrplan"""")
-            buildConfigField("String", "TRACE_DROID_EMAIL_ADDRESS", """"tobias.preuss+39c3@googlemail.com"""")
-            buildConfigField("String", "SCHEDULE_FEEDBACK_URL", """""""")
-            buildConfigField("String", "VIDEO_RECORDINGS_URL", """"📼 https://media.ccc.de/c/39c3"""")
-        }
     }
 
     productFlavors.configureEach {

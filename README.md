@@ -91,7 +91,7 @@ could look like:
 1. Clone the repository: `git clone https://github.com/EventFahrplan/EventFahrplan.git`
 2. Open the project in Android Studio
 3. Wait for Gradle sync to complete
-4. Select a build variant (e.g. `ccc39c3Debug`) from **Build > Select Build Variant**
+4. Select a build variant (e.g. `debug`) from **Build > Select Build Variant**
 5. Run on a connected device or emulator
 
 ### Create an app for your event
