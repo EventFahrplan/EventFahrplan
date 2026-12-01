@@ -46,6 +46,7 @@ android {
 
         // Build configuration / feature flags
         buildConfigField("String", "F_DROID_URL", """""""")
+        buildConfigField("boolean", "USE_LEGACY_SESSION_ID_INSTEAD_OF_GUID", "false")
         buildConfigField("String", "TRANSLATION_PLATFORM_URL", """"https://crowdin.com/project/eventfahrplan"""")
         buildConfigField("String", "SOURCE_CODE_URL", """"https://github.com/EventFahrplan/EventFahrplan"""")
         buildConfigField("String", "ISSUES_URL", """"https://github.com/EventFahrplan/EventFahrplan/issues"""")
@@ -111,6 +112,7 @@ android {
             buildConfigField("String", "F_DROID_URL", """"https://f-droid.org/packages/info.metadude.android.congress.schedule"""")
             buildConfigField("String", "SCHEDULE_URL", """"https://fahrplan.events.ccc.de/congress/2025/fahrplan/schedules/schedule.xml"""")
             buildConfigField("String", "SCHEDULE_FILE_FORMAT", """"schedule_v1_xml"""")
+            buildConfigField("boolean", "USE_LEGACY_SESSION_ID_INSTEAD_OF_GUID", "true")
             buildConfigField("String", "EVENT_URL", """""""")
             buildConfigField("String", "EVENT_WEBSITE_URL", """"https://events.ccc.de/congress/2025/"""")
             buildConfigField("String", "EVENT_POSTAL_ADDRESS", """"Congressplatz 1, 20355 Hamburg"""")

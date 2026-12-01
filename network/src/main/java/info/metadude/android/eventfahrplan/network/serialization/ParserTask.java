@@ -39,6 +39,8 @@ public class ParserTask extends AsyncTask<String, Void, Boolean> {
     @NonNull
     private final Logging logging;
 
+    private final boolean useLegacySessionId;
+
     @VisibleForTesting
     @NonNull
     public List<Session> sessions;
@@ -54,8 +56,13 @@ public class ParserTask extends AsyncTask<String, Void, Boolean> {
 
     private boolean isSuccess;
 
-    public ParserTask(@NonNull Logging logging, @NonNull FahrplanParser.OnParseCompleteListener listener) {
+    public ParserTask(
+            @NonNull Logging logging,
+            boolean useLegacySessionId,
+            @NonNull FahrplanParser.OnParseCompleteListener listener
+    ) {
         this.logging = logging;
+        this.useLegacySessionId = useLegacySessionId;
         this.listener = listener;
         this.completed = false;
     }
@@ -157,7 +164,7 @@ public class ParserTask extends AsyncTask<String, Void, Boolean> {
                                 roomMapIndex = roomIndex;
                                 roomIndex++;
                             }
-                            roomGuid = parser.getAttributeValue(null, "guid");
+                            roomGuid = XmlPullParsers.getSanitizedGuidAttributeNullableValue(parser, "guid");
                         }
                         if (name.equalsIgnoreCase("event")) {
                             parseEvent(parser, dayIndex, roomMapIndex, roomName, roomGuid, dateText);
@@ -241,10 +248,14 @@ public class ParserTask extends AsyncTask<String, Void, Boolean> {
     ) throws IOException, XmlPullParserException {
         String name;
         int eventType;
-        String id = parser.getAttributeValue(null, "id");
-        String guid = parser.getAttributeValue(null, "guid");
+        String id = XmlPullParsers.getSanitizedAttributeNullableValue(parser, "id");
+        String guid = XmlPullParsers.getSanitizedGuidAttributeNullableValue(parser, "guid");
+        String sessionId = useLegacySessionId ? id : guid;
+        if (sessionId == null) {
+            throw new MissingXmlAttributeException("event", useLegacySessionId ? "id" : "guid");
+        }
         Session session = new Session();
-        session.setSessionId(id);
+        session.setSessionId(sessionId);
         session.setSessionGuid(guid);
         session.setDayIndex(dayIndex);
         session.setRoomName(roomName != null ? roomName : "");

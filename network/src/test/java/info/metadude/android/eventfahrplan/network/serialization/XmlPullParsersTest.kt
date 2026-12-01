@@ -95,6 +95,35 @@ class XmlPullParsersTest {
 
     }
 
+    @Nested
+    inner class GetSanitizedGuidAttributeNullableValue {
+
+        @Test
+        fun `getSanitizedGuidAttributeNullableValue returns null if attribute is not present`() {
+            val parser = createParser(text = "foobar", attributeName = "")
+            assertThat(parser.getSanitizedGuidAttributeNullableValue("guid")).isNull()
+        }
+
+        @Test
+        fun `getSanitizedGuidAttributeNullableValue returns null if text is empty`() {
+            val parser = createParser(text = "   ", attributeName = "guid")
+            assertThat(parser.getSanitizedGuidAttributeNullableValue("guid")).isNull()
+        }
+
+        @Test
+        fun `getSanitizedGuidAttributeNullableValue returns lowercase UUID without whitespace`() {
+            val parser = createParser(text = "  270FA44C-821A-577F-8CA3-33E8D4A8C2A7\r\n", attributeName = "guid")
+            assertThat(parser.getSanitizedGuidAttributeNullableValue("guid")).isEqualTo("270fa44c-821a-577f-8ca3-33e8d4a8c2a7")
+        }
+
+        @Test
+        fun `getSanitizedGuidAttributeNullableValue keeps case of non UUID value`() {
+            val parser = createParser(text = " Talk-ABC ", attributeName = "guid")
+            assertThat(parser.getSanitizedGuidAttributeNullableValue("guid")).isEqualTo("Talk-ABC")
+        }
+
+    }
+
     private fun createParser(text: String, attributeName: String = "") = mock<XmlPullParser> {
         val textValue = if (attributeName.isEmpty()) null else text
         on { this.getAttributeValue(null, attributeName) } doReturn textValue

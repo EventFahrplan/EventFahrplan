@@ -25,4 +25,5 @@ data class BuildConfigProvider(
     override val serverBackendType: ServerBackendType = ServerBackendType.of(BuildConfig.SERVER_BACKEND_TYPE),
     override val enableEngelsystemShifts: Boolean = BuildConfig.ENABLE_ENGELSYSTEM_SHIFTS,
     override val enableChaosflixExport: Boolean = BuildConfig.ENABLE_CHAOSFLIX_EXPORT,
+    override val useLegacySessionIdInsteadOfGuid: Boolean = BuildConfig.USE_LEGACY_SESSION_ID_INSTEAD_OF_GUID,
 ) : BuildConfigProvision

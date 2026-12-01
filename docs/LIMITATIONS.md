@@ -45,6 +45,9 @@ In both cases, it is possible for two sessions to have the **same ID**. If this 
 app will not be able to display the sessions correctly. It will **only show one session** and ignore
 the other. Which session is shown is **unpredictable**.
 
+This legacy behavior only occurs when `USE_LEGACY_SESSION_ID_INSTEAD_OF_GUID` is configured as `true`
+for the respective product flavor.
+
 Another scenario to consider is when the backend system supports a session being **scheduled multiple
 times**. This saves the organizer from having to create multiple sessions for the same content.
 These sessions are given the **same ID**. However, the app will not be able to display these

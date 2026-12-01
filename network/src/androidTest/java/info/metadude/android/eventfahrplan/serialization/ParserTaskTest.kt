@@ -14,7 +14,8 @@ import org.junit.jupiter.api.Test
 
 class ParserTaskTest {
 
-    private val task = ParserTask(NoOpLogging, NoOpParseCompleteListener)
+    private val legacyTask = ParserTask(NoOpLogging, true, NoOpParseCompleteListener)
+    private val task = ParserTask(NoOpLogging, false, NoOpParseCompleteListener)
 
     @Nested
     inner class Ccc38c3 {
@@ -36,7 +37,7 @@ class ParserTaskTest {
 
         @Test
         fun parseSessions_2() {
-            val sessions = task.parseSessions("schedule-38c3-20251206.xml")
+            val sessions = legacyTask.parseSessions("schedule-38c3-20251206.xml")
             val expectedSession = Session(
                 sessionId = "2",
                 sessionGuid = "270fa44c-821a-577f-8ca3-33e8d4a8c2a7",
@@ -69,8 +70,42 @@ class ParserTaskTest {
         }
 
         @Test
-        fun parseSessions_765() {
+        fun parseSessions_guid_into_id_property() {
             val sessions = task.parseSessions("schedule-38c3-20251206.xml")
+            val expectedSession = Session(
+                sessionId = "270fa44c-821a-577f-8ca3-33e8d4a8c2a7",
+                sessionGuid = "270fa44c-821a-577f-8ca3-33e8d4a8c2a7",
+                title = "38C3: Opening Ceremony",
+                subtitle = "",
+                slug = "38c3-38c3-opening-ceremony",
+                url = "https://events.ccc.de/congress/2024/hub/de/event/38c3-opening-ceremony/",
+                track = "CCC",
+                type = "Ceremony",
+                language = "en",
+                abstractt = "Glad you could make it! Take a seat and buckle up for a ride through four days of chaotic adventures.",
+                description = "This ceremony will prepare you for the 38C3 in all its glory, underground and above, hacks and trolls, art and radical ideas. Let's kick this thing off together!",
+                speakers = "Gabriela Bogk;Senficon;Aline Blankertz",
+                links = "",
+                feedbackUrl = "https://fahrplan.events.ccc.de/congress/2024/fahrplan/talk/HQCCYH/feedback/",
+                startTime = Duration.ofMinutes(630), // 10:30 = 10*60 + 30
+                duration = Duration.ofMinutes(30), // 00:30
+                roomName = "Saal 1",
+                roomGuid = "ba692ba3-421b-5371-8309-60acc34a3c05",
+                roomIndex = 0,
+                dayIndex = 1,
+                dateText = "2024-12-27",
+                dateUTC = DateParser.parseDateTime("2024-12-27T10:30:00+01:00"),
+                timeZoneOffset = DateParser.parseTimeZoneOffset("2024-12-27T10:30:00+01:00"),
+            )
+
+            assertThat(sessions).isNotEmpty()
+            val actualSession = sessions.single { session -> session.sessionId == "270fa44c-821a-577f-8ca3-33e8d4a8c2a7" }
+            assertThat(actualSession).isEqualTo(expectedSession)
+        }
+
+        @Test
+        fun parseSessions_765() {
+            val sessions = legacyTask.parseSessions("schedule-38c3-20251206.xml")
             val expectedSession = Session(
                 sessionId = "765",
                 sessionGuid = "9dee529b-4a70-58c3-82fd-c51497bc7c77",
@@ -101,6 +136,86 @@ class ParserTaskTest {
             val actualSession = sessions.single { session -> session.sessionId == "765" }
             assertThat(actualSession).isEqualTo(expectedSession)
         }
+
+    }
+
+    @Nested
+    inner class MissingSessionIdAttribute {
+
+        private val guid = "270fa44c-821a-577f-8ca3-33e8d4a8c2a7"
+
+        @Test
+        fun parseFahrplan_succeeds_if_guid_is_present() {
+            val schedule = scheduleWithEvent("""id="2" guid="$guid"""")
+            assertThat(task.parseFahrplan(schedule, "", "")).isTrue()
+            assertThat(task.sessions.single().sessionId).isEqualTo(guid)
+        }
+
+        @Test
+        fun parseFahrplan_fails_if_guid_is_missing() {
+            val schedule = scheduleWithEvent("""id="2"""")
+            assertThat(task.parseFahrplan(schedule, "", "")).isFalse()
+        }
+
+        @Test
+        fun parseFahrplan_fails_if_guid_is_empty() {
+            val schedule = scheduleWithEvent("""id="2" guid=""""")
+            assertThat(task.parseFahrplan(schedule, "", "")).isFalse()
+        }
+
+        @Test
+        fun parseFahrplan_normalizes_guid() {
+            val schedule = scheduleWithEvent("""id="2" guid=" ${guid.uppercase()} """")
+            assertThat(task.parseFahrplan(schedule, "", "")).isTrue()
+            val session = task.sessions.single()
+            assertThat(session.sessionId).isEqualTo(guid)
+            assertThat(session.sessionGuid).isEqualTo(guid)
+        }
+
+        @Test
+        fun parseFahrplan_fails_if_guid_is_blank() {
+            val schedule = scheduleWithEvent("""id="2" guid="   """")
+            assertThat(task.parseFahrplan(schedule, "", "")).isFalse()
+        }
+
+        @Test
+        fun parseFahrplan_succeeds_if_id_is_present_using_legacy_session_id() {
+            val schedule = scheduleWithEvent("""id="2" guid="$guid"""")
+            assertThat(legacyTask.parseFahrplan(schedule, "", "")).isTrue()
+            assertThat(legacyTask.sessions.single().sessionId).isEqualTo("2")
+        }
+
+        @Test
+        fun parseFahrplan_fails_if_id_is_missing_using_legacy_session_id() {
+            val schedule = scheduleWithEvent("""guid="$guid"""")
+            assertThat(legacyTask.parseFahrplan(schedule, "", "")).isFalse()
+        }
+
+        @Test
+        fun parseFahrplan_fails_if_id_is_empty_using_legacy_session_id() {
+            val schedule = scheduleWithEvent("""id="" guid="$guid"""")
+            assertThat(legacyTask.parseFahrplan(schedule, "", "")).isFalse()
+        }
+
+        private fun scheduleWithEvent(eventAttributes: String) = """
+            <?xml version="1.0" encoding="utf-8"?>
+            <schedule>
+                <version>1.0</version>
+                <conference>
+                    <title>Test</title>
+                </conference>
+                <day index="1" date="2024-12-27" start="2024-12-27T06:00:00+01:00" end="2024-12-28T06:00:00+01:00">
+                    <room name="Saal 1" guid="ba692ba3-421b-5371-8309-60acc34a3c05">
+                        <event $eventAttributes>
+                            <date>2024-12-27T10:30:00+01:00</date>
+                            <start>10:30</start>
+                            <duration>00:30</duration>
+                            <title>Opening Ceremony</title>
+                        </event>
+                    </room>
+                </day>
+            </schedule>
+        """.trimIndent()
 
     }
 
