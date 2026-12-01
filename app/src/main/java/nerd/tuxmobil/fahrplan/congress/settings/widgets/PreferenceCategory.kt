@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import nerd.tuxmobil.fahrplan.congress.BuildConfig
 import nerd.tuxmobil.fahrplan.congress.designsystem.texts.Text
 import nerd.tuxmobil.fahrplan.congress.designsystem.themes.EventFahrplanTheme
 
@@ -23,8 +24,9 @@ internal fun PreferenceCategory(
     ) {
         Spacer(Modifier.height(20.dp))
 
+        @Suppress("KotlinConstantConditions", "SimplifyBooleanWithConstants")
         Text(
-            text = text,
+            text = if (BuildConfig.FLAVOR == "ccc40c3") text.uppercase() else text,
             style = EventFahrplanTheme.typography.preferenceCategoryTitle,
             color = EventFahrplanTheme.colorScheme.primary,
             modifier = Modifier.padding(horizontal = PREFERENCE_HORIZONTAL_PADDING_DP.dp)

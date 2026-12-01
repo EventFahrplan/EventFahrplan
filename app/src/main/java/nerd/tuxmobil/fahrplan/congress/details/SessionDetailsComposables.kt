@@ -61,6 +61,7 @@ import com.mikepenz.markdown.m3.markdownColor
 import com.mikepenz.markdown.m3.markdownTypography
 import com.mikepenz.markdown.model.DefaultMarkdownAnimation
 import com.mikepenz.markdown.model.markdownPadding
+import nerd.tuxmobil.fahrplan.congress.BuildConfig
 import nerd.tuxmobil.fahrplan.congress.R
 import nerd.tuxmobil.fahrplan.congress.commons.MultiDevicePreview
 import nerd.tuxmobil.fahrplan.congress.commons.ScreenMetrics
@@ -308,12 +309,13 @@ private fun Title(
     modifier: Modifier = Modifier,
 ) {
     if (property.value.isNotEmpty()) {
+        @Suppress("KotlinConstantConditions", "SimplifyBooleanWithConstants")
         Text(
             modifier = modifier
                 .semantics {
                     contentDescription = property.contentDescription
                 },
-            text = property.value,
+            text = if (BuildConfig.FLAVOR == "ccc40c3") property.value.uppercase() else property.value,
             style = EventFahrplanTheme.typography.sessionDetailsTitle,
         )
     }
