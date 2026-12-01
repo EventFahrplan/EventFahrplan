@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Placeholders. Override these strings in your product flavor! -->
+    <string name="app_name" translatable="false">EventFahrplan</string>
+    <string name="app_hardcoded_subtitle">Placeholder for subtitle</string>
+    <string name="conference_name" translatable="false">EventFahrplan</string>
+    <string name="copyright_logo">Placeholder for logo copyright</string>
+    <string name="about_logo_content_description" translatable="false">EventFahrplan logo</string>
+</resources>
