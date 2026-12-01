@@ -5,6 +5,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
+import nerd.tuxmobil.fahrplan.congress.BuildConfig
 import nerd.tuxmobil.fahrplan.congress.designsystem.colors.ColorScheme
 import nerd.tuxmobil.fahrplan.congress.designsystem.colors.LocalColorScheme
 import nerd.tuxmobil.fahrplan.congress.designsystem.colors.darkColorScheme
@@ -13,8 +14,10 @@ import nerd.tuxmobil.fahrplan.congress.designsystem.colors.toMaterial3ColorSchem
 import nerd.tuxmobil.fahrplan.congress.designsystem.dimensions.Dimensions
 import nerd.tuxmobil.fahrplan.congress.designsystem.dimensions.LocalDimensions
 import nerd.tuxmobil.fahrplan.congress.designsystem.dimensions.createEventFahrplanDimensions
+import nerd.tuxmobil.fahrplan.congress.designsystem.fonts.hack
 import nerd.tuxmobil.fahrplan.congress.designsystem.typography.LocalTypography
 import nerd.tuxmobil.fahrplan.congress.designsystem.typography.Typography
+import nerd.tuxmobil.fahrplan.congress.designsystem.typography.createCcc40c3Typography
 import nerd.tuxmobil.fahrplan.congress.designsystem.typography.createEventFahrplanTypography
 import nerd.tuxmobil.fahrplan.congress.designsystem.typography.toMaterial3Typography
 
@@ -24,7 +27,13 @@ fun EventFahrplanTheme(
     content: @Composable () -> Unit,
 ) {
     val colorScheme = if (darkMode) darkColorScheme() else lightColorScheme()
-    val typography = createEventFahrplanTypography(MaterialTheme.typography)
+
+    @Suppress("KotlinConstantConditions", "SimplifyBooleanWithConstants")
+    val typography = if (BuildConfig.FLAVOR == "ccc40c3") {
+        createCcc40c3Typography(MaterialTheme.typography, fontFamily = hack)
+    } else {
+        createEventFahrplanTypography(MaterialTheme.typography)
+    }
     val dimensions = createEventFahrplanDimensions()
 
     CompositionLocalProvider(
