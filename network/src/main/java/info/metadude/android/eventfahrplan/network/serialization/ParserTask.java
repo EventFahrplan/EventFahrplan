@@ -157,7 +157,7 @@ public class ParserTask extends AsyncTask<String, Void, Boolean> {
                                 roomMapIndex = roomIndex;
                                 roomIndex++;
                             }
-                            roomGuid = parser.getAttributeValue(null, "guid");
+                            roomGuid = XmlPullParsers.getSanitizedGuidAttributeNullableValue(parser, "guid");
                         }
                         if (name.equalsIgnoreCase("event")) {
                             parseEvent(parser, dayIndex, roomMapIndex, roomName, roomGuid, dateText);
