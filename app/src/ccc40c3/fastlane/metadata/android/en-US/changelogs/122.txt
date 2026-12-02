@@ -1,0 +1,7 @@
+* Optimize for Android 17.
+* Add language filter to search screen.
+* Allow customizing social media tags & handles for sharing sessions.
+* Video recordings URL included in share action.
+* Customize colors for popup messages to fit with day & night themes.
+* Improve readability of system bar information and screen content reaching device edges.
+* Improve layout of empty screens: text readability, visibility of graphic.

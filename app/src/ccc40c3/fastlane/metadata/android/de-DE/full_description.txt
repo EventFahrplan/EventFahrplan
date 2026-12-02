@@ -1,0 +1,74 @@
+<b>Programm-App für den Chaos Communication Congress</b>
+
+Der 40. Chaos Communication Congress (40C3) findet vom 27. bis 30.
+Dezember 2026 in Hamburg statt. Er ist die Ausgabe 2026 der jährlichen,
+viertägigen Konferenz über Technologie, Gesellschaft und Utopie, die vom
+Chaos Computer Club (CCC) und Freiwilligen organisiert wird.
+
+Der Congress bietet Vorträge, Workshops und verschiedene Sessions zu einer
+Vielzahl von Themen, darunter (aber nicht ausschließlich) Informations-
+technologie und allgemein eine kritisch-kreative Haltung gegenüber
+Technologie sowie die Diskussion über die Auswirkungen technologischer
+Entwicklungen auf die Gesellschaft.
+
+Seit 1984 wird der Congress von der Community organisiert und lebt von
+jeder Art der Beteiligung. Du bist herzlich eingeladen, als Engel
+mitzuhelfen, mit deiner Assembly praktische und selbstorganisierte
+Sessions anzubieten oder deine eigenen Projekte anderen Hacker:innen
+vorzustellen.
+
+https://events.ccc.de/congress/2026/
+
+✨ <b>Funktionen</b>
+<ul>
+<li>Programm nach Tagen und Räumen (nebeneinander) anzeigen</li>
+<li>Eigenes Raster-Layout für Smartphones (probier das Querformat aus 🙃) und Tablets</li>
+<li>Ausführliche Beschreibungen (Namen der Vortragenden, Beginn, Raum, Links, ...) der Veranstaltungen lesen</li>
+<li>Alle Veranstaltungen durchsuchen und filtern</li>
+<li>Veranstaltungen zur Favoritenliste hinzufügen</li>
+<li>Favoritenliste exportieren</li>
+<li>Alarme für einzelne Veranstaltungen setzen</li>
+<li>Veranstaltungen in den persönlichen Kalender eintragen</li>
+<li>Link zu einer Veranstaltung mit anderen teilen</li>
+<li>Programmänderungen im Blick behalten</li>
+<li>Automatische Programmaktualisierung (in den Einstellungen konfigurierbar)</li>
+<li>Vorträge und Workshops bewerten und kommentieren</li>
+<li>Integration des c3nav-Projekts zur Navigation in Gebäuden https://40c3.c3nav.de</li>
+<li>Integration des Engelsystems https://engel.events.ccc.de - Online-Werkzeug zur Koordination von Helfenden und Schichten auf großen Veranstaltungen</li>
+<li>Integration von Chaosflix https://github.com/NiciDieNase/chaosflix - Android-App für http://media.ccc.de, teile Fahrplan-Favoriten mit Chaosflix, um sie als Lesezeichen zu importieren</li>
+</ul>
+
+🔤 <b>Unterstützte Sprachen</b>
+(Programmtexte ausgenommen)
+<ul>
+<li>Dänisch</li>
+<li>Deutsch</li>
+<li>Deutsch (Österreich)</li>
+<li>Englisch</li>
+<li>Finnisch</li>
+<li>Französisch</li>
+<li>Italienisch</li>
+<li>Japanisch</li>
+<li>Litauisch</li>
+<li>Niederländisch</li>
+<li>Polnisch</li>
+<li>Portugiesisch (Brasilien)</li>
+<li>Portugiesisch (Portugal)</li>
+<li>Russisch</li>
+<li>Schwedisch</li>
+<li>Spanisch</li>
+<li>Türkisch</li>
+</ul>
+
+🤝 Du kannst mithelfen, die App zu übersetzen. Siehe Link hier.
+
+💡 Inhaltliche Fragen zum Programm kann nur das Content-Team des
+Congress beantworten. Diese App bietet lediglich eine Möglichkeit,
+den Fahrplan anzusehen und zu personalisieren.
+
+💣 Fehlerberichte sind herzlich willkommen. Es wäre großartig, wenn du
+beschreibst, wie sich das Verhalten reproduzieren lässt. Der Issue-Tracker
+findet sich hier:
+https://github.com/EventFahrplan/EventFahrplan/issues
+
+🎨 40C3-Design "Model Citizens" von mcgraw
