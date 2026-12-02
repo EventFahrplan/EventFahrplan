@@ -1,0 +1,5 @@
+* Fix snackbars not being swipe-dismissible.
+* Fix double marking of time column segments.
+* Fix multiple day menu entries being marked as "today".
+* Adjust multi-select and navigation button colors.
+* Fix crash when launching the app with webserver supporting zstd.

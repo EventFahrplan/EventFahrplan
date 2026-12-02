@@ -1,0 +1,5 @@
+* Problem behoben, durch das sich Snackbars nicht per Wischgeste schließen ließen.
+* Doppelte Markierung von Zeitspaltensegmenten behoben.
+* Problem behoben, durch das mehrere Tageseinträge im Menü als „Heute“ markiert wurden.
+* Farben der Mehrfachauswahl und des Navigationsbuttons angepasst.
+* Absturz beim Start der App behoben, wenn der Webserver zstd unterstützt.
