@@ -30,6 +30,7 @@ import nerd.tuxmobil.fahrplan.congress.changes.ChangeType.NEW
 import nerd.tuxmobil.fahrplan.congress.designsystem.buttons.ButtonText
 import nerd.tuxmobil.fahrplan.congress.designsystem.buttons.Checkbox
 import nerd.tuxmobil.fahrplan.congress.designsystem.dialogs.AlertDialog
+import nerd.tuxmobil.fahrplan.congress.designsystem.dialogs.AlertDialogTitle
 import nerd.tuxmobil.fahrplan.congress.designsystem.graphs.StackedHorizontalBar
 import nerd.tuxmobil.fahrplan.congress.designsystem.graphs.StackedHorizontalBar.Colors
 import nerd.tuxmobil.fahrplan.congress.designsystem.modifiers.minimumInteractiveComponentSize
@@ -44,7 +45,7 @@ internal fun ChangeStatisticScreen(
     onFavoritesFilterToggle: (Boolean) -> Unit,
 ) {
     AlertDialog(
-        title = { Text(stringResource(R.string.schedule_changes_statistic_title)) },
+        title = { AlertDialogTitle(stringResource(R.string.schedule_changes_statistic_title)) },
         text = {
             Column {
                 Text(stringResource(R.string.schedule_changes_statistic_update_to, uiState.scheduleVersion))

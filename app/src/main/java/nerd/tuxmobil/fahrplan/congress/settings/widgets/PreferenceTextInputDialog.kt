@@ -22,6 +22,7 @@ import androidx.compose.ui.window.DialogProperties
 import nerd.tuxmobil.fahrplan.congress.R
 import nerd.tuxmobil.fahrplan.congress.designsystem.buttons.ButtonText
 import nerd.tuxmobil.fahrplan.congress.designsystem.dialogs.AlertDialog
+import nerd.tuxmobil.fahrplan.congress.designsystem.dialogs.AlertDialogTitle
 import nerd.tuxmobil.fahrplan.congress.designsystem.inputs.TextFieldOutlined
 import nerd.tuxmobil.fahrplan.congress.designsystem.texts.Text
 import nerd.tuxmobil.fahrplan.congress.designsystem.themes.EventFahrplanTheme
@@ -50,7 +51,7 @@ internal fun PreferenceTextInputDialog(
     val trimmedText = textFieldValue.text.trim()
 
     AlertDialog(
-        title = { Text(title) },
+        title = { AlertDialogTitle(title) },
         text = {
             RequestFocusOnLaunch(focusRequester)
 

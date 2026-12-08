@@ -20,7 +20,7 @@ fun ConfirmationDialog(
     onDismiss: () -> Unit,
 ) {
     AlertDialog(
-        title = { Text(title) },
+        title = { AlertDialogTitle(title) },
         confirmButton = {
             ButtonText(onConfirm) {
                 Text(confirmationButtonText)

@@ -37,7 +37,7 @@ internal fun <T> SelectableListDialog(
     onDismiss: () -> Unit,
 ) {
     AlertDialog(
-        title = { Text(title) },
+        title = { AlertDialogTitle(title) },
         text = {
             RadioButtonGroup(entries, selectedOption, onOptionSelected)
         },
