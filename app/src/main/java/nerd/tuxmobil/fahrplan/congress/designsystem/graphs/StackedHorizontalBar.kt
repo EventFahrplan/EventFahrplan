@@ -50,8 +50,8 @@ fun StackedHorizontalBar(
                 text = item.text1,
                 textAlign = textAligns.text1,
                 modifier = Modifier
-                    .defaultMinSize(minWidth = textMinWidth)
-                    .padding(end = 8.dp),
+                    .padding(end = 8.dp)
+                    .defaultMinSize(minWidth = textMinWidth),
             )
         }
         if (item.value1 > 0) {
@@ -75,8 +75,8 @@ fun StackedHorizontalBar(
                 text = item.text2,
                 textAlign = textAligns.text2,
                 modifier = Modifier
-                    .defaultMinSize(minWidth = textMinWidth)
                     .padding(start = 8.dp)
+                    .defaultMinSize(minWidth = textMinWidth),
             )
         }
     }
@@ -84,7 +84,7 @@ fun StackedHorizontalBar(
 
 object StackedHorizontalBar {
 
-    val TextMinWidth: Dp = 50.dp
+    val TextMinWidth: Dp = 42.dp
     val BarHeight: Dp = 20.dp
 
     @Immutable
