@@ -45,7 +45,7 @@
     <string name="progress_processing_data">Processando cronograma &#8230;</string>
     <string name="day">Dia</string>
     <string name="fahrplan">Cronograma</string>
-    <string name="appVersion">Versão do App %s</string>
+    <string name="appVersion">Versão do app: %s</string>
     <string name="schedule_updated_to">        Atualizado para <xliff:g example="Mildenberg 2018-01-16 16:50" id="version">%s</xliff:g>
     </string>
     <string name="schedule_updated">        O cronograma foi atualizado.

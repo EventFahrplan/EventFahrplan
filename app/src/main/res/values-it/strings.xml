@@ -50,7 +50,7 @@
     <string name="schedule_generated_by">Pianificazione generata da: <xliff:g example="pretalx" id="name">%1$s</xliff:g>, <xliff:g example="2024.1.0" id="version">%2$s</xliff:g></string>
     <string name="schedule_no_schedule_data_title">Nessuna pianificazione da visualizzare</string>
     <string name="schedule_no_schedule_data_subtitle">Ritornare più tardi</string>
-    <string name="appVersion">Versione dell\'applicazione %s</string>
+    <string name="appVersion">Versione dell\'applicazione: %s</string>
     <string name="schedule_updated_to">Aggiornato a <xliff:g example="Mildenberg 2018-01-16 16:50" id="version">%s</xliff:g></string>
     <string name="schedule_updated">Il programma è stato aggiornato.</string>
     <string name="settings">Preferenze</string>

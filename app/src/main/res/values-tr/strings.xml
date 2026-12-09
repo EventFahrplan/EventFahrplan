@@ -51,7 +51,7 @@
     <string name="fahrplan">Plan</string>
     <string name="schedule_no_schedule_data_title">Henüz gösterilecek bir şey yok</string>
     <string name="schedule_no_schedule_data_subtitle">Lütfen daha sonra tekrar deneyin</string>
-    <string name="appVersion">Versiyon <xliff:g example="1.40.2" id="appVersion">%s</xliff:g></string>
+    <string name="appVersion">Versiyon: <xliff:g example="1.40.2" id="appVersion">%s</xliff:g></string>
     <string name="schedule_updated_to"><xliff:g example="Mildenberg 2018-01-16 16:50" id="version">%s</xliff:g> versiyona güncellendi
     </string>
     <string name="schedule_updated">Program güncellendi.

@@ -49,7 +49,7 @@
     <string name="progress_processing_data">Procesando calendario &#8230;</string>
     <string name="day">Día</string>
     <string name="fahrplan">Calendario</string>
-    <string name="appVersion">Versión %s de la aplicación</string>
+    <string name="appVersion">Versión de la aplicación: %s</string>
     <string name="schedule_updated_to">      Actualizado al <xliff:g example="Mildenberg 2018-01-16 16:50" id="version">%s</xliff:g>
     </string>
     <string name="schedule_updated">      El calendario ha sido actualizado

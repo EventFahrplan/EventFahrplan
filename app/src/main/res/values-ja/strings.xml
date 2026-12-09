@@ -46,7 +46,7 @@
     <string name="progress_processing_data">&#8230;スケジュールを処理中</string>
     <string name="day">日付</string>
     <string name="fahrplan">スケジュール</string>
-    <string name="appVersion">アプリバージョン %s</string>
+    <string name="appVersion">アプリバージョン: %s</string>
     <string name="schedule_updated_to">        <xliff:g example="Mildenberg 2018-01-16 16:50" id="version">%s</xliff:g>に更新しました。
     </string>
     <string name="schedule_updated">        スケジュールが更新されました。

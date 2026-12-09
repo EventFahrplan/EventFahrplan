@@ -48,7 +48,7 @@
     <string name="progress_processing_data">Käsitellään aikataulua &#8230;</string>
     <string name="day">Päivä</string>
     <string name="fahrplan">Aikataulu</string>
-    <string name="appVersion">Sovelluksen julkaisu <xliff:g example="1.40.2" id="sovellusJulkaisu">%s</xliff:g></string>
+    <string name="appVersion">Sovelluksen julkaisu: <xliff:g example="1.40.2" id="sovellusJulkaisu">%s</xliff:g></string>
     <string name="schedule_updated_to">        Päivitettiin <xliff:g esimerkki="Mildenberg 2018-01-16 16:50" id="julkaisu">%s</xliff:g>
     </string>
     <string name="schedule_updated">        Aikataulu päivitetty.

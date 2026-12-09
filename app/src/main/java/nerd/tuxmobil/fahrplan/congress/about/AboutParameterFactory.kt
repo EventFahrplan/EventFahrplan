@@ -18,7 +18,7 @@ class AboutParameterFactory(
     fun createAboutParameter(meta: Meta): AboutParameter {
         val scheduleVersion = meta.version
         val scheduleVersionText = if (scheduleVersion.isEmpty()) ""
-        else "${resourceResolving.getString(R.string.fahrplan)} $scheduleVersion"
+        else "${resourceResolving.getString(R.string.fahrplan)}: $scheduleVersion"
 
         val generator = meta.scheduleGenerator
         val generatedByText = when (generator == null || !generator.isValid()) {
