@@ -42,6 +42,15 @@ internal fun createCcc40c3Typography(
         labelMedium = base.labelMedium,
         labelSmall = base.labelSmall,
 
+        alertDialogTitle = TextStyle(
+            fontFamily = jersey,
+            fontWeight = FontWeight.Normal,
+            fontStyle = FontStyle.Normal,
+            fontSize = 34.sp,
+            lineHeight = 36.sp,
+            letterSpacing = 0.025.em,
+            textDecoration = None,
+        ),
         preferenceCategoryTitle = TextStyle(
             fontFamily = jersey,
             fontWeight = FontWeight.Normal,

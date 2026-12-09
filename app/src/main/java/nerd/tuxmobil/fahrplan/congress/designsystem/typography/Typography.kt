@@ -25,6 +25,7 @@ data class Typography(
     val labelSmall: TextStyle,
 
     // App-specific
+    val alertDialogTitle: TextStyle,
     val preferenceCategoryTitle: TextStyle,
     val preferenceTitle: TextStyle,
     val sessionCardTitle: TextStyle,

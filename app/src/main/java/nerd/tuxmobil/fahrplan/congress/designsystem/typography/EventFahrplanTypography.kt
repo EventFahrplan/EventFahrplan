@@ -32,6 +32,7 @@ internal fun createEventFahrplanTypography(typography: Material3Typography): Typ
         labelMedium = typography.labelMedium,
         labelSmall = typography.labelSmall,
 
+        alertDialogTitle = typography.headlineSmall,
         preferenceCategoryTitle = typography.titleSmall,
         preferenceTitle = typography.titleLarge.copy(
             fontSize = 16.sp,
