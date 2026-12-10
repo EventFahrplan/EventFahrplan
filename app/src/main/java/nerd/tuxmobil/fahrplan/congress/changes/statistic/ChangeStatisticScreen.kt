@@ -8,13 +8,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeContentPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
@@ -100,22 +104,32 @@ private fun FavoritesFilterCheckbox(
 
 @Composable
 private fun HorizontalBars(properties: List<ChangeStatisticProperty>, totalSessionsCount: Int) {
+    val labels = properties.map { "${stringResource(nameOf(it.changeType))} (${it.value}):" }
+    // All labels share the width of the widest one so that the bars align vertically
+    // regardless of the number of digits, the translation or the font scale.
+    val textMeasurer = rememberTextMeasurer()
+    val textStyle = LocalTextStyle.current
+    val density = LocalDensity.current
+    val labelWidth = remember(labels, textStyle, density) {
+        val widestLabel = labels.maxOfOrNull { textMeasurer.measure(it, textStyle).size.width } ?: 0
+        with(density) { widestLabel.toDp() }
+    }
     LazyColumn(verticalArrangement = spacedBy(8.dp)) {
-        items(properties) {
+        itemsIndexed(properties) { index, property ->
             StackedHorizontalBar(
                 item = StackedHorizontalBar.Item(
-                    value1 = it.value,
-                    value2 = totalSessionsCount - it.value,
+                    value1 = property.value,
+                    value2 = totalSessionsCount - property.value,
                     totalValue = totalSessionsCount,
-                    text1 = "${stringResource(nameOf(it.changeType))} (${it.value}):",
+                    text1 = labels[index],
                     text2 = "",
                 ),
-                contentDescription = contentDescriptionOf(it),
+                contentDescription = contentDescriptionOf(property),
                 colors = Colors(
-                    value1 = colorOf(it.changeType),
+                    value1 = colorOf(property.changeType),
                     value2 = EventFahrplanTheme.colorScheme.scheduleChangeBarBackground,
                 ),
-                textMinWidth = 120.dp,
+                textMinWidth = labelWidth,
             )
         }
     }
@@ -161,14 +175,14 @@ private fun ChangeStatisticScreenPreview() {
 
 private fun createUiState(): ChangeStatisticsUiState {
     val list = buildList {
-        add(ChangeStatisticProperty(20, CHANGED))
+        add(ChangeStatisticProperty(7, CHANGED))
         add(ChangeStatisticProperty(60, NEW))
-        add(ChangeStatisticProperty(10, CANCELED))
+        add(ChangeStatisticProperty(1234, CANCELED))
     }
     return ChangeStatisticsUiState(
         scheduleVersion = "1.42.0",
         statistics = list,
-        allSessionsCount = 100,
+        allSessionsCount = 2000,
         favoritesFilterEnabled = true,
     )
 }
