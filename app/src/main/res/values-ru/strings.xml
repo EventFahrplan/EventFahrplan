@@ -46,7 +46,7 @@
     <string name="progress_processing_data">Обработка расписания &#8230;</string>
     <string name="day">День</string>
     <string name="fahrplan">Расписание</string>
-    <string name="appVersion">Версия приложения %s</string>
+    <string name="appVersion">Версия приложения: %s</string>
     <string name="schedule_updated_to">        Обновлено: <xliff:g example="Mildenberg 2018-01-16 16:50" id="version">%s</xliff:g>
     </string>
     <string name="schedule_updated">        Расписание обновлено.

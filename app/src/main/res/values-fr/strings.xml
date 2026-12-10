@@ -47,7 +47,7 @@
     <string name="progress_processing_data">Traitement du programme &#8230;</string>
     <string name="day">Jour</string>
     <string name="fahrplan">Programme</string>
-    <string name="appVersion">Version de l’application %s</string>
+    <string name="appVersion">Version de l’application : %s</string>
     <string name="schedule_updated_to"> Mis à jour vers <xliff:g example="Mildenberg 2018-01-16 16:50" id="version">%s</xliff:g>
     </string>
     <string name="schedule_updated">Le programme a été mis à jour.</string>

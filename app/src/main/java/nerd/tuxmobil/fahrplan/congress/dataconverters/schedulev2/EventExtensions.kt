@@ -76,7 +76,13 @@ private fun ScheduledEvent.toSessionNetworkModel(
 private val LocalizableString.value
     get() = when (this) {
         is Text -> value
-        is Translations -> values.map { it.value }.joinToString(TRANSLATIONS_DELIMITER)
+        // Translations with identical text, e.g. untranslated fallbacks, are shown once.
+        // Blank translations are skipped to avoid empty paragraphs.
+        is Translations -> values.values
+            .map { it.sanitize() }
+            .filter { it.isNotEmpty() }
+            .distinct()
+            .joinToString(TRANSLATIONS_DELIMITER)
     }
 
 private fun ScheduledEvent.getDuration(): Duration {

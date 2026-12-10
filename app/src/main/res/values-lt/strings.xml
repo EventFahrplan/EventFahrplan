@@ -48,7 +48,7 @@
     <string name="fahrplan">Tvarkaraštis</string>
     <string name="schedule_no_schedule_data_title">Dar nėra tvarkaraščio</string>
     <string name="schedule_no_schedule_data_subtitle">Sugrįžkite vėliau</string>
-    <string name="appVersion">Programėlės versija <xliff:g example="1.40.2" id="appVersion">%s</xliff:g></string>
+    <string name="appVersion">Programėlės versija: <xliff:g example="1.40.2" id="appVersion">%s</xliff:g></string>
     <string name="schedule_updated_to">        Atnaujinta į <xliff:g example="Mildenberg 2018-01-16 16:50" id="version">%s</xliff:g>
     </string>
     <string name="schedule_updated">        Tvarkaraštis atnaujintas.

@@ -176,4 +176,82 @@ class EventExtensionsTest {
         assertThat(actual).isEqualTo(expected)
     }
 
+    @Test
+    fun `toSessionNetworkModel joins different description translations`() {
+        val event = talkEvent.copy(
+            description = LocalizableString.Translations(
+                mapOf(
+                    "en" to "Hello world",
+                    "de" to "Hallo Welt",
+                )
+            )
+        )
+        val actual = event.toSessionNetworkModel(
+            day = day,
+            room = room,
+            roomIndex = 0,
+            trackName = "",
+        ).description
+        assertThat(actual).isEqualTo("Hello world\n\nHallo Welt")
+    }
+
+    @Test
+    fun `toSessionNetworkModel shows identical description translations once`() {
+        val event = talkEvent.copy(
+            description = LocalizableString.Translations(
+                mapOf(
+                    "en" to "Hallo Welt\n",
+                    "de" to "Hallo Welt",
+                )
+            )
+        )
+        val actual = event.toSessionNetworkModel(
+            day = day,
+            room = room,
+            roomIndex = 0,
+            trackName = "",
+        ).description
+        assertThat(actual).isEqualTo("Hallo Welt")
+    }
+
+    @Test
+    fun `toSessionNetworkModel shows translations differing only in line endings once`() {
+        val event = talkEvent.copy(
+            description = LocalizableString.Translations(
+                mapOf(
+                    "en" to "Line 1\r\nLine 2",
+                    "de" to "Line 1\nLine 2",
+                )
+            )
+        )
+        val actual = event.toSessionNetworkModel(
+            day = day,
+            room = room,
+            roomIndex = 0,
+            trackName = "",
+        ).description
+        assertThat(actual).isEqualTo("Line 1\nLine 2")
+    }
+
+    @Test
+    fun `toSessionNetworkModel skips blank description translations`() {
+        val event = talkEvent.copy(
+            description = LocalizableString.Translations(
+                mapOf(
+                    "en" to "Hello world ",
+                    "fr" to " ",
+                    "es" to "",
+                    "de" to "Hallo Welt",
+                )
+            )
+        )
+        val actual = event.toSessionNetworkModel(
+            day = day,
+            room = room,
+            roomIndex = 0,
+            trackName = "",
+        ).description
+        assertThat(actual).isEqualTo("Hello world\n\nHallo Welt")
+    }
+
 }

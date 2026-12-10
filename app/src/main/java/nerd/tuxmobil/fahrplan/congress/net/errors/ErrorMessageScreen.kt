@@ -9,6 +9,7 @@ import androidx.compose.ui.window.DialogProperties
 import nerd.tuxmobil.fahrplan.congress.R
 import nerd.tuxmobil.fahrplan.congress.designsystem.buttons.ButtonText
 import nerd.tuxmobil.fahrplan.congress.designsystem.dialogs.AlertDialog
+import nerd.tuxmobil.fahrplan.congress.designsystem.dialogs.AlertDialogTitle
 import nerd.tuxmobil.fahrplan.congress.designsystem.texts.Text
 import nerd.tuxmobil.fahrplan.congress.designsystem.themes.EventFahrplanTheme
 import nerd.tuxmobil.fahrplan.congress.net.errors.ErrorMessage.TitledMessage
@@ -20,7 +21,7 @@ internal fun ErrorMessageScreen(
     onDismiss: () -> Unit,
 ) {
     AlertDialog(
-        title = { Text(errorMessage.title) },
+        title = { AlertDialogTitle(errorMessage.title) },
         text = { Text(errorMessage.message) },
         confirmButton = {
             ButtonText(onConfirm) {

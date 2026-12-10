@@ -40,6 +40,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.LinkInteractionListener
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
@@ -47,6 +48,7 @@ import androidx.compose.ui.text.style.TextOverflow.Companion.Visible
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import be.digitalia.compose.htmlconverter.HtmlStyle
 import be.digitalia.compose.htmlconverter.htmlToAnnotatedString
 import be.digitalia.compose.htmlconverter.htmlToString
@@ -198,13 +200,14 @@ internal fun SessionDetailsContent(
 private val textLinkStyles: TextLinkStyles
     @Composable
     get() = TextLinkStyles(
-        style = EventFahrplanTheme.typography.bodyLarge.copy(
+        // No font size or weight: links inherit them from the surrounding text, e.g. a heading.
+        style = SpanStyle(
             color = EventFahrplanTheme.colorScheme.textLink,
             textDecoration = TextDecoration.Underline,
-        ).toSpanStyle(),
-        pressedStyle = EventFahrplanTheme.typography.bodyLarge.copy(
+        ),
+        pressedStyle = SpanStyle(
             background = EventFahrplanTheme.colorScheme.textLinkPressedBackground,
-        ).toSpanStyle(),
+        ),
     )
 
 @Composable
@@ -521,6 +524,10 @@ private fun TextMarkdown(
     isAbstract: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    val bodyStyle = EventFahrplanTheme.typography.bodyLarge.copy(
+        fontSize = dimensionResource(R.dimen.session_details_text).toTextUnit(),
+        lineHeight = 1.5.em,
+    )
     CompositionLocalProvider(LocalMarkdownColors provides markdownColor()) {
         Markdown(
             modifier = modifier,
@@ -542,9 +549,13 @@ private fun TextMarkdown(
                     fontWeight = FontWeight.Bold,
                     textDecoration = TextDecoration.None,
                 ),
-                paragraph = EventFahrplanTheme.typography.bodyLarge.copy(
+                text = bodyStyle,
+                paragraph = bodyStyle.copy(
                     fontWeight = if (isAbstract) FontWeight.Bold else FontWeight.Normal,
                 ),
+                ordered = bodyStyle,
+                bullet = bodyStyle,
+                list = bodyStyle,
                 textLink = textLinkStyles,
             ),
             padding = markdownPadding(
