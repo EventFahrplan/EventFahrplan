@@ -1,15 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <!-- Screen -->
+    <!-- Preference dialog actions -->
+    <string name="preference_dialog_action_reset">Redefinir</string>
     <!-- Category development -->
     <!-- Schedule refresh interval -->
-    <!--
-    Synchronize with string-array/preference_entry_values_schedule_refresh
-    -->
     <string name="preference_dialog_title_schedule_refresh_interval">Escolher um intervalo de atualização do cronograma</string>
-    <!--
-    Synchronize with @strings/preference_default_value_schedule_refresh_interval_value
-    -->
+    <string name="preference_title_schedule_refresh_interval">Escolha o intervalo para atualizar a agenda</string>
     <string name="schedule_refresh_interval_title_unmodified">deixar sem modificação</string>
     <string name="schedule_refresh_interval_title_every_30_seconds">a cada 30 segundos</string>
     <string name="schedule_refresh_interval_title_every_60_seconds">a cada minuto</string>
@@ -21,7 +17,8 @@
     <!-- Automatic schedule updates -->
     <string name="preference_title_auto_update_enabled">Ativar atualizações automáticas</string>
     <string name="preference_summary_auto_update_enabled">Baixa o cronograma periodicamente.</string>
-    <string name="preference_summary_auto_update_next_fetch_approximately_at">        Próxima atualização aproximadamente em: <xliff:g example="2/26/25 13:00" id="nextFetchAt">%1$s</xliff:g>
+    <string name="preference_summary_auto_update_next_fetch_approximately_at">
+        Próxima atualização aproximadamente em: <xliff:g example="2/26/25 13:00" id="nextFetchAt">%1$s</xliff:g>
         (<xliff:g example="every 1.5 hours" id="interval">%2$s</xliff:g>)
     </string>
     <plurals name="preference_summary_auto_update_interval_days">
@@ -40,20 +37,9 @@
         <item quantity="one">a cada segundo</item>
         <item quantity="other">a cada <xliff:g example="5" id="seconds">%s</xliff:g> segundos</item>
     </plurals>
-    <!-- Alarm time index -->
-    <!--
-    Synchronize with @strings/preference_default_value_alarm_time_value
-    -->
-    <!--
-    Synchronize with @integers/preference_default_value_alarm_time_index
-    and string-array/preference_entry_values_alarm_time
-    -->
+    <!-- Alarm time -->
     <string name="preference_dialog_title_alarm_time">Escolha um tempo padrão para os alertas</string>
     <string name="preference_title_alarm_time">Escolha um tempo padrão para os alertas</string>
-    <!--
-    Synchronize with @strings/preference_default_value_alarm_time_value
-    and @integers/preference_default_value_alarm_time_index
-    -->
     <!-- Alarm tone -->
     <string name="preference_title_alarm_tone">Escolher toque do alerta</string>
     <string name="preference_summary_alarm_tone">Abrir a tela de seleção de toques daqui.</string>
@@ -66,15 +52,29 @@
     <!-- Fast swiping -->
     <string name="preference_title_fast_swiping_enabled">Habilitar deslizar rápido</string>
     <string name="preference_summary_fast_swiping_enabled">Permite deslizar por várias salas.</string>
+    <!-- Schedule update dialog -->
+    <string name="preference_title_show_schedule_update_dialog_enabled">Mostrar diálogo de atualização do cronograma</string>
+    <string name="preference_summary_show_schedule_update_dialog_enabled">Exibe o diálogo de atualização quando o cronograma é atualizado.</string>
+    <!-- Schedule changes favorites filter -->
+    <string name="preference_title_schedule_changes_favorites_filter_enabled">Mostrar apenas as alterações dos favoritos</string>
+    <string name="preference_summary_schedule_changes_favorites_filter_enabled">Aplica-se à tela de alterações do cronograma, à caixa de diálogo de atualização do cronograma e à notificação de atualização.</string>
+    <!-- Show schedule on lockscreen -->
+    <string name="preference_title_show_on_lockscreen_enabled">Mostrar aplicativo na tela de bloqueio</string>
+    <string name="preference_summary_show_on_lockscreen_enabled">Permite interagir com o aplicativo mesmo quando o dispositivo está bloqueado.</string>
     <!-- Alternative schedule URL -->
     <string name="preference_title_alternative_schedule_url">Configurar URL alternativa para o cronograma</string>
     <string name="preference_summary_alternative_schedule_url">Insira URL secundária caso o servidor pré-configurado não puder ser alcançado.</string>
+    <string name="preference_url_type_friendly_name_alternative_schedule">cronograma alternativo</string>
     <!-- App notification settings -->
     <string name="preference_title_app_notification_settings">Personalizar as notificações</string>
     <string name="preference_summary_app_notification_settings">Abrir a tela de configurações do sistema daqui.</string>
     <!-- Insistent session alarms -->
     <string name="preference_title_insistent_alarms_enabled">Ativar alerta persistente</string>
     <string name="preference_summary_insistent_alarms_enabled">Mantém um alerta ligado indefinidamente.</string>
+    <!-- Category Sharing -->
+    <string name="preference_sharing_category_title">Compartilhamento</string>
+    <string name="preference_title_social_media_hashtags_handles">Configurar ‘hashtags’ &amp; redes sociais</string>
+    <string name="preference_summary_social_media_hashtags_handles">Anexado ao compartilhar uma sessão. Deixe em branco para não incluir um.</string>
     <!-- Category Engelsystem -->
     <string name="preference_summary_engelsystem_json_export_url"><![CDATA[Para visualizar seus turnos, por favor, insira o sua URL <u>pessoal</u> aqui.<br/><br/>
         1. Faça login em sua conta <xliff:g example="Engelsystem" id="engelsystemAlias">%s</xliff:g>.<br/>
