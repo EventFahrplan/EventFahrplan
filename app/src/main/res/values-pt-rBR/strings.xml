@@ -24,7 +24,8 @@
     <!-- AlertDialog -->
     <string name="OK">Confirmar</string>
     <!-- Certificate error -->
-    <string name="certificate_error_message">        Falha ao estabelecer conexão segura.\n
+    <string name="certificate_error_message">
+        Falha ao estabelecer conexão segura.\n
         (<xliff:g example="Unknown Error" id="error">%s</xliff:g>)
     </string>
     <string name="certificate_error_title">O certificado não pôde ser adicionado.</string>
@@ -38,10 +39,12 @@
     <string name="dlg_err_failed_parse_failure">Não foi possível processar a resposta</string>
     <string name="dlg_err_failed_http_cleartext_not_permitted">HTTP não é permitido. Por favor use HTTPS.</string>
     <string name="dlg_err_schedule_data">Erro nos dados do cronograma</string>
-    <string name="dlg_err_schedule_data_empty">        Nada para exibir. O cronograma com a versão \"<xliff:g example="0.99" id="version">%s</xliff:g>\"
+    <string name="dlg_err_schedule_data_empty">
+        Nada para exibir. O cronograma com a versão \"<xliff:g example="0.99" id="version">%s</xliff:g>\"
         não contém uma sessão.
     </string>
-    <string name="dlg_err_schedule_data_empty_without_version">        Nada para exibir. O cronograma não contém nenhuma sessão.
+    <string name="dlg_err_schedule_data_empty_without_version">
+        Nada para exibir. O cronograma não contém nenhuma sessão.
     </string>
     <string name="uptodate">O cronograma está atualizado.</string>
     <string name="navigate_back_content_description">Voltar</string>
@@ -53,17 +56,21 @@
     <string name="schedule_no_schedule_data_title">Não há programação para exibir</string>
     <string name="schedule_no_schedule_data_subtitle">Por favor, volte mais tarde</string>
     <string name="appVersion">Versão do aplicativo: <xliff:g example="1.40.2" id="appVersion">%s</xliff:g></string>
-    <string name="schedule_updated_to">        Atualizado para <xliff:g example="Mildenberg 2018-01-16 16:50" id="version">%s</xliff:g>    </string>
-    <string name="schedule_updated">O cronograma foi atualizado.    </string>
+    <string name="schedule_updated_to">
+        Atualizado para <xliff:g example="Mildenberg 2018-01-16 16:50" id="version">%s</xliff:g>    </string>
+    <string name="schedule_updated">
+O cronograma foi atualizado.    </string>
     <string name="settings">Configurações</string>
     <string name="session_details_screen_name">Detalhes</string>
     <string name="session_details_section_title_track">Área temática</string>
     <string name="session_details_section_title_session_online">Evento online</string>
     <string name="session_details_section_title_links">Links</string>
+    <string name="session_details_section_title_identifiers">Identificadores</string>
     <string name="choose_alarm_time">Escolha o momento do alerta</string>
     <string name="reminders">Alertas</string>
     <string name="usage">Nota:\n\nPressione longamente uma sessão para definir um alerta.</string>
-    <string name="about_libraries_statement">Este aplicativo usa as seguintes bibliotecas: <xliff:g example="Kotlin, Espresso" id="libs">%s</xliff:g>
+    <string name="about_libraries_statement">
+Este aplicativo usa as seguintes bibliotecas: <xliff:g example="Kotlin, Espresso" id="libs">%s</xliff:g>
     </string>
     <string name="about_data_privacy_statement_german">Declaração de privacidade (alemão)</string>
     <string name="about_f_droid_listing">Link no F-Droid</string>
@@ -81,14 +88,31 @@
     <string name="schedule_changes_no_changes_title">Nenhuma alteração no cronograma</string>
     <string name="schedule_changes_no_changes_subtitle">O aplicativo verifica regularmente se há atualizações</string>
     <string name="favorites_no_favorites_title">Não há sessões favoritas</string>
-    <string name="favorites_no_favorites_subtitle">Toque na estrela na barra de menu para definir um favorito</string>
+    <string name="favorites_no_favorites_subtitle">Toque na estrela na barra de ferramentas para adicionar um favorito</string>
     <string name="schedule_changes">Alterações no cronograma</string>
+    <string name="schedule_changes_favorites_filter">Mostrar apenas os favoritos</string>
+    <string name="schedule_changes_no_favorite_changes_title">Não há alterações para seus favoritos</string>
+    <string name="schedule_changes_no_favorite_changes_subtitle">Desligue o filtro para ver todas as mudanças do cronograma</string>
     <!-- Schedule changes statistic -->
     <string name="schedule_changes_statistic_title">Atualização do cronograma</string>
-    <string name="schedule_changes_statistic_browse">Explorar</string>
+    <string name="schedule_changes_statistic_favorites_filter">Mostrar apenas para alterações de favoritos</string>
+    <string name="schedule_changes_statistic_update_to">Cronograma atualizado para a versão: <xliff:g example="1.42.0" id="scheduleVersion">%s</xliff:g></string>
+    <string name="schedule_changes_statistic_new">Novas</string>
+    <string name="schedule_changes_statistic_new_content_description">Novas sessões: <xliff:g example="60" id="count">%d</xliff:g></string>
+    <string name="schedule_changes_statistic_changed">Modificadas</string>
+    <string name="schedule_changes_statistic_changed_content_description">Sessões modificadas: <xliff:g example="20" id="count">%d</xliff:g></string>
+    <string name="schedule_changes_statistic_canceled">Canceladas</string>
+    <string name="schedule_changes_statistic_canceled_content_description">Sessões canceladas: <xliff:g example="10" id="count">%d</xliff:g></string>
     <string name="schedule_changes_statistic_later">Mais tarde</string>
+    <string name="schedule_changes_statistic_browse">Explorar</string>
+    <string name="schedule_changes_statistic_total_sessions">Número total de sessões: <xliff:g example="100" id="totalSessions">%d</xliff:g></string>
+    <string name="development_settings">Em Desenvolvimento</string>
     <string name="general_settings">Geral</string>
     <string name="favorites_screen_default_title">Favoritos</string>
+    <plurals name="favorites_screen_title">
+        <item quantity="one"><xliff:g example="1" id="count">%d</xliff:g> favorito</item>
+        <item quantity="other"><xliff:g example="3" id="count">%d</xliff:g> favoritos</item>
+    </plurals>
     <string name="choose_to_delete">Selecione as sessões</string>
     <string name="day_separator">Dia <xliff:g example="2" id="day_of_congress">%1$d</xliff:g> - <xliff:g example="12/29/14" id="date_of_congress_day">%2$s</xliff:g></string>
     <string name="day_separator_content_description">Dia <xliff:g example="2" id="day_of_congress">%1$d</xliff:g>, <xliff:g example="December 29, 2014" id="date_of_congress_day">%2$s</xliff:g></string>
@@ -96,16 +120,21 @@
     <string name="dlg_delete_all_favorites_delete_all">Apagar tudo</string>
     <string name="share_error_activity_not_found">Nenhum aplicativo adequado instalado.</string>
     <!-- Build information -->
-    <string name="build_info_time">Tempo de build: <xliff:g example="2015-12-27T13:42Z" id="build_time">%s</xliff:g>
+    <string name="build_info_time">
+Tempo de build: <xliff:g example="2015-12-27T13:42Z" id="build_time">%s</xliff:g>
     </string>
-    <string name="modified_at">        Hora da modificação: <xliff:g example="2015-12-26T23:24Z" id="modification_time">%s</xliff:g>
+    <string name="modified_at">
+        Hora da modificação: <xliff:g example="2015-12-26T23:24Z" id="modification_time">%s</xliff:g>
     </string>
-    <string name="build_info_version_code">Versão do código: <xliff:g example="42" id="version_code">%s</xliff:g>
+    <string name="build_info_version_code">
+Versão do código: <xliff:g example="42" id="version_code">%s</xliff:g>
     </string>
-    <string name="build_info_hash">Versão do hash: <xliff:g example="e1f2g3h-dirty" id="build_hash">%s</xliff:g>
+    <string name="build_info_hash">
+Versão do hash: <xliff:g example="e1f2g3h-dirty" id="build_hash">%s</xliff:g>
     </string>
     <!-- App disclaimer -->
-    <string name="app_disclaimer">        Esta aplicação é baseada no código fonte do aplicativo &#8220;EventFahrplan&#8221;.
+    <string name="app_disclaimer">
+        Esta aplicação é baseada no código fonte do aplicativo &#8220;EventFahrplan&#8221;.
         Visitantes do congresso anual e do acampamento organizado pelo Chaos Computer Club
         use o aplicativo para acompanhar a programação do evento.
     </string>
@@ -119,26 +148,34 @@
     <string name="snack_engage_landscape_orientation_title">Já tentou em modo paisagem?</string>
     <string name="snack_engage_landscape_orientation_action">Gire seu dispositivo!</string>
     <!-- TraceDroid -->
-    <string name="trace_droid_dialog_title">        Enviar relatório de erro <xliff:g example="33C3 Schedule" id="appName">%s</xliff:g> &#8230;
+    <string name="trace_droid_dialog_title">
+        Enviar relatório de erro <xliff:g example="33C3 Schedule" id="appName">%s</xliff:g> &#8230;
     </string>
-    <string name="trace_droid_dialog_message">        Um problema com o aplicativo <xliff:g example="33C3 Schedule" id="appName">%s</xliff:g> foi
+    <string name="trace_droid_dialog_message">
+        Um problema com o aplicativo <xliff:g example="33C3 Schedule" id="appName">%s</xliff:g> foi
         detectado. Seria muito útil se você puder enviar um relatório de erro para possibilitar a 
         identificação do problema. Ajuda muito se você puder descrever como e quando o erro ocorreu.
     </string>
-    <string name="trace_droid_button_title_send">        Abrir email
+    <string name="trace_droid_button_title_send">
+        Abrir email
     </string>
-    <string name="trace_droid_no_email_app">        Nenhum aplicativo de email compatível está instalado.
+    <string name="trace_droid_no_email_app">
+        Nenhum aplicativo de email compatível está instalado.
     </string>
-    <string name="trace_droid_button_title_no">        Não
+    <string name="trace_droid_button_title_no">
+        Não
     </string>
-    <string name="trace_droid_button_title_later">        Talvez mais tarde
+    <string name="trace_droid_button_title_later">
+        Talvez mais tarde
     </string>
     <!-- Notifications -->
-    <string name="notifications_session_alarm_channel_description">        Alertas criados pelo usuário para várias sessões.
+    <string name="notifications_session_alarm_channel_description">
+        Alertas criados pelo usuário para várias sessões.
     </string>
     <string name="notifications_session_alarm_channel_name">Alertas para as sessões</string>
     <string name="notifications_session_alarm_content_text">Alerta para a sessão</string>
-    <string name="notifications_schedule_update_channel_description">        Atualizações automáticas do cronograma que podem ser configuradas nas configurações do aplicativo.
+    <string name="notifications_schedule_update_channel_description">
+        Atualizações automáticas do cronograma que podem ser configuradas nas configurações do aplicativo.
     </string>
     <string name="notifications_schedule_update_channel_name">Atualizações do cronograma</string>
     <plurals name="notifications_schedule_changes">
@@ -160,6 +197,7 @@
     <!-- Session list item -->
     <string name="session_list_item_duration_text"><xliff:g example="45" id="duration">%d</xliff:g> minutos.</string>
     <string name="session_list_item_duration_content_description">Duração: <xliff:g example="45" id="duration">%d</xliff:g> minutos</string>
+    <string name="session_list_item_end_time_content_description">Hora de término: <xliff:g example="19:00" id="endTime">%s</xliff:g></string>
     <string name="session_list_item_favored_content_description">favorito</string>
     <string name="session_list_item_not_favored_content_description">não favorito</string>
     <string name="session_list_item_room_content_description">Sala: <xliff:g example="Main hall" id="room">%s</xliff:g></string>
@@ -183,28 +221,43 @@
     <!-- Session item -->
     <string name="session_item_has_alarm_content_description">tem alerta definido</string>
     <!-- Alarms -->
-    <string name="alarms_no_alarms_title">        Sem alertas definidos
+    <string name="alarms_no_alarms_title">
+        Sem alertas definidos
     </string>
-    <string name="alarms_no_alarms_subtitle">        Toque no ícone do sino na barra de menu para definir um alerta
+    <string name="alarms_no_alarms_subtitle">
+        Toque na campainha na barra de ferramentas para adicionar um alarme
     </string>
-    <string name="alarms_item_on_click_label">        Abrir tela de detalhes
+    <string name="alarms_item_on_click_label">
+        Abrir tela de detalhes
     </string>
-    <string name="alarms_item_delete_icon_on_click_label">        Limpar alerta
+    <string name="alarms_item_delete_icon_on_click_label">
+        Limpar alerta
     </string>
-    <string name="alarms_item_alarm_time_zero_minutes_content_description">        Alerta: na hora inicial
+    <string name="alarms_item_alarm_time_zero_minutes_content_description">
+        Alerta: na hora inicial
     </string>
-    <string name="alarms_item_alarm_time_minutes_content_description">        Alerta: <xliff:g example="5" id="minutes">%d</xliff:g> minutos antes
+    <string name="alarms_item_alarm_time_minutes_content_description">
+        Alerta: <xliff:g example="5" id="minutes">%d</xliff:g> minutos antes
     </string>
-    <string name="alarms_item_fires_at_content_description">        Ativa em: <xliff:g example="16:20" id="alarmTime">%s</xliff:g>
+    <string name="alarms_item_fires_at_content_description">
+        Ativa em: <xliff:g example="16:20" id="alarmTime">%s</xliff:g>
     </string>
+    <string name="alarms_delete_all_alarms">Apagar todos os alarmes?</string>
     <!-- Validation errors -->
-    <string name="validation_error_invalid_url">        URL <xliff:g example="Engelsystem" id="urlType">%s</xliff:g> inválida.
+    <string name="validation_error_invalid_url">
+        URL <xliff:g example="Engelsystem" id="urlType">%s</xliff:g> inválida.
     </string>
-    <string name="validation_error_url_without_query">        <xliff:g example="Engelsystem" id="urlType">%s</xliff:g> URL sem a parte de consulta.
+    <string name="validation_error_url_without_host">
+        <xliff:g example="Engelsystem" id="urlType">%s</xliff:g> URL sem host. Comece com \"https://\".
     </string>
-    <string name="validation_error_url_with_incomplete_query">        <xliff:g example="Engelsystem" id="urlType">%s</xliff:g> URL com a parte de consulta incompleta.
+    <string name="validation_error_url_without_query">
+        <xliff:g example="Engelsystem" id="urlType">%s</xliff:g> URL sem a parte de consulta.
     </string>
-    <string name="validation_error_url_without_api_key">        <xliff:g example="Engelsystem" id="urlType">%s</xliff:g> URL sem chave de API.
+    <string name="validation_error_url_with_incomplete_query">
+        <xliff:g example="Engelsystem" id="urlType">%s</xliff:g> URL com a parte de consulta incompleta.
+    </string>
+    <string name="validation_error_url_without_api_key">
+        <xliff:g example="Engelsystem" id="urlType">%s</xliff:g> URL sem chave de API.
     </string>
     <!-- Schedule statistic -->
     <string name="schedule_statistic_no_statistic_data_title">Nenhuma estatística do cronograma disponível ainda</string>
@@ -230,4 +283,6 @@
     <string name="room_state_full">cheia</string>
     <string name="room_state_too_full">muito cheia</string>
     <string name="room_state_not_retrievable">não recuperável</string>
+    <!-- Search filters -->
+    <!-- Engelsystem URL error -->
 </resources>
