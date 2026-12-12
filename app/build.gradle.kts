@@ -45,9 +45,18 @@ android {
         resValue("string", "git_sha", """"${gitSha()}"""")
 
         // Build configuration / feature flags
+        buildConfigField("String", "GOOGLE_PLAY_URL", """""""")
         buildConfigField("String", "F_DROID_URL", """""""")
+        buildConfigField("String", "SCHEDULE_URL", """"https://fahrplan.events.ccc.de/congress/2025/fahrplan/schedules/schedule.xml"""")
+        buildConfigField("String", "SCHEDULE_FILE_FORMAT", """"schedule_v1_xml"""")
         buildConfigField("boolean", "USE_LEGACY_SESSION_ID_INSTEAD_OF_GUID", "false")
+        buildConfigField("String", "EVENT_URL", """""""")
+        buildConfigField("String", "EVENT_WEBSITE_URL", """""""")
         buildConfigField("String", "EVENT_POSTAL_ADDRESS", """""""")
+        buildConfigField("String", "SERVER_BACKEND_TYPE", """"frab"""")
+        buildConfigField("String", "SOCIAL_MEDIA_HASHTAGS_HANDLES", """""""")
+        buildConfigField("String", "TRACE_DROID_EMAIL_ADDRESS", """""""")
+        buildConfigField("String", "SCHEDULE_FEEDBACK_URL", """""""")
         buildConfigField("String", "TRANSLATION_PLATFORM_URL", """"https://crowdin.com/project/eventfahrplan"""")
         buildConfigField("String", "SOURCE_CODE_URL", """"https://github.com/EventFahrplan/EventFahrplan"""")
         buildConfigField("String", "ISSUES_URL", """"https://github.com/EventFahrplan/EventFahrplan/issues"""")
