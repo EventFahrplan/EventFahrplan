@@ -14,7 +14,7 @@ schedule, the data is already in the right format.
 Events using EventFahrplan include [Chaos Communication Congress][congress-website],
 [Chaos Communication Camp][camp-website], FOSDEM, FrOSCon, KotlinConf, and others.
 
-![Picture of the 39C3 Schedule on tablet and phone](gfx/EventFahrplan-39C3-tablet-phone.png)
+![Picture of the 40C3 Schedule on tablet and phone](gfx/EventFahrplan-40C3-tablet-phone.png)
 
 ## Table of contents
 
