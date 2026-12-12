@@ -108,7 +108,7 @@ internal class SessionsDBOpenHelper(context: Context) : SQLiteOpenHelper(
 ) {
 
     private companion object {
-        const val DATABASE_VERSION = 19
+        const val DATABASE_VERSION = 20
         const val DATABASE_NAME = "lectures" // Keep table name to avoid database migration.
 
         // language=sql
@@ -314,6 +314,13 @@ internal class SessionsDBOpenHelper(context: Context) : SQLiteOpenHelper(
             if (!columnExists(SessionsTable.NAME, SESSION_GUID)) {
                 addTextColumn(SESSION_GUID, default = null)
             }
+        }
+        if (oldVersion < 20) {
+            // Clear database from 39C3 2025.
+            dropTableIfExist(SessionsTable.NAME)
+            dropTableIfExist(SessionByNotificationIdTable.NAME)
+            dropViewIfExist(StatisticsView.NAME)
+            onCreate(this)
         }
     }
 

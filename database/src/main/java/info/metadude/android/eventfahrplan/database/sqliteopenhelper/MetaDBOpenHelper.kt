@@ -26,7 +26,7 @@ internal class MetaDBOpenHelper(context: Context) : SQLiteOpenHelper(
 ) {
 
     private companion object {
-        const val DATABASE_VERSION = 12
+        const val DATABASE_VERSION = 13
         const val DATABASE_NAME = "meta"
 
         // language=sql
@@ -94,6 +94,11 @@ internal class MetaDBOpenHelper(context: Context) : SQLiteOpenHelper(
         }
         if (oldVersion < 12) {
             // Clear database from 38C3 2024.
+            dropTableIfExist(NAME)
+            onCreate(this)
+        }
+        if (oldVersion < 13) {
+            // Clear database from 39C3 2025.
             dropTableIfExist(NAME)
             onCreate(this)
         }
