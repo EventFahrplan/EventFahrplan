@@ -1,0 +1,74 @@
+<b>Conference program app for the Chaos Communication Congress</b>
+
+The 40th Chaos Communication Congress (40C3) takes place in Hamburg
+on 27–30 Dec 2026, and is the 2026 edition of the annual four-day
+conference on technology, society and utopia organized by the Chaos
+Computer Club (CCC) and volunteers.
+
+Congress offers lectures and workshops and various sessions on a
+multitude of topics including (but not limited to) information
+technology and generally a critical-creative attitude towards
+technology and the discussion about the effects of technological
+advances on society.
+
+Starting in 1984, Congress has been organized by the community and
+appreciates all kinds of participation. You are encouraged to
+contribute by volunteering, setting up and hosting hands-on and
+self-organized sessions with the other components of your assembly
+or presenting your own projects to fellow hackers.
+
+https://events.ccc.de/congress/2026/
+
+✨ <b>Features</b>
+<ul>
+<li>View program by day and rooms (side by side)</li>
+<li>Custom grid layout for smartphones (try landscape mode 🙃) and tablets</li>
+<li>Read detailed descriptions (speaker names, start time, room name, links, ...) of sessions</li>
+<li>Search and filter through all sessions</li>
+<li>Add sessions to favorites list</li>
+<li>Export favorites list</li>
+<li>Set up alarms for individual sessions</li>
+<li>Add sessions to your personal calendar</li>
+<li>Share a website link to a session with others</li>
+<li>Keep track of program changes</li>
+<li>Automatic program updates (configurable in settings)</li>
+<li>Vote and leave comments on talks and workshops</li>
+<li>Integration with the c3nav indoor navigation project https://40c3.c3nav.de</li>
+<li>Integration with the Engelsystem project https://engel.events.ccc.de - Online tool for coordinating helpers and shifts on large events</li>
+<li>Integration with Chaosflix https://github.com/NiciDieNase/chaosflix - Android app for http://media.ccc.de, share Fahrplan favorites with Chaosflix to import them as bookmarks</li>
+</ul>
+
+🔤 <b>Supported languages</b>
+(Session descriptions excluded)
+<ul>
+<li>Danish</li>
+<li>Dutch</li>
+<li>English</li>
+<li>Finnish</li>
+<li>French</li>
+<li>German</li>
+<li>German (Austria)</li>
+<li>Italian</li>
+<li>Japanese</li>
+<li>Lithuanian</li>
+<li>Polish</li>
+<li>Portuguese (Brazil)</li>
+<li>Portuguese (Portugal)</li>
+<li>Russian</li>
+<li>Spanish</li>
+<li>Swedish</li>
+<li>Turkish</li>
+</ul>
+
+🤝 You can help translate the app. See the link here.
+
+💡 Questions regarding the content can only be answered by the
+content team of the Congress. This app simply offers a way to
+consume and personalize the conference schedule.
+
+💣 Bug reports are very welcome. It would be awesome if you
+can describe how to reproduce the particular behavior. The issue
+tracker can be found here:
+https://github.com/EventFahrplan/EventFahrplan/issues
+
+🎨 40C3 "Model Citizens" design by mcgraw

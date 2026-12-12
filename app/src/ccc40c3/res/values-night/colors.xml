@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <color name="text_primary">#faf5f5</color>
+    <color name="text_secondary">#d4cfcf</color>
+    <color name="text_tertiary">#b3afaf</color>
+    <color name="colorPrimary">#3b5831</color>
+    <color name="colorPrimaryDark">#2b4024</color>
+    <color name="colorAccent">#fab93e</color>
+    <color name="color_accent_inverted">#b8497b</color>
+    <color name="background_primary">#031202</color>
+    <color name="multi_choice_background">#1a2615</color>
+
+    <!-- Schedule screen -->
+    <color name="schedule_horizontal_time_line">#4dffffff</color>
+
+</resources>

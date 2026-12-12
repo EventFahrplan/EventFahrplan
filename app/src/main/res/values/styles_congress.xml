@@ -18,6 +18,9 @@
         <item name="android:spinnerItemStyle">@style/SpinnerItemStyle</item>
         <item name="android:spinnerDropDownItemStyle">@style/SpinnerDropDownItemStyle</item>
         <item name="actionDropDownStyle">@style/MyActionDropDownStyle</item>
+        <item name="textAppearanceLargePopupMenu">@style/TextAppearance.Congress.PopupMenu.Large</item>
+        <item name="textAppearanceSmallPopupMenu">@style/TextAppearance.Congress.PopupMenu.Small</item>
+        <item name="toolbarStyle">@style/Widget.Congress.Toolbar</item>
         <item name="windowActionModeOverlay">true</item>
         <item name="actionModeBackground">@color/colorPrimary</item>
         <item name="alertDialogTheme">@style/AlertDialog</item>
@@ -76,16 +79,26 @@
     </style>
 
     <style name="MySpinnerDropDownItemStyle" parent="Widget.AppCompat.DropDownItem.Spinner">
-        <item name="android:textAppearance">
-            @style/TextAppearance.AppCompat.Widget.ActionBar.Title
-        </item>
+        <item name="android:textAppearance">@style/TextAppearance.Congress.DayMenu.Title</item>
     </style>
 
     <style name="MySpinnerDropDownItemListStyle" parent="Widget.AppCompat.DropDownItem.Spinner">
+        <item name="android:textAppearance">@style/TextAppearance.Congress.DayMenu.Item</item>
         <item name="android:paddingLeft">16dp</item>
         <item name="android:background">@color/popupBackground</item>
         <item name="android:foreground">?android:attr/selectableItemBackground</item>
         <item name="android:textColor">@color/day_menu_text</item>
     </style>
+
+    <style name="Widget.Congress.Toolbar" parent="Widget.AppCompat.Toolbar">
+        <item name="titleTextAppearance">@style/TextAppearance.Congress.Toolbar.Title</item>
+    </style>
+
+    <!-- Text appearance hooks: overridden per flavor, e.g. to customize the font family. -->
+    <style name="TextAppearance.Congress.Toolbar.Title" parent="TextAppearance.Widget.AppCompat.Toolbar.Title" />
+    <style name="TextAppearance.Congress.PopupMenu.Large" parent="TextAppearance.AppCompat.Widget.PopupMenu.Large" />
+    <style name="TextAppearance.Congress.PopupMenu.Small" parent="TextAppearance.AppCompat.Widget.PopupMenu.Small" />
+    <style name="TextAppearance.Congress.DayMenu.Title" parent="TextAppearance.AppCompat.Widget.ActionBar.Title" />
+    <style name="TextAppearance.Congress.DayMenu.Item" parent="TextAppearance.AppCompat.Widget.DropDownItem" />
 
 </resources>

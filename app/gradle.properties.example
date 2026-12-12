@@ -1,4 +1,4 @@
-signing.FLAVOR-release.keystoreFilePath=/home/USERNAME/.android/FLAVOR-release-key.keystore
-signing.FLAVOR-release.keystorePassword="PASSWORD"
-signing.FLAVOR-release.keyAlias="FLAVOR"
-signing.FLAVOR-release.keyPassword="ANOTHERPASSWORD"
+signing.ccc40c3-release.keystoreFilePath=/home/USERNAME/.android/ccc40c3-release-key.keystore
+signing.ccc40c3-release.keystorePassword="PASSWORD"
+signing.ccc40c3-release.keyAlias="ccc40c3"
+signing.ccc40c3-release.keyPassword="ANOTHERPASSWORD"

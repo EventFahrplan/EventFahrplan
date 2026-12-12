@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Pасписание 40C3</string>
+    <string name="app_hardcoded_subtitle">
+        27.-30-го декабря 2026, Messe Hamburg
+    </string>
+    <string name="copyright_logo">
+        <![CDATA[Дизайн 40C3 от <a href="https://mcgraw.club">mcgraw</a>, CC0]]>
+    </string>
+    <string name="about_logo_content_description">
+        Логотип 40C3: геометрический куб со стилизованным глазом и надписью 40C3
+    </string>
+</resources>

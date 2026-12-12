@@ -11,6 +11,7 @@
         android:padding="@dimen/empty_screen_padding">
 
         <TextView
+            android:id="@+id/schedule_no_content_title_view"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:drawablePadding="@dimen/empty_screen_drawable_padding"
@@ -22,6 +23,7 @@
             app:drawableTopCompat="@drawable/no_schedule" />
 
         <TextView
+            android:id="@+id/schedule_no_content_subtitle_view"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center"

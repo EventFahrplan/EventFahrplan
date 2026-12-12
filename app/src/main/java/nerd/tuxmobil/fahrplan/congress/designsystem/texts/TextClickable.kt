@@ -22,13 +22,16 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import nerd.tuxmobil.fahrplan.congress.BuildConfig
 import nerd.tuxmobil.fahrplan.congress.commons.TextResource
 import nerd.tuxmobil.fahrplan.congress.commons.TextResource.Empty
 import nerd.tuxmobil.fahrplan.congress.commons.TextResource.Html
 import nerd.tuxmobil.fahrplan.congress.commons.TextResource.PostalAddress
 import nerd.tuxmobil.fahrplan.congress.designsystem.themes.EventFahrplanTheme
 import nerd.tuxmobil.fahrplan.congress.extensions.toSpanned
+import nerd.tuxmobil.fahrplan.congress.utils.Font
 import nerd.tuxmobil.fahrplan.congress.utils.LinkMovementMethodCompat
+import nerd.tuxmobil.fahrplan.congress.utils.TypefaceFactory
 
 @Composable
 fun TextClickable(
@@ -46,6 +49,14 @@ fun TextClickable(
     }
     val textColor = LocalContentColor.current
     val textLinkColor = EventFahrplanTheme.colorScheme.textLink
+
+    @Suppress("KotlinConstantConditions", "SimplifyBooleanWithConstants")
+    val font = if (BuildConfig.FLAVOR == "ccc40c3") {
+        Font.Hack.Regular
+    } else {
+        Font.Roboto.Light
+    }
+
     Box(Modifier.padding(horizontal = 16.dp, vertical = vertical)) {
         when (textResource) {
             Empty -> Unit
@@ -68,6 +79,7 @@ fun TextClickable(
                             setTextColor(textColor.toArgb())
                             setLinkTextColor(textLinkColor.toArgb())
                             gravity = if (textAlign == TextAlign.Center) CENTER else START
+                            typeface = TypefaceFactory.getNewInstance(context).getTypeface(font)
                             textSize = fontSize.value
                             text = textResource.html.toSpanned()
                             setLineSpacing(0f, 1.5f)
