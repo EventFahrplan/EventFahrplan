@@ -115,5 +115,35 @@ internal fun createCcc40c3Typography(
             letterSpacing = 0.025.em,
             textDecoration = None,
         ),
+        sessionDetailsHeadline1 = base.displayLarge.copy(
+            fontSize = 24.sp,
+            lineHeight = 34.sp,
+            fontWeight = FontWeight.Bold,
+        ),
+        sessionDetailsHeadline2 = base.displayMedium.copy(
+            fontSize = 22.sp,
+            lineHeight = 32.sp,
+            fontWeight = FontWeight.Bold,
+        ),
+        sessionDetailsHeadline3 = base.displaySmall.copy(
+            fontSize = 20.sp,
+            lineHeight = 30.sp,
+            fontWeight = FontWeight.Bold,
+        ),
+        sessionDetailsHeadline4 = base.headlineMedium.copy(
+            fontSize = 18.sp,
+            lineHeight = 28.sp,
+            fontWeight = FontWeight.Bold,
+        ),
+        sessionDetailsHeadline5 = base.headlineSmall.copy(
+            fontSize = 17.sp,
+            lineHeight = 27.sp,
+            fontWeight = FontWeight.Bold,
+        ),
+        sessionDetailsHeadline6 = base.titleLarge.copy(
+            fontSize = 16.sp,
+            lineHeight = 26.sp,
+            fontWeight = FontWeight.Bold,
+        )
     )
 }
