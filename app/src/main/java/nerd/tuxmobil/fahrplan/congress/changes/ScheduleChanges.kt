@@ -206,6 +206,7 @@ data class ScheduleChanges private constructor(
                     slug == session.slug &&
                     abstractt == session.abstractt &&
                     description == session.description &&
+                    audioChannels == session.audioChannels &&
                     links == session.links &&
                     recordingLicense == session.recordingLicense
         }

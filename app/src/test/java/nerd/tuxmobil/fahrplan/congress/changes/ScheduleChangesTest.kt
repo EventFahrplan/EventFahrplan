@@ -458,6 +458,15 @@ class ScheduleChangesTest {
                 expectedFoundChanges = true,
             ),
             scenario2Of(
+                scenarioDescription = "Interpretation links added after the initial schedule download",
+                oldSessions = listOf(Session("1")),
+                newSessions = listOf(Session("1", audioChannels = "[de](https://audio.c3lingo.org/#Saal_1_1)")),
+                expectedSessions = listOf(Session("1", audioChannels = "[de](https://audio.c3lingo.org/#Saal_1_1)")),
+                expectedOldCanceledSessions = emptyList(),
+                expectedFoundNoteworthyChanges = false,
+                expectedFoundChanges = true,
+            ),
+            scenario2Of(
                 scenarioDescription = "Links differ",
                 oldSessions = listOf(Session("1", links = "https://www.android.com")),
                 newSessions = listOf(Session("1", links = "https://android.com")),

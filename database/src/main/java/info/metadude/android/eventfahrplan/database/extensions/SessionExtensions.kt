@@ -4,6 +4,7 @@ import android.content.ContentValues
 import androidx.core.content.contentValuesOf
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionByNotificationIdTable
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.ABSTRACT
+import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.AUDIO_CHANNELS
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.CHANGED_DATE_UTC
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.CHANGED_DAY_INDEX
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.CHANGED_DURATION
@@ -48,6 +49,7 @@ fun Session.toContentValues() = contentValuesOf(
         SESSION_ID to sessionId,
         SESSION_GUID to sessionGuid,
         ABSTRACT to abstractt,
+        AUDIO_CHANNELS to audioChannels,
         DAY_INDEX to dayIndex,
         DATE_TEXT to dateText,
         DATE_UTC to dateUTC,

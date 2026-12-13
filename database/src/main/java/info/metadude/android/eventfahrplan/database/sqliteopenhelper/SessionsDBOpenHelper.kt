@@ -9,6 +9,7 @@ import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.Lo
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionByNotificationIdTable
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.ABSTRACT
+import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.AUDIO_CHANNELS
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.CHANGED_DATE_UTC
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.CHANGED_DAY_INDEX
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.CHANGED_DURATION
@@ -112,7 +113,7 @@ internal class SessionsDBOpenHelper(context: Context) : SQLiteOpenHelper(
 ) {
 
     private companion object {
-        const val DATABASE_VERSION = 21
+        const val DATABASE_VERSION = 22
         const val DATABASE_NAME = "lectures" // Keep table name to avoid database migration.
 
         // language=sql
@@ -138,6 +139,7 @@ internal class SessionsDBOpenHelper(context: Context) : SQLiteOpenHelper(
                 // "relStart" kept; SQLite <3.35 lacks DROP COLUMN (pre-Android 14)
                 "$DATE_TEXT TEXT, " +
                 "$LINKS TEXT, " +
+                "$AUDIO_CHANNELS TEXT DEFAULT '', " +
                 "$DATE_UTC INTEGER, " +
                 "$TIME_ZONE_OFFSET INTEGER DEFAULT NULL, " +
                 "$ROOM_INDEX INTEGER, " +
@@ -345,6 +347,8 @@ internal class SessionsDBOpenHelper(context: Context) : SQLiteOpenHelper(
             dropTableIfExist(SessionByNotificationIdTable.NAME)
             dropViewIfExist(StatisticsView.NAME)
             onCreate(this)
+        } else if (oldVersion < 22) {
+            addTextColumn(AUDIO_CHANNELS, default = "")
         }
         if (oldVersion < 21) {
             execSQL(LOCATIONS_TABLE_CREATE)

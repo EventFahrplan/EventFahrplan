@@ -2,6 +2,7 @@ package nerd.tuxmobil.fahrplan.congress.dataconverters.schedulev1
 
 import info.metadude.android.eventfahrplan.commons.extensions.sanitize
 import info.metadude.android.eventfahrplan.commons.temporal.Duration
+import info.metadude.android.eventfahrplan.network.serialization.AudioChannel
 import info.metadude.kotlin.library.schedule.v1.models.Day
 import info.metadude.kotlin.library.schedule.v1.models.Event
 import org.threeten.bp.LocalTime
@@ -14,6 +15,7 @@ fun Event.toSessionNetworkModel(
     roomGuid: String,
     roomIndex: Int,
     useLegacySessionId: Boolean,
+    audioBaseUrl: String? = null,
 ) = SessionNetworkModel(
     sessionId = if (useLegacySessionId) id.toString() else guid.toString(),
     sessionGuid = guid.toString(),
@@ -35,6 +37,11 @@ fun Event.toSessionNetworkModel(
     language = language.sanitize(),
     url = url.sanitize(),
     links = links.toMarkdownLinks(),
+    audioChannels = AudioChannel.toMarkdownLinks(
+        audio.map { AudioChannel(it.type, it.ref, it.language) },
+        audioBaseUrl,
+        language,
+    ),
     feedbackUrl = feedbackUrl?.sanitize()?.ifEmpty { null },
     timeZoneOffset = date.offset.totalSeconds,
     slug = slug.sanitize(),

@@ -11,6 +11,7 @@ import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.Lo
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionByNotificationIdTable
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.ABSTRACT
+import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.AUDIO_CHANNELS
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.CHANGED_DATE_UTC
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.CHANGED_DAY_INDEX
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.CHANGED_DURATION
@@ -346,6 +347,7 @@ internal class RealSessionsDatabaseRepository(
                     sessionId = cursor.getString(SESSION_ID),
                     sessionGuid = cursor.getStringOrNull(SESSION_GUID),
                     abstractt = cursor.getString(ABSTRACT),
+                    audioChannels = cursor.getString(AUDIO_CHANNELS),
                     dateText = cursor.getString(DATE_TEXT),
                     dateUTC = cursor.getLong(DATE_UTC),
                     dayIndex = cursor.getInt(DAY_INDEX),
