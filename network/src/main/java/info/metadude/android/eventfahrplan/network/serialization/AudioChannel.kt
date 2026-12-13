@@ -4,7 +4,7 @@ import info.metadude.android.eventfahrplan.commons.contracts.Delimiters.MARKDOWN
 import info.metadude.android.eventfahrplan.commons.schedule.markdownLinkSegment
 import java.net.URI
 
-/** Schedule v1 XML and JSON use the same explicit channel references. */
+/** Resolve explicit audio references from schedule v1 XML, v1 JSON and v2 JSON. */
 class AudioChannel(private val type: String?, private val ref: String?, private val language: String?) {
 
     companion object {

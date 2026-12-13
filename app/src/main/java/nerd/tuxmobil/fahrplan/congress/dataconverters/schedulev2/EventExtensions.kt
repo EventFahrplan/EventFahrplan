@@ -5,6 +5,7 @@ import info.metadude.android.eventfahrplan.commons.contracts.Delimiters.TRANSLAT
 import info.metadude.android.eventfahrplan.commons.extensions.sanitize
 import info.metadude.android.eventfahrplan.commons.temporal.Duration
 import info.metadude.android.eventfahrplan.commons.temporal.Moment
+import info.metadude.android.eventfahrplan.network.serialization.AudioChannel
 import info.metadude.kotlin.library.schedule.v2.models.Day
 import info.metadude.kotlin.library.schedule.v2.models.Event
 import info.metadude.kotlin.library.schedule.v2.models.LocalizableString
@@ -27,6 +28,7 @@ internal fun Event.toSessionNetworkModel(
     room: Room?,
     roomIndex: Int,
     trackName: String,
+    audioBaseUrl: String? = null,
 ): SessionNetworkModel = when (this) {
     is MetaEvent -> toSessionNetworkModel()
     is PlannedEvent -> toSessionNetworkModel()
@@ -35,6 +37,7 @@ internal fun Event.toSessionNetworkModel(
         room = room,
         roomIndex = roomIndex,
         trackName = trackName,
+        audioBaseUrl = audioBaseUrl,
     )
 }
 
@@ -48,10 +51,12 @@ private fun ScheduledEvent.toSessionNetworkModel(
     room: Room?,
     roomIndex: Int,
     trackName: String,
+    audioBaseUrl: String?,
 ) = SessionNetworkModel(
     sessionId = guid.toString(),
     sessionGuid = guid.toString(),
     abstractt = abstractText?.value.sanitize(),
+    audioChannels = getAudioChannelLinks(audioBaseUrl),
     dateText = day.date.toString(),
     dateUTC = start.toInstant().toEpochMilli(),
     dayIndex = day.index,
@@ -134,3 +139,9 @@ private fun Room?.recordingOptOut() = this?.features?.recording != RECORD_BY_DEF
 
 private fun OffsetDateTime.getMinutesOfDay() =
     Duration.ofMinutes(getLong(ChronoField.MINUTE_OF_DAY))
+
+internal fun ScheduledEvent.getAudioChannelLinks(baseUrl: String?): String = AudioChannel.toMarkdownLinks(
+    audio.orEmpty().map { AudioChannel(it.type.name.lowercase(), it.channel, it.language) },
+    baseUrl,
+    languages?.singleOrNull(),
+)

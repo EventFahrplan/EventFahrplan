@@ -9,6 +9,8 @@ import info.metadude.kotlin.library.schedule.v2.models.EventState
 import info.metadude.kotlin.library.schedule.v2.models.Location
 import info.metadude.kotlin.library.schedule.v2.models.MetaEvent
 import info.metadude.kotlin.library.schedule.v2.models.MetaEventType
+import info.metadude.kotlin.library.schedule.v2.models.Reference
+import info.metadude.kotlin.library.schedule.v2.models.ReferenceType
 import info.metadude.kotlin.library.schedule.v2.models.Room
 import info.metadude.kotlin.library.schedule.v2.models.RoomReference
 import info.metadude.kotlin.library.schedule.v2.models.Schedule
@@ -81,11 +83,13 @@ class ScheduleExtensionsTest {
         rooms: List<Room>,
         tracks: List<Track>,
         events: List<Event>,
+        links: List<Reference> = emptyList(),
     ) = Schedule(
         conference = Conference(
             acronym = "test",
             days = days,
             end = startsAt.plusHours(12),
+            links = links,
             rooms = rooms,
             start = startsAt.minusHours(1),
             title = "Test conference",
@@ -97,16 +101,20 @@ class ScheduleExtensionsTest {
     )
 
     @Test
-    fun `toSessionsNetworkModel forwards associated day, room, roomIndex, trackName`() {
+    fun `toSessionsNetworkModel forwards associated day, room, roomIndex, trackName and interpretation base URL`() {
         val schedule = createSchedule(
             days = createDays(),
             rooms = listOf(room1, room2),
             tracks = createTracks(),
             events = listOf(talkEvent),
+            links = listOf(
+                Reference(type = ReferenceType.WEB, url = "https://example.com/"),
+                Reference(type = ReferenceType.INTERPRETATION, url = "https://audio.c3lingo.org/"),
+            ),
         )
         val actualSessions = schedule.toSessionsNetworkModel(
             logging = NoLogging,
-            toSessionNetworkModel = { day, room, roomIndex, trackName ->
+            toSessionNetworkModel = { day, room, roomIndex, trackName, audioBaseUrl ->
                 assertThat(day).isEqualTo(Day(
                     date = LocalDate.parse("2025-12-27"),
                     end = OffsetDateTime.parse("2025-12-27T22:00:00+01:00"),
@@ -119,6 +127,7 @@ class ScheduleExtensionsTest {
                 ))
                 assertThat(roomIndex).isEqualTo(1)
                 assertThat(trackName).isEqualTo("Society")
+                assertThat(audioBaseUrl).isEqualTo("https://audio.c3lingo.org/")
                 Session("fake")
             }
         )
@@ -135,7 +144,7 @@ class ScheduleExtensionsTest {
         )
         val actualSessions = schedule.toSessionsNetworkModel(
             logging = NoLogging,
-            toSessionNetworkModel = { _, _, _, _ -> Session("fake") }
+            toSessionNetworkModel = { _, _, _, _, _ -> Session("fake") }
         )
         assertThat(actualSessions).isEmpty()
     }
@@ -150,7 +159,7 @@ class ScheduleExtensionsTest {
         )
         val actualSessions = schedule.toSessionsNetworkModel(
             logging = NoLogging,
-            toSessionNetworkModel = { _, _, _, _ -> Session("fake") }
+            toSessionNetworkModel = { _, _, _, _, _ -> Session("fake") }
         )
         assertThat(actualSessions).isEmpty()
     }
@@ -165,7 +174,7 @@ class ScheduleExtensionsTest {
         )
         val actualSessions = schedule.toSessionsNetworkModel(
             logging = NoLogging,
-            toSessionNetworkModel = { _, _, _, _ -> Session("fake") }
+            toSessionNetworkModel = { _, _, _, _, _ -> Session("fake") }
         )
         assertThat(actualSessions).isEmpty()
     }
@@ -180,7 +189,7 @@ class ScheduleExtensionsTest {
         )
         val actualSessions = schedule.toSessionsNetworkModel(
             logging = NoLogging,
-            toSessionNetworkModel = { _, _, _, trackName ->
+            toSessionNetworkModel = { _, _, _, trackName, _ ->
                 assertThat(trackName).isEmpty()
                 Session("fake")
             }
@@ -287,7 +296,7 @@ class ScheduleExtensionsTest {
         )
         val actualSessions = schedule.toSessionsNetworkModel(
             logging = NoLogging,
-            toSessionNetworkModel = { _, _, _, _ ->
+            toSessionNetworkModel = { _, _, _, _, _ ->
                 Session("fake")
             }
         )

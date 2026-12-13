@@ -3,6 +3,8 @@ package nerd.tuxmobil.fahrplan.congress.dataconverters.schedulev2
 import com.google.common.truth.Truth.assertThat
 import info.metadude.android.eventfahrplan.commons.temporal.Duration
 import info.metadude.android.eventfahrplan.network.models.Session
+import info.metadude.kotlin.library.schedule.v2.models.AudioChannel
+import info.metadude.kotlin.library.schedule.v2.models.AudioChannelType
 import info.metadude.kotlin.library.schedule.v2.models.Day
 import info.metadude.kotlin.library.schedule.v2.models.EventState
 import info.metadude.kotlin.library.schedule.v2.models.Image
@@ -329,6 +331,43 @@ class EventExtensionsTest {
             trackName = "",
         ).description
         assertThat(actual).isEqualTo("Hello world\n\nHallo Welt")
+    }
+
+    @Test
+    fun `getAudioChannelLinks resolves original and interpreted channels against the base URL`() {
+        val event = talkEvent.copy(
+            audio = listOf(
+                AudioChannel(channel = "#Saal_1_0_Floor", language = "en", type = AudioChannelType.ORIGINAL),
+                AudioChannel(channel = "#Saal_1_1_DE_EN", language = "de", type = AudioChannelType.INTERPRETATION),
+                AudioChannel(channel = "https://example.com/listen#pl", language = "pl", type = AudioChannelType.INTERPRETATION),
+                AudioChannel(channel = null, language = "gsg", type = AudioChannelType.INTERPRETATION),
+                AudioChannel(channel = "#Saal_1_2", language = "", type = AudioChannelType.INTERPRETATION),
+                AudioChannel(channel = "#Saal_1_2", language = "fr", type = AudioChannelType.UNKNOWN),
+                AudioChannel(channel = "#bad fragment", language = "es", type = AudioChannelType.INTERPRETATION),
+                AudioChannel(channel = "file:///local", language = "it", type = AudioChannelType.INTERPRETATION),
+            )
+        )
+        val actual = event.getAudioChannelLinks("https://audio.c3lingo.org/")
+        assertThat(actual).isEqualTo(
+            "[original:en](https://audio.c3lingo.org/#Saal_1_0_Floor)," +
+                    "[de](https://audio.c3lingo.org/#Saal_1_1_DE_EN),[pl](https://example.com/listen#pl)"
+        )
+    }
+
+    @Test
+    fun `getAudioChannelLinks skips relative channels without base URL`() {
+        val event = talkEvent.copy(
+            audio = listOf(
+                AudioChannel(channel = "#Saal_1_1_DE_EN", language = "de", type = AudioChannelType.INTERPRETATION),
+                AudioChannel(channel = "https://example.org/#(2)", language = "pt-BR", type = AudioChannelType.INTERPRETATION),
+            )
+        )
+        assertThat(event.getAudioChannelLinks(null)).isEqualTo("[pt-BR](https://example.org/#%282%29)")
+    }
+
+    @Test
+    fun `getAudioChannelLinks returns an empty string without audio channels`() {
+        assertThat(talkEvent.getAudioChannelLinks("https://audio.c3lingo.org/")).isEmpty()
     }
 
 }
