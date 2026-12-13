@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Default state -->
+    <color name="track_background_default">#cecece</color>
+    <color name="track_background_default_all_about_computers">#23bace</color>
+    <color name="track_background_default_all_creatures_welcome">#1991ce</color>
+    <color name="track_background_default_antifaschimus">#2398ce</color>
+    <color name="track_background_default_art_beauty">#e6a939</color>
+    <color name="track_background_default_bits_baeume">#9fce43</color>
+    <color name="track_background_default_ccc">#cece31</color>
+    <color name="track_background_default_chaos_family">#7eae83</color>
+    <color name="track_background_default_community">#388bce</color>
+    <color name="track_background_default_defense_offense">#ce6c07</color>
+    <color name="track_background_default_digitalcourage">#ce9f04</color>
+    <color name="track_background_default_engelshifts">#ceaea1</color>
+    <color name="track_background_default_entertainment">#b69d93</color>
+    <color name="track_background_default_ethics_politics_society">#ea6f82</color>
+    <color name="track_background_default_finta_only">#a94efa</color>
+    <color name="track_background_default_fossasia_workshops">#a38ace</color>
+    <color name="track_background_default_frag_die_teams">#ea14a8</color>
+    <color name="track_background_default_haecksen_only">#49ce45</color>
+    <color name="track_background_default_hardware_making">#c892d6</color>
+    <color name="track_background_default_installation">#c382ce</color>
+    <color name="track_background_default_interview">#c99ece</color>
+    <color name="track_background_default_klimakatastrophe">#ce5c7e</color>
+    <color name="track_background_default_lightning_talks">#a38ace</color>
+    <color name="track_background_default_milliways">#2aa0ce</color>
+    <color name="track_background_default_music">#a2a6ce</color>
+    <color name="track_background_default_nicht_computers">#ce605e</color>
+    <color name="track_background_default_oio">#ce5b38</color>
+    <color name="track_background_default_other">#8871ce</color>
+    <color name="track_background_default_performance">#ce851f</color>
+    <color name="track_background_default_podcast">#8c96ce</color>
+    <color name="track_background_default_queer">#cea221</color>
+    <color name="track_background_default_science">#15ada3</color>
+    <color name="track_background_default_screening">#c2ce51</color>
+    <color name="track_background_default_security">#9fa4e8</color>
+    <color name="track_background_default_sendetisch">#a4ce6d</color>
+    <color name="track_background_default_sos">#97ce86</color>
+    <color name="track_background_default_spiel_und_spass">#c7ce81</color>
+    <color name="track_background_default_sustainability_climate_justice">#53b0ce</color>
+    <color name="track_background_default_talk">#cea893</color>
+    <color name="track_background_default_the_real_basic_about_bits_and_nibbles">#5ecec2</color>
+    <color name="track_background_default_theory_practice">#3482ce</color>
+    <color name="track_background_default_workshop">#c7ce81</color>
+
+    <!-- Haecksen -->
+    <color name="track_background_default_after_hours">#ce5d3b</color>
+    <color name="track_background_default_community_activism">#ce73a3</color>
+    <color name="track_background_default_diversity_inclusion">#60cbce</color>
+    <color name="track_background_default_skill_sharing">#8dce74</color>
+
+    <!-- Favorite state -->
+    <color name="track_background_favorite">#e6e6e6</color>
+    <color name="track_background_favorite_all_about_computers">#28d1e6</color>
+    <color name="track_background_favorite_all_creatures_welcome">#35abe6</color>
+    <color name="track_background_favorite_antifaschimus">#26aae6</color>
+    <color name="track_background_favorite_art_beauty">#ffbc40</color>
+    <color name="track_background_favorite_bits_baeume">#b9e661</color>
+    <color name="track_background_favorite_ccc">#e6e500</color>
+    <color name="track_background_favorite_chaos_family">#8fc795</color>
+    <color name="track_background_favorite_community">#3e9be6</color>
+    <color name="track_background_favorite_defense_offense">#e68300</color>
+    <color name="track_background_favorite_digitalcourage">#e6b515</color>
+    <color name="track_background_favorite_engelshifts">#ffb598</color>
+    <color name="track_background_favorite_entertainment">#cfb2a7</color>
+    <color name="track_background_favorite_ethics_politics_society">#ff788c</color>
+    <color name="track_background_favorite_finta_only">#b563ff</color>
+    <color name="track_background_favorite_fossasia_workshops">#b991ff</color>
+    <color name="track_background_favorite_frag_die_teams">#ef44bb</color>
+    <color name="track_background_favorite_haecksen_only">#63e65f</color>
+    <color name="track_background_favorite_hardware_making">#e0a3f0</color>
+    <color name="track_background_favorite_installation">#eb7dff</color>
+    <color name="track_background_favorite_interview">#f69dff</color>
+    <color name="track_background_favorite_klimakatastrophe">#ff4986</color>
+    <color name="track_background_favorite_lightning_talks">#b991ff</color>
+    <color name="track_background_favorite_milliways">#40b8e6</color>
+    <color name="track_background_favorite_music">#acb4ff</color>
+    <color name="track_background_favorite_nicht_computers">#fa5754</color>
+    <color name="track_background_favorite_oio">#e6653c</color>
+    <color name="track_background_favorite_other">#937ee6</color>
+    <color name="track_background_favorite_performance">#e69722</color>
+    <color name="track_background_favorite_podcast">#91a3ff</color>
+    <color name="track_background_favorite_queer">#e6b624</color>
+    <color name="track_background_favorite_science">#18c7bb</color>
+    <color name="track_background_favorite_screening">#d9e659</color>
+    <color name="track_background_favorite_security">#b0b5ff</color>
+    <color name="track_background_favorite_sendetisch">#b0e672</color>
+    <color name="track_background_favorite_sos">#81ea61</color>
+    <color name="track_background_favorite_spiel_und_spass">#dfe690</color>
+    <color name="track_background_favorite_sustainability_climate_justice">#0ac3fe</color>
+    <color name="track_background_favorite_talk">#ffae7f</color>
+    <color name="track_background_favorite_the_real_basic_about_bits_and_nibbles">#35e6d5</color>
+    <color name="track_background_favorite_theory_practice">#1a8dff</color>
+    <color name="track_background_favorite_workshop">#d8e660</color>
+
+    <!-- Haecksen -->
+    <color name="track_background_favorite_after_hours">#f55828</color>
+    <color name="track_background_favorite_community_activism">#f971ac</color>
+    <color name="track_background_favorite_diversity_inclusion">#5ee6d4</color>
+    <color name="track_background_favorite_skill_sharing">#8ee64f</color>
+
+</resources>

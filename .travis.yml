@@ -97,4 +97,4 @@ script:
   # Prevent build failures due to directories being altered illegally by the cache..
   - sudo rm -rf /home/travis/.gradle/caches/transforms-*
 
-  - ./gradlew testDebugUnitTest assembleDebug
+  - ./gradlew testDebugUnitTest testCcc40c3DebugUnitTest assembleCcc40c3Debug

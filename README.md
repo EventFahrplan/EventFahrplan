@@ -14,7 +14,7 @@ schedule, the data is already in the right format.
 Events using EventFahrplan include [Chaos Communication Congress][congress-website],
 [Chaos Communication Camp][camp-website], FOSDEM, FrOSCon, KotlinConf, and others.
 
-![Picture of the 39C3 Schedule on tablet and phone](gfx/EventFahrplan-39C3-tablet-phone.png)
+![Picture of the 40C3 Schedule on tablet and phone](gfx/EventFahrplan-40C3-tablet-phone.png)
 
 ## Table of contents
 
@@ -91,7 +91,7 @@ could look like:
 1. Clone the repository: `git clone https://github.com/EventFahrplan/EventFahrplan.git`
 2. Open the project in Android Studio
 3. Wait for Gradle sync to complete
-4. Select a build variant (e.g. `debug`) from **Build > Select Build Variant**
+4. Select a build variant (e.g. `ccc40c3Debug`) from **Build > Select Build Variant**
 5. Run on a connected device or emulator
 
 ### Create an app for your event

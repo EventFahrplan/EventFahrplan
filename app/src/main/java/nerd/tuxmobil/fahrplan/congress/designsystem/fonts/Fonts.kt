@@ -18,3 +18,14 @@ internal val robotoCondensed = FontFamily(
     Font(R.font.roboto_condensed_medium, weight = FontWeight.Medium, style = FontStyle.Normal),
     Font(R.font.roboto_condensed_bold, weight = FontWeight.Bold, style = FontStyle.Normal),
 )
+
+internal val hack = FontFamily(
+    Font(R.font.hack_regular, weight = FontWeight.Normal, style = FontStyle.Normal),
+    Font(R.font.hack_italic, weight = FontWeight.Normal, style = FontStyle.Italic),
+    Font(R.font.hack_bold, weight = FontWeight.Bold, style = FontStyle.Normal),
+    Font(R.font.hack_bold_italic, weight = FontWeight.Bold, style = FontStyle.Italic),
+)
+
+internal val jersey = FontFamily(
+    Font(R.font.jersey_10_latin_400_normal, weight = FontWeight.Normal, style = FontStyle.Normal),
+)

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <color name="text_primary">#141414</color>
+    <color name="text_primary_inverted">@color/text_primary</color>
+    <color name="text_secondary">#2e2e2e</color>
+    <color name="text_secondary_inverted">@color/text_secondary</color>
+    <color name="text_tertiary">#4f4f4f</color>
+    <color name="colorPrimary">#13aea3</color>
+    <color name="colorPrimaryDark">#16c7bb</color>
+    <color name="colorAccent">#b8497b</color>
+    <color name="color_accent_inverted">#fab93e</color>
+    <color name="background_primary">#dfeed5</color>
+    <color name="background_primary_inverted">@color/background_primary</color>
+    <color name="multi_choice_background">#e6dffc</color>
+
+    <!-- App bar -->
+    <color name="app_bar_action_icon">@color/text_primary</color>
+
+    <!-- Alarms -->
+    <color name="session_alarm_item_bell_icon_text">@color/background_primary</color>
+
+    <!-- Alarm dialogs -->
+    <color name="alert_dialog_button_text">@color/text_primary</color>
+
+    <!-- Schedule screen -->
+    <color name="schedule_time_column_background">@color/colorAccent</color>
+    <color name="schedule_time_column_item_background_normal">@color/background_primary</color>
+    <color name="schedule_time_column_item_background_emphasized">@color/colorAccent</color>
+    <color name="schedule_time_column_item_text_normal">@color/text_primary</color>
+    <color name="schedule_time_column_item_text_emphasized">@color/background_primary</color>
+    <color name="schedule_horizontal_time_line">#4d000000</color>
+    <color name="schedule_room_name_header_background">@color/background_primary</color>
+    <color name="schedule_room_name_header_text">@color/colorAccent</color>
+    <color name="session_drawable_selection_stroke">@color/text_primary</color>
+
+    <!-- Session details -->
+    <color name="session_detailbar_text">@color/text_primary</color>
+    <color name="session_details_list_item_prefix_symbol">@color/colorAccent</color>
+
+</resources>

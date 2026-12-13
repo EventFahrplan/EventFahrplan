@@ -32,6 +32,7 @@ internal fun createEventFahrplanTypography(typography: Material3Typography): Typ
         labelMedium = typography.labelMedium,
         labelSmall = typography.labelSmall,
 
+        alertDialogTitle = typography.headlineSmall,
         preferenceCategoryTitle = typography.titleSmall,
         preferenceTitle = typography.titleLarge.copy(
             fontSize = 16.sp,
@@ -79,6 +80,36 @@ internal fun createEventFahrplanTypography(typography: Material3Typography): Typ
             lineHeight = dimensionResource(R.dimen.session_details_title).toTextUnit()
                 .times(floatResource(R.dimen.session_details_title_line_spacing_multiplier)),
             textDecoration = None,
+        ),
+        sessionDetailsHeadline1 = typography.displayLarge.copy(
+            fontSize = 28.sp,
+            lineHeight = 38.sp,
+            fontWeight = FontWeight.Bold,
+        ),
+        sessionDetailsHeadline2 = typography.displayMedium.copy(
+            fontSize = 26.sp,
+            lineHeight = 36.sp,
+            fontWeight = FontWeight.Bold,
+        ),
+        sessionDetailsHeadline3 = typography.displaySmall.copy(
+            fontSize = 24.sp,
+            lineHeight = 34.sp,
+            fontWeight = FontWeight.Bold,
+        ),
+        sessionDetailsHeadline4 = typography.headlineMedium.copy(
+            fontSize = 22.sp,
+            lineHeight = 32.sp,
+            fontWeight = FontWeight.Bold,
+        ),
+        sessionDetailsHeadline5 = typography.headlineSmall.copy(
+            fontSize = 21.sp,
+            lineHeight = 31.sp,
+            fontWeight = FontWeight.Bold,
+        ),
+        sessionDetailsHeadline6 = typography.titleLarge.copy(
+            fontSize = 20.sp,
+            lineHeight = 30.sp,
+            fontWeight = FontWeight.Bold,
         ),
     )
 }

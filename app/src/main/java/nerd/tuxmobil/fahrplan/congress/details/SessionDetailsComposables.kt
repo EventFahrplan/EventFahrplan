@@ -61,6 +61,7 @@ import com.mikepenz.markdown.m3.markdownColor
 import com.mikepenz.markdown.m3.markdownTypography
 import com.mikepenz.markdown.model.DefaultMarkdownAnimation
 import com.mikepenz.markdown.model.markdownPadding
+import nerd.tuxmobil.fahrplan.congress.BuildConfig
 import nerd.tuxmobil.fahrplan.congress.R
 import nerd.tuxmobil.fahrplan.congress.commons.MultiDevicePreview
 import nerd.tuxmobil.fahrplan.congress.commons.ScreenMetrics
@@ -308,12 +309,13 @@ private fun Title(
     modifier: Modifier = Modifier,
 ) {
     if (property.value.isNotEmpty()) {
+        @Suppress("KotlinConstantConditions", "SimplifyBooleanWithConstants")
         Text(
             modifier = modifier
                 .semantics {
                     contentDescription = property.contentDescription
                 },
-            text = property.value,
+            text = if (BuildConfig.FLAVOR == "ccc40c3") property.value.uppercase() else property.value,
             style = EventFahrplanTheme.typography.sessionDetailsTitle,
         )
     }
@@ -534,21 +536,12 @@ private fun TextMarkdown(
             content = text,
             colors = LocalMarkdownColors.current,
             typography = markdownTypography(
-                h1 = EventFahrplanTheme.typography.headlineLarge.copy(
-                    fontSize = dimensionResource(R.dimen.session_details_headline1).toTextUnit(),
-                    fontWeight = FontWeight.Bold,
-                    textDecoration = TextDecoration.Underline,
-                ),
-                h2 = EventFahrplanTheme.typography.headlineMedium.copy(
-                    fontSize = dimensionResource(R.dimen.session_details_headline2).toTextUnit(),
-                    fontWeight = FontWeight.Bold,
-                    textDecoration = TextDecoration.Underline,
-                ),
-                h3 = EventFahrplanTheme.typography.headlineSmall.copy(
-                    fontSize = dimensionResource(R.dimen.session_details_headline3).toTextUnit(),
-                    fontWeight = FontWeight.Bold,
-                    textDecoration = TextDecoration.None,
-                ),
+                h1 = EventFahrplanTheme.typography.sessionDetailsHeadline1,
+                h2 = EventFahrplanTheme.typography.sessionDetailsHeadline2,
+                h3 = EventFahrplanTheme.typography.sessionDetailsHeadline3,
+                h4 = EventFahrplanTheme.typography.sessionDetailsHeadline4,
+                h5 = EventFahrplanTheme.typography.sessionDetailsHeadline5,
+                h6 = EventFahrplanTheme.typography.sessionDetailsHeadline6,
                 text = bodyStyle,
                 paragraph = bodyStyle.copy(
                     fontWeight = if (isAbstract) FontWeight.Bold else FontWeight.Normal,

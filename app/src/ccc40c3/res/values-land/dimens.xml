@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="room_title_size" type="integer">20</item>
+    <dimen name="schedule_time_column_text_size">8sp</dimen>
+</resources>

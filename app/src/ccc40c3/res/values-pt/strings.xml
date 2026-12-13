@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Cronograma 40C3</string>
+    <string name="app_hardcoded_subtitle">
+        27.-30 de dezembro de 2026, Messe Hamburg
+    </string>
+    <string name="copyright_logo">
+        <![CDATA[Design do 40C3 por <a href="https://mcgraw.club">mcgraw</a>, CC0]]>
+    </string>
+    <string name="about_logo_content_description">
+        Logotipo do 40C3: um cubo geométrico que incorpora um olho estilizado e o texto 40C3
+    </string>
+</resources>

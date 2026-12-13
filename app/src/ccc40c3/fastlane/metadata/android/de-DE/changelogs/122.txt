@@ -1,0 +1,7 @@
+* Optimiert für Android 17
+* Sprachfilter zum Suchbildschirm hinzugefügt
+* Social-Media-Tags & -Handles anpassbar
+* URL der Videoaufzeichnungen beim Vortrag teilen
+* Snackbar-Farben an Tag- und Nacht-Designs angepasst
+* Verbesserte Lesbarkeit der Informationen in der Systemleiste und der Bildschirminhalte, die bis an die Ränder des Geräts reichen
+* Verbessertes Layout leerer Bildschirme: Lesbarkeit des Textes, Sichtbarkeit der Grafiken
