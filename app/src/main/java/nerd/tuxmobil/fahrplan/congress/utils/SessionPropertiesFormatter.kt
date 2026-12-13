@@ -5,6 +5,7 @@ import nerd.tuxmobil.fahrplan.congress.R
 import nerd.tuxmobil.fahrplan.congress.commons.ResourceResolving
 import nerd.tuxmobil.fahrplan.congress.models.Location
 import nerd.tuxmobil.fahrplan.congress.models.Session
+import java.util.Locale
 
 class SessionPropertiesFormatter(
     private val resourceResolving: ResourceResolving,
@@ -27,6 +28,9 @@ class SessionPropertiesFormatter(
         // language=regex
         return links.replace("\\)${Regex.escape(MARKDOWN_LINKS_DELIMITER)}".toRegex(), ")<br>")
     }
+
+    override fun getAudioChannelTitle(languageTag: String) =
+        Locale.forLanguageTag(languageTag).displayName.ifEmpty { languageTag }
 
     /**
      * Returns the given [url] formatted as an HTML weblink.

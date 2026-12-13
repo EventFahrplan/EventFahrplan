@@ -1,6 +1,7 @@
 package nerd.tuxmobil.fahrplan.congress.details
 
 import info.metadude.android.eventfahrplan.commons.extensions.sanitizeMarkdown
+import info.metadude.android.eventfahrplan.network.serialization.AudioChannel.Companion.ORIGINAL_PREFIX
 import nerd.tuxmobil.fahrplan.congress.commons.FormattingDelegate
 import nerd.tuxmobil.fahrplan.congress.details.SessionDetailsParameter.SessionDetails
 import nerd.tuxmobil.fahrplan.congress.details.SessionDetailsProperty.MarkupLanguage.Html
@@ -66,6 +67,14 @@ class SessionDetailsParameterFactory(
         val formattedSessionId = sessionPropertiesFormatting.getFormattedSessionId(session.sessionId)
         val formattedSpeakerNames = sessionPropertiesFormatting.getFormattedSpeakers(session)
         val formattedLanguages = sessionPropertiesFormatting.getLanguageText(session)
+        val formattedAudioChannels = markdownConversion.extractLinks(session.audioChannels) { title, url ->
+            val tag = title.removePrefix(ORIGINAL_PREFIX)
+            ListeningChannel(
+                title = if (tag.isEmpty()) "" else sessionPropertiesFormatting.getAudioChannelTitle(tag),
+                url = url,
+                isOriginal = title.startsWith(ORIGINAL_PREFIX),
+            )
+        }
         val linksHtml = sessionPropertiesFormatting.getFormattedLinks(session.links)
         val formattedLinks = markdownConversion.markdownLinksToHtmlLinks(linksHtml)
         val formattedRoomName = sessionPropertiesFormatting.getRoomName(
@@ -107,6 +116,8 @@ class SessionDetailsParameterFactory(
             abstract = getMarkupProperty(session.abstractt),
             description = getMarkupProperty(session.description),
             trackName = session.track, // Content description (headline + track name) is composed in composable.
+            audioChannels = formattedAudioChannels,
+            audioWindowMillis = session.startsAt.minusMinutes(10).toMilliseconds() until session.endsAt.toMilliseconds(),
             links = formattedLinks,
             startsAt = SessionDetailsProperty(
                 value = formattedZonedDateTimeShort,

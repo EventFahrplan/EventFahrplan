@@ -10,6 +10,7 @@ import org.junit.jupiter.api.fail
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.Arguments.of
 import org.junit.jupiter.params.provider.MethodSource
+import java.util.Locale
 
 class SessionPropertiesFormatterTest {
 
@@ -65,6 +66,12 @@ class SessionPropertiesFormatterTest {
         val links = "[VOC projects](https://www.voc.com/projects/),[POC](https://poc.com/QXut1XBymAk)"
         val expected = "[VOC projects](https://www.voc.com/projects/)<br>[POC](https://poc.com/QXut1XBymAk)"
         assertThat(formatter.getFormattedLinks(links)).isEqualTo(expected)
+    }
+
+    @Test
+    fun `getAudioChannelTitle uses the localized language and region`() {
+        val language = Locale.forLanguageTag("pt-BR").displayName
+        assertThat(formatter.getAudioChannelTitle("pt-BR")).isEqualTo(language)
     }
 
     @Test

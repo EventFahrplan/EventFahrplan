@@ -755,6 +755,8 @@ class SessionDetailsViewModelTest {
             abstract = Markdown(""),
             description = Markdown(""),
             trackName = "",
+            audioChannels = emptyList(),
+            audioWindowMillis = LongRange.EMPTY,
             links = "",
             startsAt = SessionDetailsProperty("", ""),
             endsAt = SessionDetailsProperty("", ""),

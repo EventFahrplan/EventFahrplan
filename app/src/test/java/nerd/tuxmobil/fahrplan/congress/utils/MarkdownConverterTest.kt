@@ -6,6 +6,16 @@ import org.junit.jupiter.api.Test
 class MarkdownConverterTest {
 
     @Test
+    fun `extractLinks formats titles and preserves the order and complete URLs`() {
+        val markdown = "[de](https://audio.example/#Room_1),[pt-BR](https://audio.example/?a=1&b=2#Room_2)"
+        val links = MarkdownConverter.extractLinks(markdown) { tag, url -> tag.uppercase() to url }
+        assertThat(links).containsExactly(
+            "DE" to "https://audio.example/#Room_1",
+            "PT-BR" to "https://audio.example/?a=1&b=2#Room_2",
+        ).inOrder()
+    }
+
+    @Test
     fun `markdownLinksToHtmlLinks returns a single Markdown link as HTML`() {
         val markdown = "[Chaos Computer Club](https://www.ccc.de)"
         val htmlLink = """<a href="https://www.ccc.de">Chaos Computer Club</a>"""
