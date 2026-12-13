@@ -1,0 +1,14 @@
+* Nur Änderungen an Favoriten anzeigen: Änderungsbildschirm, Update-Dialog & Benachrichtigungen
+* "Anstehend"-Filter zum Suchbildschirm hinzugefügt
+* Enddatum & -uhrzeit in den Vortragsdetails
+* Überarbeitete Vortragsdetails mit besserer Textformatierung und TalkBack-Unterstützung
+* "Event online"-Links öffnen im Standardbrowser
+* Eigener Alarmton wird wieder abgespielt
+* Vortragskarte wackelt, wenn ihr Alarm ausgelöst wird
+* Schnellere Fahrplananzeige; Vorträge und Räume werden nach Fahrplanänderungen korrekt aktualisiert
+* Zeitspalte bleibt bei größerer Schrift lesbar
+* Video-Symbol vergangener Vorträge in Favoriten & Suche abgeblendet
+* Tablets: Seitenleiste behält Scrollposition beim Tippen auf einen Link
+* Verständlichere Fehlermeldung bei der Eingabe von URLs in den Einstellungen
+* Verschobene Balken in der Statistik der Fahrplanänderungen korrigiert
+* Portugiesische (Brasilien) Übersetzung aktualisiert
