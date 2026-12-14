@@ -24,6 +24,8 @@ import info.metadude.kotlin.library.schedule.v2.models.RoomReference
 import info.metadude.kotlin.library.schedule.v2.models.ScheduledEvent
 import info.metadude.kotlin.library.schedule.v2.models.ScheduledEventType
 import info.metadude.kotlin.library.schedule.v2.models.TrackReference
+import nerd.tuxmobil.fahrplan.congress.dataconverters.sanitize
+import nerd.tuxmobil.fahrplan.congress.dataconverters.toSessionDatabaseModel
 import org.junit.jupiter.api.Test
 import org.threeten.bp.OffsetDateTime
 import kotlinx.serialization.json.Json
@@ -332,6 +334,10 @@ class EventExtensionsTest {
         ).description
         assertThat(actual).isEqualTo("Hello world\n\nHallo Welt")
     }
+
+    private fun ScheduledEvent.getAudioChannelLinks(baseUrl: String?) =
+        toSessionNetworkModel(day, room = this@EventExtensionsTest.room, roomIndex = 0, trackName = "", audioBaseUrl = baseUrl)
+            .sanitize().toSessionDatabaseModel().audioChannels
 
     @Test
     fun `getAudioChannelLinks resolves original and interpreted channels against the base URL`() {

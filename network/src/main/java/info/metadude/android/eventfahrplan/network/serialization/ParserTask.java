@@ -23,6 +23,7 @@ import java.util.Set;
 import info.metadude.android.eventfahrplan.commons.logging.Logging;
 import info.metadude.android.eventfahrplan.commons.schedule.SessionLinks;
 import info.metadude.android.eventfahrplan.commons.temporal.Duration;
+import info.metadude.android.eventfahrplan.network.models.AudioChannel;
 import info.metadude.android.eventfahrplan.network.models.HttpHeader;
 import info.metadude.android.eventfahrplan.network.models.Meta;
 import info.metadude.android.eventfahrplan.network.models.ScheduleGenerator;
@@ -289,7 +290,8 @@ public class ParserTask extends AsyncTask<String, Void, Boolean> {
                     if (name.equals("audio")) {
                         inAudio = false;
                     } else if (name.equals("event")) {
-                        session.setAudioChannels(AudioChannel.toMarkdownLinks(channels, audioBaseUrl, session.getLanguage()));
+                        session.setAudioBaseUrl(audioBaseUrl);
+                        session.setAudioChannels(channels);
                         sessions.add(session);
                         isSessionDone = true;
                     }

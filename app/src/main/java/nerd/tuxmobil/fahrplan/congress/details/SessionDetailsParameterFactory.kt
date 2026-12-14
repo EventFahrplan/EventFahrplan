@@ -1,8 +1,8 @@
 package nerd.tuxmobil.fahrplan.congress.details
 
 import info.metadude.android.eventfahrplan.commons.extensions.sanitizeMarkdown
-import info.metadude.android.eventfahrplan.network.serialization.AudioChannel.Companion.ORIGINAL_PREFIX
 import nerd.tuxmobil.fahrplan.congress.commons.FormattingDelegate
+import nerd.tuxmobil.fahrplan.congress.dataconverters.ORIGINAL_PREFIX
 import nerd.tuxmobil.fahrplan.congress.details.SessionDetailsParameter.SessionDetails
 import nerd.tuxmobil.fahrplan.congress.details.SessionDetailsProperty.MarkupLanguage.Html
 import nerd.tuxmobil.fahrplan.congress.details.SessionDetailsProperty.MarkupLanguage.Markdown

@@ -3,6 +3,7 @@ package nerd.tuxmobil.fahrplan.congress.dataconverters.schedulev1
 import com.google.common.truth.Truth.assertThat
 import info.metadude.kotlin.library.schedule.v1.models.Assembly
 import info.metadude.kotlin.library.schedule.v1.models.AudioChannel
+import info.metadude.kotlin.library.schedule.v1.models.AudioChannelType
 import info.metadude.kotlin.library.schedule.v1.models.Conference
 import info.metadude.kotlin.library.schedule.v1.models.ConferenceColors
 import info.metadude.kotlin.library.schedule.v1.models.ConferenceDate.DateTime
@@ -16,6 +17,9 @@ import info.metadude.kotlin.library.schedule.v1.models.RoomFeatures
 import info.metadude.kotlin.library.schedule.v1.models.RoomType
 import info.metadude.kotlin.library.schedule.v1.models.Schedule
 import info.metadude.kotlin.library.schedule.v1.models.ScheduleV1
+import nerd.tuxmobil.fahrplan.congress.dataconverters.sanitize
+import nerd.tuxmobil.fahrplan.congress.dataconverters.toSessionDatabaseModel
+import nerd.tuxmobil.fahrplan.congress.dataconverters.toSessionNetworkModel
 import org.junit.jupiter.api.Test
 import org.threeten.bp.LocalDate
 import org.threeten.bp.LocalTime
@@ -43,13 +47,13 @@ class ScheduleV1ExtensionsTest {
         ).copy(
             language = "en",
             audio = listOf(
-                AudioChannel("interpretation", "#Saal_1_2_More", "pt-BR"),
-                AudioChannel("original", "#Saal_1_0_Floor"),
-                AudioChannel("interpretation", "https://example.org/listen#de", "de"),
-                AudioChannel("interpretation", "javascript:alert(1)", "de"),
-                AudioChannel("interpretation", "#missing-language"),
-                AudioChannel("interpretation", null, "fr"),
-                AudioChannel("unknown", "#other", "fr"),
+                AudioChannel(AudioChannelType.INTERPRETATION, "#Saal_1_2_More", "pt-BR"),
+                AudioChannel(AudioChannelType.ORIGINAL, "#Saal_1_0_Floor"),
+                AudioChannel(AudioChannelType.INTERPRETATION, "https://example.org/listen#de", "de"),
+                AudioChannel(AudioChannelType.INTERPRETATION, "javascript:alert(1)", "de"),
+                AudioChannel(AudioChannelType.INTERPRETATION, "#missing-language"),
+                AudioChannel(AudioChannelType.INTERPRETATION, null, "fr"),
+                AudioChannel(AudioChannelType.UNKNOWN, "#other", "fr"),
             ),
             links = emptyList(),
         )
@@ -60,12 +64,15 @@ class ScheduleV1ExtensionsTest {
         val session = scheduleV1Of(conference).toSessionsNetworkModel(false).single()
         assertThat(session.language).isEqualTo("en")
         assertThat(session.links).isEmpty()
-        assertThat(session.audioChannels).isEqualTo(
+        val imported = session.sanitize()
+        val stored = imported.toSessionDatabaseModel()
+        assertThat(stored.toSessionNetworkModel().audioChannels).isEqualTo(imported.audioChannels)
+        assertThat(stored.audioChannels).isEqualTo(
             "[original:en](https://audio.c3lingo.org/#Saal_1_0_Floor)," +
                     "[pt-BR](https://audio.c3lingo.org/#Saal_1_2_More),[de](https://example.org/listen#de)"
         )
         val noBase = scheduleV1Of(conference.copy(links = emptyList())).toSessionsNetworkModel(false).single()
-        assertThat(noBase.audioChannels).isEqualTo("[de](https://example.org/listen#de)")
+        assertThat(noBase.sanitize().toSessionDatabaseModel().audioChannels).isEqualTo("[de](https://example.org/listen#de)")
     }
 
     @Test
