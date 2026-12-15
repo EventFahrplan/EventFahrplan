@@ -1,6 +1,7 @@
 package nerd.tuxmobil.fahrplan.congress.details
 
 import com.google.common.truth.Truth.assertThat
+import info.metadude.android.eventfahrplan.commons.schedule.AudioChannel
 import info.metadude.android.eventfahrplan.commons.temporal.Duration
 import info.metadude.android.eventfahrplan.commons.temporal.Moment
 import info.metadude.android.eventfahrplan.commons.temporal.Moment.Companion.MILLISECONDS_OF_ONE_DAY
@@ -37,7 +38,10 @@ class SessionDetailsParameterFactoryTest {
                 description = "Session description",
                 track = "Session track",
                 links = "[VOC projects](https://www.voc.com/projects/),[POC](https://poc.com/QXut1XBymAk)",
-                audioChannels = "[original:en](https://audio.c3lingo.org/#Saal_1_0_Floor),[pl](https://audio.c3lingo.org/#Saal_1_2_More)",
+                audioChannels = listOf(
+                    AudioChannel(AudioChannel.Type.ORIGINAL, "https://audio.c3lingo.org/#Saal_1_0_Floor", "en"),
+                    AudioChannel(AudioChannel.Type.INTERPRETATION, "https://audio.c3lingo.org/#Saal_1_2_More", "pl"),
+                ),
                 dateUTC = 100,
                 duration = Duration.ofMinutes(45),
                 roomName = "Main hall",
@@ -54,7 +58,7 @@ class SessionDetailsParameterFactoryTest {
         assertThat(parameters.description).isEqualTo(Markdown("Session description"))
         assertThat(parameters.trackName).isEqualTo("Session track")
         assertThat(parameters.audioChannels).containsExactly(
-            ListeningChannel("English", "https://audio.c3lingo.org/#Saal_1_0_Floor", isOriginal = true),
+            ListeningChannel("English", "https://audio.c3lingo.org/#Saal_1_0_Floor", AudioChannel.Type.ORIGINAL),
             ListeningChannel("Polish", "https://audio.c3lingo.org/#Saal_1_2_More"),
         ).inOrder()
         assertThat(parameters.audioWindowMillis).isEqualTo(100L - 10 * 60_000 until 100L + 45 * 60_000)

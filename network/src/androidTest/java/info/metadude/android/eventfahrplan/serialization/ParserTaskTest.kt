@@ -2,9 +2,9 @@ package info.metadude.android.eventfahrplan.serialization
 
 import com.google.common.truth.Truth.assertThat
 import info.metadude.android.eventfahrplan.commons.logging.Logging
+import info.metadude.android.eventfahrplan.commons.schedule.AudioChannel
 import info.metadude.android.eventfahrplan.commons.temporal.DateParser
 import info.metadude.android.eventfahrplan.commons.temporal.Duration
-import info.metadude.android.eventfahrplan.network.models.AudioChannel
 import info.metadude.android.eventfahrplan.network.models.HttpHeader
 import info.metadude.android.eventfahrplan.network.models.Meta
 import info.metadude.android.eventfahrplan.network.models.Session
@@ -45,9 +45,9 @@ class ParserTaskTest {
         val first = legacyTask.sessions.first()
         assertThat(first.audioBaseUrl).isEqualTo("https://audio.c3lingo.org/")
         assertThat(first.audioChannels).containsExactly(
-            AudioChannel("interpretation", "#Saal_1_2_More", "pt-BR"),
-            AudioChannel("original", "#Saal_1_0_Floor", null),
-            AudioChannel("interpretation", "file:///ignored", "de"),
+            AudioChannel(AudioChannel.Type.INTERPRETATION, "#Saal_1_2_More", "pt-BR"),
+            AudioChannel(AudioChannel.Type.ORIGINAL, "#Saal_1_0_Floor"),
+            AudioChannel(AudioChannel.Type.INTERPRETATION, "file:///ignored", "de"),
         ).inOrder()
         assertThat(first.links).isEqualTo("[Slides](https://example.org/)")
         assertThat(first.language).isEqualTo("en")

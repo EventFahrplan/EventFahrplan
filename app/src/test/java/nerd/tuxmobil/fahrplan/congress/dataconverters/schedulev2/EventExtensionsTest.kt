@@ -1,10 +1,9 @@
 package nerd.tuxmobil.fahrplan.congress.dataconverters.schedulev2
 
 import com.google.common.truth.Truth.assertThat
+import info.metadude.android.eventfahrplan.commons.schedule.AudioChannel
 import info.metadude.android.eventfahrplan.commons.temporal.Duration
 import info.metadude.android.eventfahrplan.network.models.Session
-import info.metadude.kotlin.library.schedule.v2.models.AudioChannel
-import info.metadude.kotlin.library.schedule.v2.models.AudioChannelType
 import info.metadude.kotlin.library.schedule.v2.models.Day
 import info.metadude.kotlin.library.schedule.v2.models.EventState
 import info.metadude.kotlin.library.schedule.v2.models.Image
@@ -25,7 +24,6 @@ import info.metadude.kotlin.library.schedule.v2.models.ScheduledEvent
 import info.metadude.kotlin.library.schedule.v2.models.ScheduledEventType
 import info.metadude.kotlin.library.schedule.v2.models.TrackReference
 import nerd.tuxmobil.fahrplan.congress.dataconverters.sanitize
-import nerd.tuxmobil.fahrplan.congress.dataconverters.toSessionDatabaseModel
 import org.junit.jupiter.api.Test
 import org.threeten.bp.OffsetDateTime
 import kotlinx.serialization.json.Json
@@ -335,45 +333,42 @@ class EventExtensionsTest {
         assertThat(actual).isEqualTo("Hello world\n\nHallo Welt")
     }
 
-    private fun ScheduledEvent.getAudioChannelLinks(baseUrl: String?) =
-        toSessionNetworkModel(day, room = this@EventExtensionsTest.room, roomIndex = 0, trackName = "", audioBaseUrl = baseUrl)
-            .sanitize().toSessionDatabaseModel().audioChannels
-
     @Test
-    fun `getAudioChannelLinks resolves original and interpreted channels against the base URL`() {
+    fun `audio links use explicit languages and keep unlinked interpretations separate`() {
         val event = talkEvent.copy(
-            audio = listOf(
-                AudioChannel(channel = "#Saal_1_0_Floor", language = "en", type = AudioChannelType.ORIGINAL),
-                AudioChannel(channel = "#Saal_1_1_DE_EN", language = "de", type = AudioChannelType.INTERPRETATION),
-                AudioChannel(channel = "https://example.com/listen#pl", language = "pl", type = AudioChannelType.INTERPRETATION),
-                AudioChannel(channel = null, language = "gsg", type = AudioChannelType.INTERPRETATION),
-                AudioChannel(channel = "#Saal_1_2", language = "", type = AudioChannelType.INTERPRETATION),
-                AudioChannel(channel = "#Saal_1_2", language = "fr", type = AudioChannelType.UNKNOWN),
-                AudioChannel(channel = "#bad fragment", language = "es", type = AudioChannelType.INTERPRETATION),
-                AudioChannel(channel = "file:///local", language = "it", type = AudioChannelType.INTERPRETATION),
-            )
+            attachments = emptyList(),
+            languages = listOf("en"),
+            interpretations = listOf("fr", "pt-BR", "de"),
+            links = listOf(
+                Reference(type = ReferenceType.INTERPRETATION, url = "https://example.org/#(2)", language = "pt-BR"),
+                Reference(type = ReferenceType.AUDIO_STREAM, url = "https://example.org/#main", mimeType = "text/html"),
+                Reference(type = ReferenceType.INTERPRETATION, url = "file:///local", language = "fr"),
+                Reference(type = ReferenceType.INTERPRETATION, url = "#relative", language = "de"),
+                Reference(type = ReferenceType.WEB, url = "https://example.org/notes", title = "Notes"),
+            ),
         )
-        val actual = event.getAudioChannelLinks("https://audio.c3lingo.org/")
-        assertThat(actual).isEqualTo(
-            "[original:en](https://audio.c3lingo.org/#Saal_1_0_Floor)," +
-                    "[de](https://audio.c3lingo.org/#Saal_1_1_DE_EN),[pl](https://example.com/listen#pl)"
-        )
+        val session = event.toSessionNetworkModel(day, room, 0, "").sanitize()
+        assertThat(session.language).isEqualTo("en")
+        assertThat(session.links).isEqualTo("[Notes](https://example.org/notes)")
+        assertThat(session.audioChannels).containsExactly(
+            AudioChannel(AudioChannel.Type.AUDIO_STREAM, "https://example.org/#main", mimeType = "text/html"),
+            AudioChannel(AudioChannel.Type.INTERPRETATION, "https://example.org/#(2)", "pt-BR"),
+            AudioChannel(AudioChannel.Type.INTERPRETATION, null, "fr"),
+            AudioChannel(AudioChannel.Type.INTERPRETATION, null, "de"),
+        ).inOrder()
     }
 
     @Test
-    fun `getAudioChannelLinks skips relative channels without base URL`() {
+    fun `an interpretation link without a language never consumes an announcement by title or position`() {
         val event = talkEvent.copy(
-            audio = listOf(
-                AudioChannel(channel = "#Saal_1_1_DE_EN", language = "de", type = AudioChannelType.INTERPRETATION),
-                AudioChannel(channel = "https://example.org/#(2)", language = "pt-BR", type = AudioChannelType.INTERPRETATION),
-            )
+            interpretations = listOf("de"),
+            links = listOf(Reference(type = ReferenceType.INTERPRETATION, url = "https://example.org/live", title = "Audio (de)")),
         )
-        assertThat(event.getAudioChannelLinks(null)).isEqualTo("[pt-BR](https://example.org/#%282%29)")
-    }
-
-    @Test
-    fun `getAudioChannelLinks returns an empty string without audio channels`() {
-        assertThat(talkEvent.getAudioChannelLinks("https://audio.c3lingo.org/")).isEmpty()
+        val session = event.toSessionNetworkModel(day, room, 0, "").sanitize()
+        assertThat(session.audioChannels).containsExactly(
+            AudioChannel(AudioChannel.Type.INTERPRETATION, "https://example.org/live", title = "Audio (de)"),
+            AudioChannel(AudioChannel.Type.INTERPRETATION, null, "de"),
+        ).inOrder()
     }
 
 }

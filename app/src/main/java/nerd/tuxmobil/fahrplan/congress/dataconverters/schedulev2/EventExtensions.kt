@@ -3,9 +3,11 @@ package nerd.tuxmobil.fahrplan.congress.dataconverters.schedulev2
 import info.metadude.android.eventfahrplan.commons.contracts.Delimiters.LANGUAGE_DELIMITER
 import info.metadude.android.eventfahrplan.commons.contracts.Delimiters.TRANSLATIONS_DELIMITER
 import info.metadude.android.eventfahrplan.commons.extensions.sanitize
+import info.metadude.android.eventfahrplan.commons.schedule.AudioChannel
+import info.metadude.android.eventfahrplan.commons.schedule.AudioChannel.Type.AUDIO_STREAM
+import info.metadude.android.eventfahrplan.commons.schedule.AudioChannel.Type.INTERPRETATION
 import info.metadude.android.eventfahrplan.commons.temporal.Duration
 import info.metadude.android.eventfahrplan.commons.temporal.Moment
-import info.metadude.android.eventfahrplan.network.models.AudioChannel
 import info.metadude.kotlin.library.schedule.v2.models.Day
 import info.metadude.kotlin.library.schedule.v2.models.Event
 import info.metadude.kotlin.library.schedule.v2.models.LocalizableString
@@ -28,7 +30,6 @@ internal fun Event.toSessionNetworkModel(
     room: Room?,
     roomIndex: Int,
     trackName: String,
-    audioBaseUrl: String? = null,
 ): SessionNetworkModel = when (this) {
     is MetaEvent -> toSessionNetworkModel()
     is PlannedEvent -> toSessionNetworkModel()
@@ -37,7 +38,6 @@ internal fun Event.toSessionNetworkModel(
         room = room,
         roomIndex = roomIndex,
         trackName = trackName,
-        audioBaseUrl = audioBaseUrl,
     )
 }
 
@@ -51,13 +51,11 @@ private fun ScheduledEvent.toSessionNetworkModel(
     room: Room?,
     roomIndex: Int,
     trackName: String,
-    audioBaseUrl: String?,
 ) = SessionNetworkModel(
     sessionId = guid.toString(),
     sessionGuid = guid.toString(),
     abstractt = abstractText?.value.sanitize(),
-    audioBaseUrl = audioBaseUrl,
-    audioChannels = audio.orEmpty().map { AudioChannel(it.type.name.lowercase(), it.channel, it.language) },
+    audioChannels = getAudioChannels(),
     dateText = day.date.toString(),
     dateUTC = start.toInstant().toEpochMilli(),
     dayIndex = day.index,
@@ -109,8 +107,19 @@ private fun ScheduledEvent.getLanguagesText() = languages
     ?.joinToString(LANGUAGE_DELIMITER)
     .orEmpty()
 
+private fun ReferenceType.audioType() = when (this) {
+    ReferenceType.AUDIO_STREAM -> AUDIO_STREAM
+    ReferenceType.INTERPRETATION -> INTERPRETATION
+    else -> null
+}
+
+private fun ScheduledEvent.getAudioChannels() = links.mapNotNull { link ->
+    val type = link.type.audioType() ?: return@mapNotNull null
+    AudioChannel(type, link.url, link.language, link.mimeType, link.title)
+} + interpretations.orEmpty().map { AudioChannel(INTERPRETATION, url = null, language = it) }
+
 private fun ScheduledEvent.getLinks(): String {
-    val references = attachments + links
+    val references = attachments + links.filter { it.type.audioType() == null }
     return references.filter { it.type != ReferenceType.FEEDBACK }.toMarkdownLinks()
 }
 

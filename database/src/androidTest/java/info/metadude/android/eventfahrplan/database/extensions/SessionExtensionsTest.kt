@@ -3,7 +3,6 @@ package info.metadude.android.eventfahrplan.database.extensions
 import com.google.common.truth.Truth.assertThat
 import info.metadude.android.eventfahrplan.commons.temporal.Duration
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.ABSTRACT
-import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.AUDIO_CHANNELS
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.CHANGED_DATE_UTC
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.CHANGED_DAY_INDEX
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.CHANGED_DURATION
@@ -52,7 +51,6 @@ class SessionExtensionsTest {
                 sessionId = "7331",
                 sessionGuid = "720c5f3b-25ea-48e9-a391-a7ee143c7442",
                 abstractt = "Lorem ipsum",
-                audioChannels = "[de](https://audio.c3lingo.org/#Saal_1_1)",
                 dayIndex = 3,
                 dateText = "2015-08-13",
                 dateUTC = 1439478900000L,
@@ -95,7 +93,6 @@ class SessionExtensionsTest {
         assertThat(values.getAsInteger(SESSION_ID)).isEqualTo(7331)
         assertThat(values.getAsString(SESSION_GUID)).isEqualTo("720c5f3b-25ea-48e9-a391-a7ee143c7442")
         assertThat(values.getAsString(ABSTRACT)).isEqualTo("Lorem ipsum")
-        assertThat(values.getAsString(AUDIO_CHANNELS)).isEqualTo("[de](https://audio.c3lingo.org/#Saal_1_1)")
         assertThat(values.getAsInteger(DAY_INDEX)).isEqualTo(3)
         assertThat(values.getAsString(DATE_TEXT)).isEqualTo("2015-08-13")
         assertThat(values.getAsLong(DATE_UTC)).isEqualTo(1439478900000L)

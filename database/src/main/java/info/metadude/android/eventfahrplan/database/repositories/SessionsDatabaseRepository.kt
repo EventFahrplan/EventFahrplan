@@ -18,8 +18,7 @@ interface SessionsDatabaseRepository {
     fun deleteSessionIdByNotificationId(notificationId: Int): Int
 
     fun updateSessions(
-        contentValuesBySessionId: List<Pair<String, ContentValues>>,
-        locationContentValuesBySessionId: Map<String, ContentValues>,
+        sessions: List<Session>,
         toBeDeletedSessionIds: List<String>
     )
 

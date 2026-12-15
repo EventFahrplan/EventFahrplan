@@ -11,7 +11,6 @@ import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.Lo
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionByNotificationIdTable
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.ABSTRACT
-import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.AUDIO_CHANNELS
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.CHANGED_DATE_UTC
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.CHANGED_DAY_INDEX
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.CHANGED_DURATION
@@ -110,6 +109,9 @@ import info.metadude.android.eventfahrplan.database.extensions.getStringOrNull
 import info.metadude.android.eventfahrplan.database.extensions.insert
 import info.metadude.android.eventfahrplan.database.extensions.map
 import info.metadude.android.eventfahrplan.database.extensions.read
+import info.metadude.android.eventfahrplan.database.extensions.readAudioChannels
+import info.metadude.android.eventfahrplan.database.extensions.replaceAudioChannels
+import info.metadude.android.eventfahrplan.database.extensions.toContentValues
 import info.metadude.android.eventfahrplan.database.extensions.updateRow
 import info.metadude.android.eventfahrplan.database.models.ColumnStatistic
 import info.metadude.android.eventfahrplan.database.models.Location
@@ -163,28 +165,27 @@ internal class RealSessionsDatabaseRepository(
 
 
     /**
-     * Updates or inserts sessions based on the given [contentValuesBySessionId].
-     * Links each session to its location in [locationContentValuesBySessionId]. A location
-     * is stored once and shared by all sessions with identical location values.
-     * Sessions without an entry are unlinked from any location.
+     * Updates or inserts [sessions], locations and audio channels in one transaction.
+     * Sessions with identical location values share one location.
      * Removes all sessions identified by their [session IDs][toBeDeletedSessionIds].
      * Removes all locations which are no longer referenced by any session.
      */
     override fun updateSessions(
-            contentValuesBySessionId: List<Pair</* sessionId */ String, ContentValues>>,
-            locationContentValuesBySessionId: Map</* sessionId */ String, ContentValues>,
+            sessions: List<Session>,
             toBeDeletedSessionIds: List</* sessionId */ String>
     ) = with(sqLiteOpenHelper) {
         writableDatabase.transaction {
             val locationIds = mutableMapOf<ContentValues, Long>()
-            contentValuesBySessionId.forEach { (sessionId, contentValues) ->
-                val locationId = locationContentValuesBySessionId[sessionId]?.let { locationValues ->
+            sessions.forEach { session ->
+                val locationId = session.location?.toContentValues()?.let { locationValues ->
                     locationIds.getOrPut(locationValues) { findOrInsertLocation(locationValues) }
                 }
-                val sessionValues = ContentValues(contentValues).apply { put(LOCATION_ID, locationId) }
-                upsertSession(sessionId, sessionValues)
+                val sessionValues = session.toContentValues().apply { put(LOCATION_ID, locationId) }
+                upsertSession(session.sessionId, sessionValues)
+                replaceAudioChannels(session.sessionId, session.audioChannels)
             }
             toBeDeletedSessionIds.forEach { toBeDeletedSessionId ->
+                replaceAudioChannels(toBeDeletedSessionId, emptyList())
                 deleteSession(toBeDeletedSessionId)
             }
             deleteUnreferencedLocations()
@@ -262,7 +263,7 @@ internal class RealSessionsDatabaseRepository(
 
     override fun querySessionBySessionId(sessionId: String): Session {
         return try {
-            query {
+            query(sessionId) {
                 read(SessionsTable.NAME,
                         selection = "$SESSION_ID=?",
                         selectionArgs = arrayOf(sessionId))
@@ -326,7 +327,8 @@ internal class RealSessionsDatabaseRepository(
         )
     }
 
-    private fun query(query: SQLiteDatabase.() -> Cursor): List<Session> = with(sqLiteOpenHelper.readableDatabase) {
+    private fun query(sessionId: String? = null, query: SQLiteDatabase.() -> Cursor): List<Session> = with(sqLiteOpenHelper.readableDatabase) {
+        val channels = readAudioChannels(sessionId)
         val cursor = try {
             query()
         } catch (e: SQLiteException) {
@@ -347,7 +349,7 @@ internal class RealSessionsDatabaseRepository(
                     sessionId = cursor.getString(SESSION_ID),
                     sessionGuid = cursor.getStringOrNull(SESSION_GUID),
                     abstractt = cursor.getString(ABSTRACT),
-                    audioChannels = cursor.getString(AUDIO_CHANNELS),
+                    audioChannels = channels[cursor.getString(SESSION_ID)].orEmpty(),
                     dateText = cursor.getString(DATE_TEXT),
                     dateUTC = cursor.getLong(DATE_UTC),
                     dayIndex = cursor.getInt(DAY_INDEX),

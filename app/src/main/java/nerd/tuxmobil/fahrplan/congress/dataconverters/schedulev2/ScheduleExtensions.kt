@@ -8,7 +8,6 @@ import info.metadude.kotlin.library.schedule.v2.models.Day
 import info.metadude.kotlin.library.schedule.v2.models.Event
 import info.metadude.kotlin.library.schedule.v2.models.EventState.CONFIRMED
 import info.metadude.kotlin.library.schedule.v2.models.EventState.UNKNOWN
-import info.metadude.kotlin.library.schedule.v2.models.ReferenceType
 import info.metadude.kotlin.library.schedule.v2.models.Room
 import info.metadude.kotlin.library.schedule.v2.models.Schedule
 import info.metadude.kotlin.library.schedule.v2.models.ScheduledEvent
@@ -23,16 +22,12 @@ internal fun Schedule.toSessionsNetworkModel(
         room: Room?,
         roomIndex: Int,
         trackName: String,
-        audioBaseUrl: String?,
     ) -> SessionNetworkModel = Event::toSessionNetworkModel,
 ): List<SessionNetworkModel> {
     val roomIndexByRoom = conference.toRoomIndexByRoom()
     val roomByGuid = roomIndexByRoom.keys.associateBy { it.guid }
     val days = conference.days
     val nameBySlug = conference.tracks.associate { it.slug.sanitize().lowercase() to it.name.sanitize() }
-    val audioBaseUrl = conference.links
-        .firstOrNull { it.type == ReferenceType.INTERPRETATION }
-        ?.url
 
     days.forEach {
         logging.d(LOG_TAG, "Day ${it.index}: ${it.start} - ${it.end}")
@@ -61,7 +56,6 @@ internal fun Schedule.toSessionsNetworkModel(
                 associatedRoom,
                 associatedRoom?.let(roomIndexByRoom::getValue) ?: 0,
                 nameBySlug[event.track?.slug.sanitize().lowercase()].orEmpty(),
-                audioBaseUrl,
             )
         }
 }

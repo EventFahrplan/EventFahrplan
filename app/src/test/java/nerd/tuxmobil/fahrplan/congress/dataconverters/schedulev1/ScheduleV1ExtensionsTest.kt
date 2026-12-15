@@ -67,12 +67,13 @@ class ScheduleV1ExtensionsTest {
         val imported = session.sanitize()
         val stored = imported.toSessionDatabaseModel()
         assertThat(stored.toSessionNetworkModel().audioChannels).isEqualTo(imported.audioChannels)
-        assertThat(stored.audioChannels).isEqualTo(
-            "[original:en](https://audio.c3lingo.org/#Saal_1_0_Floor)," +
-                    "[pt-BR](https://audio.c3lingo.org/#Saal_1_2_More),[de](https://example.org/listen#de)"
-        )
+        assertThat(stored.audioChannels.map { it.language to it.url }).containsExactly(
+            "en" to "https://audio.c3lingo.org/#Saal_1_0_Floor",
+            "pt-BR" to "https://audio.c3lingo.org/#Saal_1_2_More",
+            "de" to "https://example.org/listen#de",
+        ).inOrder()
         val noBase = scheduleV1Of(conference.copy(links = emptyList())).toSessionsNetworkModel(false).single()
-        assertThat(noBase.sanitize().toSessionDatabaseModel().audioChannels).isEqualTo("[de](https://example.org/listen#de)")
+        assertThat(noBase.sanitize().audioChannels.single().url).isEqualTo("https://example.org/listen#de")
     }
 
     @Test

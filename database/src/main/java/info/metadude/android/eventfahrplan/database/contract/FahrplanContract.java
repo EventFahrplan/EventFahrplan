@@ -96,7 +96,6 @@ public interface FahrplanContract {
             String SLUG = "slug";
             String START = "start";
             String DURATION = "duration";
-            String AUDIO_CHANNELS = "audio_channels";
             String FEEDBACK_URL = "feedback_url";
             String SPEAKERS = "speakers";
             String TRACK = "track";

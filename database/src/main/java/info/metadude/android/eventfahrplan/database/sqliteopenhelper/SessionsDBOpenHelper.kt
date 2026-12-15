@@ -9,7 +9,6 @@ import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.Lo
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionByNotificationIdTable
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.ABSTRACT
-import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.AUDIO_CHANNELS
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.CHANGED_DATE_UTC
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.CHANGED_DAY_INDEX
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.CHANGED_DURATION
@@ -102,6 +101,7 @@ import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.St
 import info.metadude.android.eventfahrplan.database.extensions.addIntegerColumn
 import info.metadude.android.eventfahrplan.database.extensions.addTextColumn
 import info.metadude.android.eventfahrplan.database.extensions.columnExists
+import info.metadude.android.eventfahrplan.database.extensions.createAudioChannelsTable
 import info.metadude.android.eventfahrplan.database.extensions.dropTableIfExist
 import info.metadude.android.eventfahrplan.database.extensions.dropViewIfExist
 
@@ -139,7 +139,6 @@ internal class SessionsDBOpenHelper(context: Context) : SQLiteOpenHelper(
                 // "relStart" kept; SQLite <3.35 lacks DROP COLUMN (pre-Android 14)
                 "$DATE_TEXT TEXT, " +
                 "$LINKS TEXT, " +
-                "$AUDIO_CHANNELS TEXT DEFAULT '', " +
                 "$DATE_UTC INTEGER, " +
                 "$TIME_ZONE_OFFSET INTEGER DEFAULT NULL, " +
                 "$ROOM_INDEX INTEGER, " +
@@ -242,6 +241,7 @@ internal class SessionsDBOpenHelper(context: Context) : SQLiteOpenHelper(
     override fun onCreate(db: SQLiteDatabase) = with(db) {
         transaction {
             execSQL(SESSIONS_TABLE_CREATE)
+            createAudioChannelsTable()
             execSQL(SESSION_BY_NOTIFICATION_ID_TABLE_CREATE)
             execSQL(LOCATIONS_TABLE_CREATE)
             execSQL(SCHEDULE_STATISTIC_VIEW_CREATE)
@@ -347,8 +347,6 @@ internal class SessionsDBOpenHelper(context: Context) : SQLiteOpenHelper(
             dropTableIfExist(SessionByNotificationIdTable.NAME)
             dropViewIfExist(StatisticsView.NAME)
             onCreate(this)
-        } else if (oldVersion < 22) {
-            addTextColumn(AUDIO_CHANNELS, default = "")
         }
         if (oldVersion < 21) {
             execSQL(LOCATIONS_TABLE_CREATE)
@@ -358,6 +356,9 @@ internal class SessionsDBOpenHelper(context: Context) : SQLiteOpenHelper(
             // Recreate the view to include the location ID statistic.
             dropViewIfExist(StatisticsView.NAME)
             execSQL(SCHEDULE_STATISTIC_VIEW_CREATE)
+        }
+        if (oldVersion < 22) {
+            createAudioChannelsTable()
         }
     }
 

@@ -77,6 +77,9 @@
     <string name="session_details_original_language">%1$s (OV)</string>
     <string name="session_details_original_description">Auf %1$s hören, Originalton</string>
     <string name="session_details_listen">Hören</string>
+    <string name="session_details_audio">Audio</string>
+    <string name="session_details_interpretation">Übersetzung</string>
+    <string name="session_details_announced_languages">Übersetzung angekündigt: %1$s</string>
     <string name="session_details_listen_in_language">Auf %1$s hören</string>
     <string name="session_details_section_title_identifiers">Identifikatoren</string>
     <string name="choose_alarm_time">Wähle die Alarmzeit</string>

@@ -1,6 +1,12 @@
 package nerd.tuxmobil.fahrplan.congress.details
 
-data class ListeningChannel(val title: String, val url: String, val isOriginal: Boolean = false)
+import info.metadude.android.eventfahrplan.commons.schedule.AudioChannel
+
+data class ListeningChannel(
+    val title: String,
+    val url: String?,
+    val type: AudioChannel.Type = AudioChannel.Type.INTERPRETATION,
+)
 
 sealed interface SessionDetailsParameter {
     data class SessionDetails(

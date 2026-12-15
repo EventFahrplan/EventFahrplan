@@ -83,6 +83,9 @@
     <string name="session_details_original_language">%1$s (OV)</string>
     <string name="session_details_original_description">Listen in %1$s, original audio</string>
     <string name="session_details_listen">Listen</string>
+    <string name="session_details_audio">Audio</string>
+    <string name="session_details_interpretation">Interpretation</string>
+    <string name="session_details_announced_languages">Interpretation announced: %1$s</string>
     <string name="session_details_listen_in_language">Listen in %1$s</string>
     <string name="session_details_section_title_identifiers">Identifiers</string>
     <string name="choose_alarm_time">Choose alarm time</string>

@@ -1,5 +1,6 @@
 package info.metadude.android.eventfahrplan.network.models
 
+import info.metadude.android.eventfahrplan.commons.schedule.AudioChannel
 import info.metadude.android.eventfahrplan.commons.temporal.Duration
 import info.metadude.android.eventfahrplan.network.serialization.FahrplanParser
 

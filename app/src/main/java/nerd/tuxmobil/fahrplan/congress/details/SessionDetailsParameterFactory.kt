@@ -2,7 +2,6 @@ package nerd.tuxmobil.fahrplan.congress.details
 
 import info.metadude.android.eventfahrplan.commons.extensions.sanitizeMarkdown
 import nerd.tuxmobil.fahrplan.congress.commons.FormattingDelegate
-import nerd.tuxmobil.fahrplan.congress.dataconverters.ORIGINAL_PREFIX
 import nerd.tuxmobil.fahrplan.congress.details.SessionDetailsParameter.SessionDetails
 import nerd.tuxmobil.fahrplan.congress.details.SessionDetailsProperty.MarkupLanguage.Html
 import nerd.tuxmobil.fahrplan.congress.details.SessionDetailsProperty.MarkupLanguage.Markdown
@@ -67,12 +66,11 @@ class SessionDetailsParameterFactory(
         val formattedSessionId = sessionPropertiesFormatting.getFormattedSessionId(session.sessionId)
         val formattedSpeakerNames = sessionPropertiesFormatting.getFormattedSpeakers(session)
         val formattedLanguages = sessionPropertiesFormatting.getLanguageText(session)
-        val formattedAudioChannels = markdownConversion.extractLinks(session.audioChannels) { title, url ->
-            val tag = title.removePrefix(ORIGINAL_PREFIX)
+        val formattedAudioChannels = session.audioChannels.map { channel ->
             ListeningChannel(
-                title = if (tag.isEmpty()) "" else sessionPropertiesFormatting.getAudioChannelTitle(tag),
-                url = url,
-                isOriginal = title.startsWith(ORIGINAL_PREFIX),
+                title = channel.language?.let(sessionPropertiesFormatting::getAudioChannelTitle) ?: channel.title.orEmpty(),
+                url = channel.url,
+                type = channel.type,
             )
         }
         val linksHtml = sessionPropertiesFormatting.getFormattedLinks(session.links)

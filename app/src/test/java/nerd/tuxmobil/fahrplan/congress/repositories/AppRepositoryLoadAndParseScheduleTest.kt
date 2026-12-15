@@ -257,7 +257,7 @@ class AppRepositoryLoadAndParseScheduleTest {
             scheduleNetworkRepository.onUpdateSessions(emptyList())
 
             verifyInvokedOnce(sharedPreferencesRepository).setChangesSeen(any())
-            verifyInvokedOnce(sessionsDatabaseRepository).updateSessions(any(), any(), any())
+            verifyInvokedOnce(sessionsDatabaseRepository).updateSessions(any(), any())
 
             assertFavoriteSessionsProperty(repository)
             assertChangedSessionsProperty(repository)

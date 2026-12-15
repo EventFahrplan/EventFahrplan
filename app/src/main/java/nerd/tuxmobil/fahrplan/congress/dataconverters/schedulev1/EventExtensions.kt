@@ -1,8 +1,9 @@
 package nerd.tuxmobil.fahrplan.congress.dataconverters.schedulev1
 
 import info.metadude.android.eventfahrplan.commons.extensions.sanitize
+import info.metadude.android.eventfahrplan.commons.schedule.AudioChannel
 import info.metadude.android.eventfahrplan.commons.temporal.Duration
-import info.metadude.android.eventfahrplan.network.models.AudioChannel
+import info.metadude.kotlin.library.schedule.v1.models.AudioChannelType
 import info.metadude.kotlin.library.schedule.v1.models.Day
 import info.metadude.kotlin.library.schedule.v1.models.Event
 import org.threeten.bp.LocalTime
@@ -38,7 +39,14 @@ fun Event.toSessionNetworkModel(
     url = url.sanitize(),
     links = links.toMarkdownLinks(),
     audioBaseUrl = audioBaseUrl,
-    audioChannels = audio.map { AudioChannel(it.type?.name?.lowercase(), it.ref, it.language) },
+    audioChannels = audio.mapNotNull {
+        val ref = it.ref ?: return@mapNotNull null
+        when (it.type) {
+            AudioChannelType.ORIGINAL -> AudioChannel(AudioChannel.Type.ORIGINAL, ref, it.language)
+            AudioChannelType.INTERPRETATION -> it.language?.let { tag -> AudioChannel(AudioChannel.Type.INTERPRETATION, ref, tag) }
+            else -> null
+        }
+    } + interpretations.orEmpty().map { AudioChannel(AudioChannel.Type.INTERPRETATION, url = null, language = it) },
     feedbackUrl = feedbackUrl?.sanitize()?.ifEmpty { null },
     timeZoneOffset = date.offset.totalSeconds,
     slug = slug.sanitize(),

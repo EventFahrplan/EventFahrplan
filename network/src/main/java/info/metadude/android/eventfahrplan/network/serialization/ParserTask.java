@@ -21,9 +21,9 @@ import java.util.Map;
 import java.util.Set;
 
 import info.metadude.android.eventfahrplan.commons.logging.Logging;
+import info.metadude.android.eventfahrplan.commons.schedule.AudioChannel;
 import info.metadude.android.eventfahrplan.commons.schedule.SessionLinks;
 import info.metadude.android.eventfahrplan.commons.temporal.Duration;
-import info.metadude.android.eventfahrplan.network.models.AudioChannel;
 import info.metadude.android.eventfahrplan.network.models.HttpHeader;
 import info.metadude.android.eventfahrplan.network.models.Meta;
 import info.metadude.android.eventfahrplan.network.models.ScheduleGenerator;
@@ -353,11 +353,14 @@ public class ParserTask extends AsyncTask<String, Void, Boolean> {
                     } else if (name.equals("audio") && parser.getDepth() == eventDepth + 1) {
                         inAudio = true;
                     } else if (inAudio && name.equals("channel") && parser.getDepth() == eventDepth + 2) {
-                        channels.add(new AudioChannel(
-                                parser.getAttributeValue(null, "type"),
-                                parser.getAttributeValue(null, "ref"),
-                                parser.getAttributeValue(null, "language")
-                        ));
+                        String channelType = parser.getAttributeValue(null, "type");
+                        String ref = parser.getAttributeValue(null, "ref");
+                        String language = parser.getAttributeValue(null, "language");
+                        if ("original".equals(channelType)) {
+                            channels.add(new AudioChannel(AudioChannel.Type.ORIGINAL, ref, language));
+                        } else if ("interpretation".equals(channelType) && ref != null && language != null) {
+                            channels.add(new AudioChannel(AudioChannel.Type.INTERPRETATION, ref, language));
+                        }
                     } else if (name.equals("recording")) {
                         eventType = parser.next();
                         boolean recordingDone = false;
