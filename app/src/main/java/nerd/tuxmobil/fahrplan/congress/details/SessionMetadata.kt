@@ -46,15 +46,20 @@ internal fun ListenLink(channels: List<ListeningChannel>, onListen: () -> Unit) 
         urls.isNotEmpty() && urls.all { it.toUri().host.equals("audio.c3lingo.org", ignoreCase = true) }
     }
     val listen = stringResource(R.string.session_details_listen)
-    val label = if (channels.any { it.type == INTERPRETATION }) {
-        stringResource(R.string.session_details_translation_available)
-    } else listen
+    val playable = channels.any { it.url != null }
+    val interpretations = channels.filter { it.type == INTERPRETATION }
+    val languages = interpretations.map { it.title }.filter { it.isNotEmpty() }.distinct()
+    val label = when {
+        languages.isNotEmpty() -> stringResource(R.string.session_details_interpreted_into, languages.joinToString(", "))
+        interpretations.isNotEmpty() -> stringResource(R.string.session_details_translation_available)
+        else -> listen
+    }
 
     DisableSelection {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable(role = Role.Button, onClickLabel = listen, onClick = onListen),
+                .then(if (playable) Modifier.clickable(role = Role.Button, onClickLabel = listen, onClick = onListen) else Modifier),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.session_details_icon_padding)),
         ) {
@@ -62,13 +67,15 @@ internal fun ListenLink(channels: List<ListeningChannel>, onListen: () -> Unit) 
                 modifier = Modifier.weight(1f, fill = false),
                 text = label.uppercase(),
                 contentDescription = label,
-                icon = if (isC3lingo) R.drawable.ic_c3lingo else null,
+                icon = if (isC3lingo) R.drawable.ic_c3lingo else R.drawable.ic_translate,
             )
-            IconDecorativeVector(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                modifier = Modifier.size(16.dp),
-                tint = colors.sessionDetailBarIcon,
-            )
+            if (playable) {
+                IconDecorativeVector(
+                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    modifier = Modifier.size(16.dp),
+                    tint = colors.sessionDetailBarIcon,
+                )
+            }
         }
     }
 }
@@ -126,13 +133,5 @@ internal fun ListenChannels(channels: List<ListeningChannel>, windowMillis: Long
                 )
             }
         }
-    }
-    val announced = channels.filter { it.url == null }.joinToString(", ") { it.title }
-    if (announced.isNotEmpty()) {
-        Text(
-            modifier = Modifier.padding(top = 8.dp),
-            text = stringResource(R.string.session_details_announced_languages, announced),
-            color = colors.onSurface,
-        )
     }
 }

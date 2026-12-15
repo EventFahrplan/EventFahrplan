@@ -268,7 +268,7 @@ fun SessionDetails(
                 }
                 Abstract(abstract, htmlStyle)
                 Description(description, htmlStyle)
-                if (audioChannels.isNotEmpty()) {
+                if (audioChannels.any { it.url != null }) {
                     DisableSelection {
                         Column(
                             modifier = Modifier
