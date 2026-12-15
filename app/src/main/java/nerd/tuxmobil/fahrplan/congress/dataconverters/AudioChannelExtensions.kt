@@ -2,7 +2,6 @@ package nerd.tuxmobil.fahrplan.congress.dataconverters
 
 import info.metadude.android.eventfahrplan.commons.schedule.AudioChannel
 import info.metadude.android.eventfahrplan.commons.schedule.AudioChannel.Type.INTERPRETATION
-import info.metadude.android.eventfahrplan.commons.schedule.AudioChannel.Type.ORIGINAL
 import info.metadude.android.eventfahrplan.network.models.Session
 import java.net.URI
 
@@ -25,7 +24,8 @@ private fun AudioChannel.resolve(base: URI?, spokenLanguage: String): AudioChann
     val reference = url?.trim()?.ifEmpty { null } ?: return null
     val uri = runCatching { base?.resolve(reference) ?: URI(reference) }.getOrNull() ?: return null
     if (uri.host == null || uri.scheme?.lowercase() !in listOf("http", "https")) return null
-    val tag = (language ?: spokenLanguage.takeIf { type == ORIGINAL }).languageTag()
+    // Stage audio inherits the spoken language. A list such as "de,en" is not a single tag and stays unset.
+    val tag = (language ?: spokenLanguage.takeIf { type != INTERPRETATION }).languageTag()
     return copy(url = uri.toString(), language = tag)
 }
 

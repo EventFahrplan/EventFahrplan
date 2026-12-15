@@ -98,14 +98,14 @@ internal fun ListenChannels(channels: List<ListeningChannel>, windowMillis: Long
         channels.forEach { channel ->
             val url = channel.url ?: return@forEach
             val title = when {
-                channel.type == AUDIO_STREAM -> stringResource(R.string.session_details_audio)
                 channel.type == ORIGINAL && channel.title.isEmpty() -> stringResource(R.string.session_details_original_sound)
                 channel.type == ORIGINAL -> stringResource(R.string.session_details_original_language, channel.title)
-                channel.title.isEmpty() -> stringResource(R.string.session_details_interpretation)
-                else -> channel.title
+                channel.title.isNotEmpty() -> channel.title
+                channel.type == AUDIO_STREAM -> stringResource(R.string.session_details_audio)
+                else -> stringResource(R.string.session_details_interpretation)
             }
             val description = when {
-                channel.type == AUDIO_STREAM || channel.title.isEmpty() -> title
+                channel.title.isEmpty() -> title
                 channel.type == ORIGINAL -> stringResource(R.string.session_details_original_description, channel.title)
                 else -> stringResource(R.string.session_details_listen_in_language, title)
             }

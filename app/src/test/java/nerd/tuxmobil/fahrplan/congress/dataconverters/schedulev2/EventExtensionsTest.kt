@@ -351,11 +351,21 @@ class EventExtensionsTest {
         assertThat(session.language).isEqualTo("en")
         assertThat(session.links).isEqualTo("[Notes](https://example.org/notes)")
         assertThat(session.audioChannels).containsExactly(
-            AudioChannel(AudioChannel.Type.AUDIO_STREAM, "https://example.org/#main", mimeType = "text/html"),
+            AudioChannel(AudioChannel.Type.AUDIO_STREAM, "https://example.org/#main", "en", mimeType = "text/html"),
             AudioChannel(AudioChannel.Type.INTERPRETATION, "https://example.org/#(2)", "pt-BR"),
             AudioChannel(AudioChannel.Type.INTERPRETATION, null, "fr"),
             AudioChannel(AudioChannel.Type.INTERPRETATION, null, "de"),
         ).inOrder()
+    }
+
+    @Test
+    fun `audio stream language comes from the link or a single spoken language`() {
+        val stream = Reference(type = ReferenceType.AUDIO_STREAM, url = "https://example.org/#main", mimeType = "text/html")
+        fun languageOf(spoken: List<String>, link: Reference) = talkEvent.copy(languages = spoken, links = listOf(link))
+            .toSessionNetworkModel(day, room, 0, "").sanitize().audioChannels.single().language
+        assertThat(languageOf(listOf("de", "en"), stream)).isNull()
+        assertThat(languageOf(listOf("de", "en"), stream.copy(language = "en"))).isEqualTo("en")
+        assertThat(languageOf(listOf("de"), stream.copy(language = "en"))).isEqualTo("en")
     }
 
     @Test

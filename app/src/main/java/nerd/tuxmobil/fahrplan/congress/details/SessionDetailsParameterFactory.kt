@@ -1,6 +1,7 @@
 package nerd.tuxmobil.fahrplan.congress.details
 
 import info.metadude.android.eventfahrplan.commons.extensions.sanitizeMarkdown
+import info.metadude.android.eventfahrplan.commons.schedule.AudioChannel
 import nerd.tuxmobil.fahrplan.congress.commons.FormattingDelegate
 import nerd.tuxmobil.fahrplan.congress.details.SessionDetailsParameter.SessionDetails
 import nerd.tuxmobil.fahrplan.congress.details.SessionDetailsProperty.MarkupLanguage.Html
@@ -68,7 +69,8 @@ class SessionDetailsParameterFactory(
         val formattedLanguages = sessionPropertiesFormatting.getLanguageText(session)
         val formattedAudioChannels = session.audioChannels.map { channel ->
             ListeningChannel(
-                title = channel.language?.let(sessionPropertiesFormatting::getAudioChannelTitle) ?: channel.title.orEmpty(),
+                title = channel.language?.let(sessionPropertiesFormatting::getAudioChannelTitle)
+                    ?: channel.title.takeUnless { channel.type == AudioChannel.Type.AUDIO_STREAM }.orEmpty(),
                 url = channel.url,
                 type = channel.type,
             )
