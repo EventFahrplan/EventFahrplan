@@ -338,11 +338,11 @@ class EventExtensionsTest {
         val event = talkEvent.copy(
             attachments = emptyList(),
             languages = listOf("en"),
-            interpretations = listOf("fr", "pt-BR", "de"),
+            interpretations = listOf("gsg", "pt-BR", "de"),
             links = listOf(
                 Reference(type = ReferenceType.INTERPRETATION, url = "https://example.org/#(2)", language = "pt-BR"),
                 Reference(type = ReferenceType.AUDIO_STREAM, url = "https://example.org/#main", mimeType = "text/html"),
-                Reference(type = ReferenceType.INTERPRETATION, url = "file:///local", language = "fr"),
+                Reference(type = ReferenceType.INTERPRETATION, url = "file:///local", language = "gsg"),
                 Reference(type = ReferenceType.INTERPRETATION, url = "#relative", language = "de"),
                 Reference(type = ReferenceType.WEB, url = "https://example.org/notes", title = "Notes"),
             ),
@@ -353,7 +353,7 @@ class EventExtensionsTest {
         assertThat(session.audioChannels).containsExactly(
             AudioChannel(AudioChannel.Type.AUDIO_STREAM, "https://example.org/#main", "en", mimeType = "text/html"),
             AudioChannel(AudioChannel.Type.INTERPRETATION, "https://example.org/#(2)", "pt-BR"),
-            AudioChannel(AudioChannel.Type.INTERPRETATION, null, "fr"),
+            AudioChannel(AudioChannel.Type.INTERPRETATION, null, "gsg"),
             AudioChannel(AudioChannel.Type.INTERPRETATION, null, "de"),
         ).inOrder()
     }

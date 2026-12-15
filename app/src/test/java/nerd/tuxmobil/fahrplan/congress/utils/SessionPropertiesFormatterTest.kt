@@ -75,6 +75,12 @@ class SessionPropertiesFormatterTest {
     }
 
     @Test
+    fun `getAudioChannelTitle names sign languages unknown to Android`() {
+        assertThat(formatter.getAudioChannelTitle("gsg")).isEqualTo("German Sign Language")
+        assertThat(formatter.getAudioChannelTitle("xyz")).isEqualTo("xyz")
+    }
+
+    @Test
     fun `getFormattedUrl returns an empty string`() {
         val url = ""
         val expected = ""
@@ -172,6 +178,7 @@ class SessionPropertiesFormatterTest {
         override fun getString(id: Int, vararg formatArgs: Any): String {
             return when (id) {
                 R.string.session_details_session_id -> "ID: ${formatArgs.first()}"
+                R.string.language_gsg -> "German Sign Language"
                 else -> fail("Unknown string id : $id")
             }
         }
