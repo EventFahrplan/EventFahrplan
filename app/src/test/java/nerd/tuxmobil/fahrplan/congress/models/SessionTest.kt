@@ -203,4 +203,21 @@ class SessionTest {
         assertThat(session.endsAt).isEqualTo(endsAt)
     }
 
+    @Test
+    fun `roomOrLocationName returns room name if present`() {
+        val session = Session("1", roomName = "Hall 1", location = Location(name = "xHain Assembly"))
+        assertThat(session.roomOrLocationName).isEqualTo("Hall 1")
+    }
+
+    @Test
+    fun `roomOrLocationName returns location name if room name is empty`() {
+        val session = Session("1", roomName = "", location = Location(name = "xHain Assembly"))
+        assertThat(session.roomOrLocationName).isEqualTo("xHain Assembly")
+    }
+
+    @Test
+    fun `roomOrLocationName returns empty string if neither room nor location is set`() {
+        assertThat(Session("1").roomOrLocationName).isEmpty()
+    }
+
 }

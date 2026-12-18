@@ -3,6 +3,7 @@ package nerd.tuxmobil.fahrplan.congress.search
 import com.google.common.truth.Truth.assertThat
 import info.metadude.android.eventfahrplan.commons.temporal.Duration
 import info.metadude.android.eventfahrplan.commons.temporal.Moment
+import nerd.tuxmobil.fahrplan.congress.models.Location
 import nerd.tuxmobil.fahrplan.congress.models.Session
 import nerd.tuxmobil.fahrplan.congress.search.filters.HasAlarmSearchFilter
 import nerd.tuxmobil.fahrplan.congress.search.filters.IsFavoriteSearchFilter
@@ -13,6 +14,7 @@ import nerd.tuxmobil.fahrplan.congress.search.filters.UpcomingSearchFilter
 import nerd.tuxmobil.fahrplan.congress.search.filters.WithinSpeakerNamesSearchFilter
 import nerd.tuxmobil.fahrplan.congress.search.filters.WithinTitleSubtitleSearchFilter
 import nerd.tuxmobil.fahrplan.congress.search.filters.WithinTrackNameSearchFilter
+import nerd.tuxmobil.fahrplan.congress.search.filters.WithoutRoomSearchFilter
 import org.junit.jupiter.api.Test
 
 class SearchQueryFilterTest {
@@ -71,6 +73,13 @@ class SearchQueryFilterTest {
     fun `filterAll returns list with session when query at least partially matches roomName`() {
         val result = filter.filterAll(listOf(Session("1", roomName = "some room name")), "room name")
         assertThat(result).isEqualTo(listOf(Session("1", roomName = "some room name")))
+    }
+
+    @Test
+    fun `filterAll returns list with session when query at least partially matches location name`() {
+        val session = Session("1", location = Location(name = "Bits & Bäume habitat"))
+        val result = filter.filterAll(listOf(session, Session("2")), "bäume")
+        assertThat(result.map { it.sessionId }).containsExactly("1")
     }
 
     @Test
@@ -335,6 +344,37 @@ class SearchQueryFilterTest {
         val result = filter.filterAll(sessions, query = "session", filters)
 
         assertThat(result).containsExactly(session2)
+    }
+
+    @Test
+    fun `WithoutRoomSearchFilter only returns sessions without room but with location`() {
+        val location = Location(name = "Bits & Bäume habitat")
+        val session1 = Session("1", title = "Session 1", roomName = "Hall 1", location = location)
+        val session2 = Session("2", title = "Session 2", roomName = "", location = location)
+        val session3 = Session("3", title = "no match", roomName = "", location = location)
+        val session4 = Session("4", title = "Session 4", roomName = "", location = null)
+        val session5 = Session("5", title = "Session 5", roomName = "", location = Location(name = ""))
+        val sessions = listOf(session1, session2, session3, session4, session5)
+        val filters = setOf(WithoutRoomSearchFilter())
+
+        val result = filter.filterAll(sessions, query = "session", filters)
+
+        assertThat(result).containsExactly(session2)
+    }
+
+    @Test
+    fun `WithoutRoomSearchFilter with empty query returns all sessions without room but with location`() {
+        val location = Location(name = "Bits & Bäume habitat")
+        val session1 = Session("1", title = "Session 1", roomName = "Hall 1", location = location)
+        val session2 = Session("2", title = "Session 2", roomName = "", location = location)
+        val session3 = Session("3", title = "Session 3", roomName = "", location = location)
+        val session4 = Session("4", title = "Session 4", roomName = "", location = null)
+        val sessions = listOf(session1, session2, session3, session4)
+        val filters = setOf(WithoutRoomSearchFilter())
+
+        val result = filter.filterAll(sessions, query = "", filters)
+
+        assertThat(result).containsExactly(session2, session3)
     }
 }
 

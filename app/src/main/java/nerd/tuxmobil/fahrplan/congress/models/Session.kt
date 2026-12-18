@@ -87,6 +87,13 @@ data class Session(
         get() = Moment.ofEpochMilli(dateUTC).plusDuration(duration)
 
     /**
+     * Returns the room name or, for sessions without a room, the location name.
+     * Returns an empty string if neither is set.
+     */
+    val roomOrLocationName: String
+        get() = roomName.ifEmpty { location?.name.orEmpty() }
+
+    /**
      * Keep in sync with [info.metadude.android.eventfahrplan.database.models.Session.isChanged].
      */
     val isChanged: Boolean

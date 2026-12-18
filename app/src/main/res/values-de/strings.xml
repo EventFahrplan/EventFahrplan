@@ -323,6 +323,7 @@
     <string name="search_filter_within_speaker_names">In Namen von Sprecher*innen</string>
     <string name="search_filter_within_title_subtitle">In Titel/Untertitel</string>
     <string name="search_filter_within_track_name">In Themenfeld</string>
+    <string name="search_filter_without_room">Ohne Raum</string>
     <string name="search_filter_language">Sprache</string>
     <string name="search_filter_language_with_count">Sprache (<xliff:g example="3" id="count">%d</xliff:g>)</string>
     <string name="search_filter_language_name_other">Sonstige</string>
