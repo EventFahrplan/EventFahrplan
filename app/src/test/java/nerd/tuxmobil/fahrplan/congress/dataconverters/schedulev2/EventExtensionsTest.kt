@@ -4,6 +4,9 @@ import com.google.common.truth.Truth.assertThat
 import info.metadude.android.eventfahrplan.commons.temporal.Duration
 import info.metadude.android.eventfahrplan.network.models.Session
 import info.metadude.kotlin.library.schedule.v2.models.Day
+import info.metadude.kotlin.library.schedule.v2.models.EventFlag
+import info.metadude.kotlin.library.schedule.v2.models.EventFlag.DO_NOT_RECORD
+import info.metadude.kotlin.library.schedule.v2.models.EventFlag.RECORDED
 import info.metadude.kotlin.library.schedule.v2.models.EventState
 import info.metadude.kotlin.library.schedule.v2.models.Image
 import info.metadude.kotlin.library.schedule.v2.models.LocalizableString
@@ -23,6 +26,8 @@ import info.metadude.kotlin.library.schedule.v2.models.ScheduledEvent
 import info.metadude.kotlin.library.schedule.v2.models.ScheduledEventType
 import info.metadude.kotlin.library.schedule.v2.models.TrackReference
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 import org.threeten.bp.OffsetDateTime
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
@@ -234,7 +239,7 @@ class EventExtensionsTest {
     }
 
     @Test
-    fun `toSessionNetworkModel sets recordingOptOut unless recording is by default`() {
+    fun `toSessionNetworkModel sets recordingOptOut unless recording is by default and no DO_NOT_RECORD flag is set`() {
         val expected = mapOf(
             RecordingMode.RECORD_BY_DEFAULT to false,
             RecordingMode.NOT_RECORDED_BY_DEFAULT to true,
@@ -251,6 +256,63 @@ class EventExtensionsTest {
             ).recordingOptOut
         }
         assertThat(actual).isEqualTo(expected)
+    }
+
+    @Test
+    fun `toSessionNetworkModel sets recordingOptOut if DO_NOT_RECORD flag is set`() {
+        val actual = talkEvent.copy(flags = setOf(DO_NOT_RECORD)).toSessionNetworkModel(
+            day = day,
+            room = room.copy(features = RoomFeatures(recording = RecordingMode.RECORD_BY_DEFAULT)),
+            roomIndex = 0,
+            trackName = "",
+        )
+        assertThat(actual.recordingOptOut).isTrue()
+    }
+
+    @Test
+    fun `toSessionNetworkModel does not set recordingOptOut if RECORDED flag is set`() {
+        val actual = talkEvent.copy(flags = setOf(RECORDED)).toSessionNetworkModel(
+            day = day,
+            room = room.copy(features = RoomFeatures(recording = RecordingMode.NOT_RECORDED_BY_DEFAULT)),
+            roomIndex = 0,
+            trackName = "",
+        )
+        assertThat(actual.recordingOptOut).isFalse()
+    }
+
+    @ParameterizedTest(name = "{arguments}")
+    @CsvSource(
+        useHeadersInDisplayName = true,
+        delimiter = '|',
+        nullValues = ["null"],
+        textBlock = """
+            flag          | recordingMode           | optOut
+            null          | RECORD_BY_DEFAULT       | false
+            UNKNOWN       | RECORD_BY_DEFAULT       | false
+            RECORDED      | RECORD_BY_DEFAULT       | false
+            DO_NOT_RECORD | RECORD_BY_DEFAULT       | true
+            null          | NOT_RECORDED_BY_DEFAULT | true
+            UNKNOWN       | NOT_RECORDED_BY_DEFAULT | true
+            RECORDED      | NOT_RECORDED_BY_DEFAULT | false
+            DO_NOT_RECORD | NOT_RECORDED_BY_DEFAULT | true
+            null          | RECORDING_FORBIDDEN     | true
+            RECORDED      | RECORDING_FORBIDDEN     | true
+            DO_NOT_RECORD | RECORDING_FORBIDDEN     | true
+            null          | RECORDING_NOT_POSSIBLE  | true
+            RECORDED      | RECORDING_NOT_POSSIBLE  | false
+            null          | UNKNOWN                 | true
+            RECORDED      | UNKNOWN                 | false
+            null          | null                    | true
+            RECORDED      | null                    | false
+            DO_NOT_RECORD | null                    | true""",
+    )
+    fun `isRecordingOptOut derives the effective recording from flags and recording mode`(
+        flag: EventFlag?,
+        recordingMode: RecordingMode?,
+        optOut: Boolean,
+    ) {
+        val actual = isRecordingOptOut(eventFlags = setOfNotNull(flag), recordingMode = recordingMode)
+        assertThat(actual).isEqualTo(optOut)
     }
 
     @Test
