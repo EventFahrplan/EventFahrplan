@@ -7,6 +7,7 @@ package info.metadude.android.eventfahrplan.database.extensions
 
 import android.database.Cursor
 import androidx.core.database.getIntOrNull
+import androidx.core.database.getLongOrNull
 import androidx.core.database.getStringOrNull
 
 /**
@@ -44,6 +45,18 @@ internal inline fun Cursor.getIntOrNull(columnName: String): Int? =
  */
 internal inline fun Cursor.getLong(columnName: String): Long =
     getLong(getColumnIndexOrThrow(columnName))
+
+/**
+ * Returns the value of the requested column as a long or null.
+ *
+ * The result and whether this method throws an exception when the column type is not an integral
+ * type is implementation-defined.
+ *
+ * @see Cursor.getColumnIndexOrThrow
+ * @see Cursor.getLongOrNull
+ */
+internal inline fun Cursor.getLongOrNull(columnName: String): Long? =
+    getLongOrNull(getColumnIndexOrThrow(columnName))
 
 /**
  * Returns the value of the requested column as a string.

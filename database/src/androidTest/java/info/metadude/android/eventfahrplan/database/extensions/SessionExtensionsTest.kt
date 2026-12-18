@@ -23,6 +23,7 @@ import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.Se
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.FEEDBACK_URL
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.LANG
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.LINKS
+import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.LOCATION_ID
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.REC_LICENSE
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.REC_OPTOUT
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.ROOM_IDENTIFIER
@@ -59,6 +60,7 @@ class SessionExtensionsTest {
                 isFavorite = true,
                 language = "en",
                 links = "[Website](https://www.example.com/path)",
+                locationId = 42,
                 recordingLicense = "CC 0",
                 recordingOptOut = Session.RECORDING_OPT_OUT_ON,
                 roomName = "Simulacron-3",
@@ -100,6 +102,7 @@ class SessionExtensionsTest {
         // The value of "isFavorite" is not persisted.
         assertThat(values.getAsString(LANG)).isEqualTo("en")
         assertThat(values.getAsString(LINKS)).isEqualTo("[Website](https://www.example.com/path)")
+        assertThat(values.getAsLong(LOCATION_ID)).isEqualTo(42L)
         assertThat(values.getAsString(REC_LICENSE)).isEqualTo("CC 0")
         assertThat(values.getAsBoolean(REC_OPTOUT)).isEqualTo(Session.RECORDING_OPT_OUT_ON)
         assertThat(values.getAsString(ROOM_NAME)).isEqualTo("Simulacron-3")

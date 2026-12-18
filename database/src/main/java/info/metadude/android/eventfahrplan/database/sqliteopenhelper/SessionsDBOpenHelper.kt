@@ -5,6 +5,7 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import android.provider.BaseColumns._ID
 import androidx.core.database.sqlite.transaction
+import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.LocationsTable
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionByNotificationIdTable
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.ABSTRACT
@@ -27,6 +28,7 @@ import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.Se
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.DURATION
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.FEEDBACK_URL
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.LANG
+import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.LOCATION_ID
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.LINKS
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.REC_LICENSE
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.REC_OPTOUT
@@ -62,6 +64,8 @@ import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.St
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.StatisticsView.Columns.DURATION_PRESENT
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.StatisticsView.Columns.FEEDBACK_URL_NONE
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.StatisticsView.Columns.FEEDBACK_URL_PRESENT
+import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.StatisticsView.Columns.LOCATION_ID_NONE
+import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.StatisticsView.Columns.LOCATION_ID_PRESENT
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.StatisticsView.Columns.LANGUAGES_NONE
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.StatisticsView.Columns.LANGUAGES_PRESENT
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.StatisticsView.Columns.LINKS_NONE
@@ -108,7 +112,7 @@ internal class SessionsDBOpenHelper(context: Context) : SQLiteOpenHelper(
 ) {
 
     private companion object {
-        const val DATABASE_VERSION = 20
+        const val DATABASE_VERSION = 21
         const val DATABASE_NAME = "lectures" // Keep table name to avoid database migration.
 
         // language=sql
@@ -120,6 +124,7 @@ internal class SessionsDBOpenHelper(context: Context) : SQLiteOpenHelper(
                 "$DAY_INDEX INTEGER, " +
                 "$ROOM_NAME TEXT, " +
                 "$ROOM_IDENTIFIER TEXT DEFAULT '', " +
+                "$LOCATION_ID INTEGER DEFAULT NULL, " +
                 "$SLUG TEXT, " +
                 "$START INTEGER, " +
                 "$DURATION INTEGER, " +
@@ -161,6 +166,22 @@ internal class SessionsDBOpenHelper(context: Context) : SQLiteOpenHelper(
         const val SESSION_BY_NOTIFICATION_ID_TABLE_CREATE =
             "CREATE TABLE IF NOT EXISTS ${SessionByNotificationIdTable.NAME} (" +
                     "$_ID INTEGER PRIMARY KEY AUTOINCREMENT, ${SessionByNotificationIdTable.Columns.SESSION_ID} TEXT)"
+
+        /**
+         * Create statement for the locations table. A location has no identifier of its own
+         * therefore the primary key is generated. Sessions reference it via
+         * [LOCATION_ID][SessionsTable.Columns.LOCATION_ID].
+         */
+        // language=sql
+        const val LOCATIONS_TABLE_CREATE =
+            "CREATE TABLE IF NOT EXISTS ${LocationsTable.NAME} (" +
+                    "$_ID INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                    "${LocationsTable.Columns.NAME} TEXT NOT NULL, " +
+                    "${LocationsTable.Columns.ADDRESS} TEXT DEFAULT NULL, " +
+                    "${LocationsTable.Columns.GEOLOCATION} TEXT DEFAULT NULL, " +
+                    "${LocationsTable.Columns.SAME_AS} TEXT DEFAULT NULL, " +
+                    "${LocationsTable.Columns.URL} TEXT DEFAULT NULL" +
+                    ");"
 
         // language=sql
         const val SCHEDULE_STATISTIC_VIEW_CREATE =
@@ -210,7 +231,9 @@ internal class SessionsDBOpenHelper(context: Context) : SQLiteOpenHelper(
                     "COUNT(CASE WHEN $ROOM_IDENTIFIER IS NULL OR $ROOM_IDENTIFIER = '' THEN 1 END) AS $ROOM_IDENTIFIER_NONE, " +
                     "COUNT(CASE WHEN $ROOM_IDENTIFIER IS NOT NULL AND $ROOM_IDENTIFIER != '' THEN 1 END) AS $ROOM_IDENTIFIER_PRESENT, " +
                     "COUNT(CASE WHEN $FEEDBACK_URL IS NULL OR $FEEDBACK_URL = '' THEN 1 END) AS $FEEDBACK_URL_NONE, " +
-                    "COUNT(CASE WHEN $FEEDBACK_URL IS NOT NULL AND $FEEDBACK_URL != '' THEN 1 END) AS $FEEDBACK_URL_PRESENT " +
+                    "COUNT(CASE WHEN $FEEDBACK_URL IS NOT NULL AND $FEEDBACK_URL != '' THEN 1 END) AS $FEEDBACK_URL_PRESENT, " +
+                    "COUNT(CASE WHEN $LOCATION_ID IS NULL THEN 1 END) AS $LOCATION_ID_NONE, " +
+                    "COUNT(CASE WHEN $LOCATION_ID IS NOT NULL THEN 1 END) AS $LOCATION_ID_PRESENT " +
                     "FROM ${SessionsTable.NAME}"
     }
 
@@ -218,6 +241,7 @@ internal class SessionsDBOpenHelper(context: Context) : SQLiteOpenHelper(
         transaction {
             execSQL(SESSIONS_TABLE_CREATE)
             execSQL(SESSION_BY_NOTIFICATION_ID_TABLE_CREATE)
+            execSQL(LOCATIONS_TABLE_CREATE)
             execSQL(SCHEDULE_STATISTIC_VIEW_CREATE)
         }
     }
@@ -321,6 +345,15 @@ internal class SessionsDBOpenHelper(context: Context) : SQLiteOpenHelper(
             dropTableIfExist(SessionByNotificationIdTable.NAME)
             dropViewIfExist(StatisticsView.NAME)
             onCreate(this)
+        }
+        if (oldVersion < 21) {
+            execSQL(LOCATIONS_TABLE_CREATE)
+            if (!columnExists(SessionsTable.NAME, LOCATION_ID)) {
+                addIntegerColumn(LOCATION_ID, default = null)
+            }
+            // Recreate the view to include the location ID statistic.
+            dropViewIfExist(StatisticsView.NAME)
+            execSQL(SCHEDULE_STATISTIC_VIEW_CREATE)
         }
     }
 

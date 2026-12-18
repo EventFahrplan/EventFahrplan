@@ -92,6 +92,7 @@ public interface FahrplanContract {
             String DAY_INDEX = "day";
             String ROOM_NAME = "room";
             String ROOM_IDENTIFIER = "room_identifier";
+            String LOCATION_ID = "location_id"; // References LocationsTable.Columns._ID
             String SLUG = "slug";
             String START = "start";
             String DURATION = "duration";
@@ -135,6 +136,21 @@ public interface FahrplanContract {
 
             int REC_OPT_OUT_OFF = 0;
             int REC_OPT_OUT_ON = 1;
+        }
+
+    }
+
+    interface LocationsTable {
+
+        String NAME = "locations";
+
+        interface Columns extends BaseColumns {
+
+            String NAME = "name";
+            String ADDRESS = "address";
+            String GEOLOCATION = "geolocation"; // GeoJSON object
+            String SAME_AS = "same_as"; // URIs separated by a space
+            String URL = "url";
         }
 
     }
@@ -212,6 +228,9 @@ public interface FahrplanContract {
 
             String FEEDBACK_URL_NONE = "feedback_url_none_count";
             String FEEDBACK_URL_PRESENT = "feedback_url_present_count";
+
+            String LOCATION_ID_NONE = "location_id_none_count";
+            String LOCATION_ID_PRESENT = "location_id_present_count";
         }
     }
 
