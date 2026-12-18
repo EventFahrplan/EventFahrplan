@@ -26,6 +26,7 @@ data class SessionExport(
         @param:Json(name = "starts_at")
         var startsAt: String? = null,
         var recorded: Boolean = false,
+        var location: LocationExport? = null,
 ) {
     constructor(session: Session) : this(
             sessionId = session.sessionId,
@@ -44,5 +45,6 @@ data class SessionExport(
             links = session.links,
             startsAt = Moment.ofEpochMilli(session.dateUTC).toString(),
             recorded = !session.recordingOptOut,
+            location = session.location?.let(::LocationExport),
     )
 }
