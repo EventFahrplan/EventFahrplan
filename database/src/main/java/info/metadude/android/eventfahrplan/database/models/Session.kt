@@ -19,7 +19,7 @@ data class Session(
         val hasAlarm: Boolean = false,
         val isFavorite: Boolean = false,
         val language: String = "",
-        val locationId: Long? = null,
+        val location: Location? = null,
         val links: String = "",
         val recordingLicense: String = "",
         val recordingOptOut: Boolean = RECORDING_OPT_OUT_OFF,

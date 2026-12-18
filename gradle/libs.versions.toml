@@ -21,6 +21,7 @@ junit-jupiter = "5.14.4" # emulators on CI do not run junit 6 https://github.com
 junit-platform = "1.14.4" # emulators on CI do not run junit 6 https://github.com/mannodermaus/android-junit5/issues/392
 kotlin = "2.4.21"
 kotlin-coroutines = "1.11.0"
+kotlin-serialization-json = "1.13.0"
 ksp = "2.3.13"
 lifecycle = "2.11.0"
 markdown-renderer = "0.46.0"
@@ -86,6 +87,7 @@ junit-vintage-engine = { module = "org.junit.vintage:junit-vintage-engine", vers
 kotlin-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "kotlin-coroutines" }
 kotlin-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlin-coroutines" }
 kotlin-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlin-coroutines" }
+kotlin-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlin-serialization-json" }
 lifecycle-runtime = { module = "androidx.lifecycle:lifecycle-runtime-ktx", version.ref = "lifecycle" }
 lifecycle-viewmodel = { module = "androidx.lifecycle:lifecycle-viewmodel-ktx", version.ref = "lifecycle" }
 lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-viewmodel-compose-android", version.ref = "lifecycle" }

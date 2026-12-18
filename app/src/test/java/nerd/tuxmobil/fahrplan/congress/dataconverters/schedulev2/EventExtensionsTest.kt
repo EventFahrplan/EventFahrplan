@@ -24,7 +24,10 @@ import info.metadude.kotlin.library.schedule.v2.models.ScheduledEventType
 import info.metadude.kotlin.library.schedule.v2.models.TrackReference
 import org.junit.jupiter.api.Test
 import org.threeten.bp.OffsetDateTime
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
 import kotlin.uuid.Uuid
+import info.metadude.android.eventfahrplan.network.models.Location as LocationNetworkModel
 
 class EventExtensionsTest {
 
@@ -139,6 +142,7 @@ class EventExtensionsTest {
             isFavorite = false,
             language = "en",
             links = "[Attachment](https://example.com/attachment.pdf),[GitLab](https://gitlab.com)",
+            location = LocationNetworkModel(name = "Conference Center"),
             recordingLicense = "",
             recordingOptOut = !Session.RECORDING_OPT_OUT_OFF,
             roomName = "Hall A",
@@ -154,6 +158,64 @@ class EventExtensionsTest {
             url = "https://example.com/talk",
         )
         assertThat(actual).isEqualTo(expected)
+    }
+
+    @Test
+    fun `toSessionNetworkModel returns Session with all location values`() {
+        val location = Location(
+            name = " Congress Center Hamburg ",
+            address = "Congressplatz 1, 20355 Hamburg",
+            geolocation = Json.parseToJsonElement("""{"type":"Point","coordinates":[9.9856,53.5575]}""").jsonObject,
+            sameAs = listOf(
+                "https://www.openstreetmap.org/relation/2554571#v6",
+                " https://www.wikidata.org/wiki/Q896114 ",
+                "",
+                "https://example.com/invalid uri",
+            ),
+            url = "https://example.com/cch",
+        )
+        val actual = talkEvent.copy(location = location).toSessionNetworkModel(
+            day = day,
+            room = room,
+            roomIndex = 0,
+            trackName = "",
+        ).location
+        val expected = LocationNetworkModel(
+            name = "Congress Center Hamburg",
+            address = "Congressplatz 1, 20355 Hamburg",
+            geolocation = """{"type":"Point","coordinates":[9.9856,53.5575]}""",
+            sameAs = listOf(
+                "https://www.openstreetmap.org/relation/2554571#v6",
+                "https://www.wikidata.org/wiki/Q896114",
+            ),
+            url = "https://example.com/cch",
+        )
+        assertThat(actual).isEqualTo(expected)
+    }
+
+    @Test
+    fun `toSessionNetworkModel returns Session without location if location is absent or has a blank name`() {
+        listOf(null, Location(name = " ")).forEach { location ->
+            val actual = talkEvent.copy(location = location).toSessionNetworkModel(
+                day = day,
+                room = room,
+                roomIndex = 0,
+                trackName = "",
+            ).location
+            assertThat(actual).isNull()
+        }
+    }
+
+    @Test
+    fun `toSessionNetworkModel returns Session with location with blank optional values as null`() {
+        val location = Location(name = "Conference Center", address = " ", url = "")
+        val actual = talkEvent.copy(location = location).toSessionNetworkModel(
+            day = day,
+            room = room,
+            roomIndex = 0,
+            trackName = "",
+        ).location
+        assertThat(actual).isEqualTo(LocationNetworkModel(name = "Conference Center"))
     }
 
     @Test

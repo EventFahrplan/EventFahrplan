@@ -14,6 +14,12 @@ import info.metadude.android.eventfahrplan.database.models.Location
  */
 internal const val SAME_AS_SEPARATOR = " "
 
+/**
+ * Splits the [stored URIs][SAME_AS] back into a list. Returns an empty list for `null`.
+ */
+internal fun String?.toSameAs(): List<String> =
+        this?.split(SAME_AS_SEPARATOR)?.filter { it.isNotEmpty() }.orEmpty()
+
 fun Location.toContentValues() = contentValuesOf(
         NAME to name,
         ADDRESS to address,

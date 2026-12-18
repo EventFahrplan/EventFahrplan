@@ -83,6 +83,7 @@ private class InMemorySessionDatabaseRepository : SessionsDatabaseRepository {
 
     override fun updateSessions(
         contentValuesBySessionId: List<Pair<String, ContentValues>>,
+        locationContentValuesBySessionId: Map<String, ContentValues>,
         toBeDeletedSessionIds: List<String>) {
         // hardcoded in class property
     }

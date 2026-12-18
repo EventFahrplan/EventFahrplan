@@ -1034,8 +1034,15 @@ object AppRepository : SearchRepository,
     @VisibleForTesting
     fun updateSessions(toBeUpdatedSessions: List<SessionDatabaseModel>, toBeDeletedSessions: List<SessionDatabaseModel> = emptyList()) {
         val toBeUpdated = toBeUpdatedSessions.map { it.sessionId to it.toContentValues() }
+        val locationBySessionId = toBeUpdatedSessions
+            .mapNotNull { session -> session.location?.let { session.sessionId to it.toContentValues() } }
+            .toMap()
         val toBeDeleted = toBeDeletedSessions.map { it.sessionId }
-        sessionsDatabaseRepository.updateSessions(toBeUpdated, toBeDeleted)
+        sessionsDatabaseRepository.updateSessions(
+            contentValuesBySessionId = toBeUpdated,
+            locationContentValuesBySessionId = locationBySessionId,
+            toBeDeletedSessionIds = toBeDeleted,
+        )
         refreshFavoriteSessions()
         refreshSessions()
         refreshSessionsWithoutShifts()

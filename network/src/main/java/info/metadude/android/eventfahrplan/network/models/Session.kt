@@ -22,6 +22,7 @@ data class Session(
         var isFavorite: Boolean = false,
         var language: String = "",
         var links: String = "",
+        var location: Location? = null,
         var recordingLicense: String = "",
         var recordingOptOut: Boolean = RECORDING_OPT_OUT_OFF,
         var roomName: String = "",
