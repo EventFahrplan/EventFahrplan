@@ -29,7 +29,6 @@ import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import info.metadude.android.eventfahrplan.commons.schedule.AudioChannel.Type.AUDIO_STREAM
 import info.metadude.android.eventfahrplan.commons.schedule.AudioChannel.Type.INTERPRETATION
-import info.metadude.android.eventfahrplan.commons.schedule.AudioChannel.Type.ORIGINAL
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.flow
 import nerd.tuxmobil.fahrplan.congress.R
@@ -48,7 +47,7 @@ internal fun ListenLink(channels: List<ListeningChannel>, onListen: () -> Unit) 
     val listen = stringResource(R.string.session_details_listen)
     val playable = channels.any { it.url != null }
     val interpretations = channels.filter { it.type == INTERPRETATION }
-    val languages = interpretations.map { it.title }.filter { it.isNotEmpty() }.distinct()
+    val languages = interpretations.flatMap { it.languages }.distinct()
     val label = when {
         languages.isNotEmpty() -> stringResource(R.string.session_details_interpreted_into, languages.joinToString(", "))
         interpretations.isNotEmpty() -> stringResource(R.string.session_details_translation_available)
@@ -105,17 +104,11 @@ internal fun ListenChannels(channels: List<ListeningChannel>, windowMillis: Long
         channels.forEach { channel ->
             val url = channel.url ?: return@forEach
             val title = when {
-                channel.type == ORIGINAL && channel.title.isEmpty() -> stringResource(R.string.session_details_original_sound)
-                channel.type == ORIGINAL -> stringResource(R.string.session_details_original_language, channel.title)
                 channel.title.isNotEmpty() -> channel.title
                 channel.type == AUDIO_STREAM -> stringResource(R.string.session_details_audio)
                 else -> stringResource(R.string.session_details_interpretation)
             }
-            val description = when {
-                channel.title.isEmpty() -> title
-                channel.type == ORIGINAL -> stringResource(R.string.session_details_original_description, channel.title)
-                else -> stringResource(R.string.session_details_listen_in_language, title)
-            }
+            val description = if (channel.languages.isEmpty()) title else stringResource(R.string.session_details_listen_in_language, title)
             ButtonBox(
                 modifier = Modifier
                     .clickable(enabled = enabled, role = Role.Button) {

@@ -234,7 +234,6 @@ fun SessionNetworkModel.sanitize(): SessionNetworkModel {
         title = tempTitle.trim(),
         subtitle = tempSubtitle.trim(),
         abstractt = tempAbstract.trim(),
-        audioBaseUrl = null,
         audioChannels = resolveAudioChannels(),
         description = tempDescription.trim(),
         track = tempTrack.trim(),

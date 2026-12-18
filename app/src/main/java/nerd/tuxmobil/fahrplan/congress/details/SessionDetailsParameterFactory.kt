@@ -69,8 +69,8 @@ class SessionDetailsParameterFactory(
         val formattedLanguages = sessionPropertiesFormatting.getLanguageText(session)
         val formattedAudioChannels = session.audioChannels.map { channel ->
             ListeningChannel(
-                title = channel.language?.let(sessionPropertiesFormatting::getAudioChannelTitle)
-                    ?: channel.title.takeUnless { channel.type == AudioChannel.Type.AUDIO_STREAM }.orEmpty(),
+                languages = channel.languages.map(sessionPropertiesFormatting::getAudioChannelTitle),
+                fallbackTitle = channel.title.takeUnless { channel.type == AudioChannel.Type.AUDIO_STREAM },
                 url = channel.url,
                 type = channel.type,
             )

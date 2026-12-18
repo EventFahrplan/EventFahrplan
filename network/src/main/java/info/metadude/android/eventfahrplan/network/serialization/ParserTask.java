@@ -21,7 +21,6 @@ import java.util.Map;
 import java.util.Set;
 
 import info.metadude.android.eventfahrplan.commons.logging.Logging;
-import info.metadude.android.eventfahrplan.commons.schedule.AudioChannel;
 import info.metadude.android.eventfahrplan.commons.schedule.SessionLinks;
 import info.metadude.android.eventfahrplan.commons.temporal.Duration;
 import info.metadude.android.eventfahrplan.network.models.HttpHeader;
@@ -112,7 +111,6 @@ public class ParserTask extends AsyncTask<String, Void, Boolean> {
             boolean done = false;
             int numdays = 0;
             String roomName = null;
-            String audioBaseUrl = null;
             String roomGuid = "";
             int dayIndex = 0;
             String dateText = "";
@@ -169,9 +167,9 @@ public class ParserTask extends AsyncTask<String, Void, Boolean> {
                             roomGuid = XmlPullParsers.getSanitizedGuidAttributeNullableValue(parser, "guid");
                         }
                         if (name.equalsIgnoreCase("event")) {
-                            parseEvent(parser, dayIndex, roomMapIndex, roomName, roomGuid, dateText, audioBaseUrl);
+                            parseEvent(parser, dayIndex, roomMapIndex, roomName, roomGuid, dateText);
                         } else if (name.equalsIgnoreCase("conference")) {
-                            audioBaseUrl = parseConference(parser);
+                            parseConference(parser);
                         }
                         break;
                 }
@@ -200,10 +198,7 @@ public class ParserTask extends AsyncTask<String, Void, Boolean> {
         meta.setScheduleGenerator(new ScheduleGenerator(name, version));
     }
 
-    private String parseConference(XmlPullParser parser) throws IOException, XmlPullParserException {
-        String audioBaseUrl = null;
-        int conferenceDepth = parser.getDepth();
-        boolean inLinks = false;
+    private void parseConference(XmlPullParser parser) throws IOException, XmlPullParserException {
         String name;
         int eventType;
         boolean confDone = false;
@@ -212,9 +207,7 @@ public class ParserTask extends AsyncTask<String, Void, Boolean> {
             switch (eventType) {
                 case XmlPullParser.END_TAG:
                     name = parser.getName();
-                    if (name.equals("links")) {
-                        inLinks = false;
-                    } else if (name.equals("conference")) {
+                    if (name.equals("conference")) {
                         confDone = true;
                     }
                     break;
@@ -232,13 +225,6 @@ public class ParserTask extends AsyncTask<String, Void, Boolean> {
                         parser.next();
                         meta.setVersion(XmlPullParsers.getSanitizedText(parser));
                     }
-                    if (name.equals("links") && parser.getDepth() == conferenceDepth + 1) {
-                        inLinks = true;
-                    }
-                    if (inLinks && name.equals("link") && parser.getDepth() == conferenceDepth + 2 && audioBaseUrl == null
-                            && "interpretation".equals(parser.getAttributeValue(null, "type"))) {
-                        audioBaseUrl = parser.getAttributeValue(null, "href");
-                    }
                     if (name.equals("time_zone_name")) {
                         parser.next();
                         meta.setTimeZoneName(XmlPullParsers.getSanitizedText(parser));
@@ -250,7 +236,6 @@ public class ParserTask extends AsyncTask<String, Void, Boolean> {
             }
             eventType = parser.next();
         }
-        return audioBaseUrl;
     }
 
     private void parseEvent(
@@ -259,12 +244,8 @@ public class ParserTask extends AsyncTask<String, Void, Boolean> {
             int roomMapIndex,
             String roomName,
             String roomGuid,
-            String dateText,
-            String audioBaseUrl
+            String dateText
     ) throws IOException, XmlPullParserException {
-        int eventDepth = parser.getDepth();
-        boolean inAudio = false;
-        List<AudioChannel> channels = new ArrayList<>();
         String name;
         int eventType;
         String id = XmlPullParsers.getSanitizedAttributeNullableValue(parser, "id");
@@ -287,11 +268,7 @@ public class ParserTask extends AsyncTask<String, Void, Boolean> {
             switch (eventType) {
                 case XmlPullParser.END_TAG:
                     name = parser.getName();
-                    if (name.equals("audio")) {
-                        inAudio = false;
-                    } else if (name.equals("event")) {
-                        session.setAudioBaseUrl(audioBaseUrl);
-                        session.setAudioChannels(channels);
+                    if (name.equals("event")) {
                         sessions.add(session);
                         isSessionDone = true;
                     }
@@ -350,17 +327,6 @@ public class ParserTask extends AsyncTask<String, Void, Boolean> {
                         String sanitizedText = XmlPullParsers.getSanitizedText(parser);
                         session.setDateUTC(DateParser.getDateTime(sanitizedText));
                         session.setTimeZoneOffset(info.metadude.android.eventfahrplan.commons.temporal.DateParser.parseTimeZoneOffset(sanitizedText));
-                    } else if (name.equals("audio") && parser.getDepth() == eventDepth + 1) {
-                        inAudio = true;
-                    } else if (inAudio && name.equals("channel") && parser.getDepth() == eventDepth + 2) {
-                        String channelType = parser.getAttributeValue(null, "type");
-                        String ref = parser.getAttributeValue(null, "ref");
-                        String language = parser.getAttributeValue(null, "language");
-                        if ("original".equals(channelType)) {
-                            channels.add(new AudioChannel(AudioChannel.Type.ORIGINAL, ref, language));
-                        } else if ("interpretation".equals(channelType) && ref != null && language != null) {
-                            channels.add(new AudioChannel(AudioChannel.Type.INTERPRETATION, ref, language));
-                        }
                     } else if (name.equals("recording")) {
                         eventType = parser.next();
                         boolean recordingDone = false;

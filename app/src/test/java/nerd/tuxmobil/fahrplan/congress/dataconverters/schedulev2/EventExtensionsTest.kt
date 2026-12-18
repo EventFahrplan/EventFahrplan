@@ -338,12 +338,12 @@ class EventExtensionsTest {
         val event = talkEvent.copy(
             attachments = emptyList(),
             languages = listOf("en"),
-            interpretations = listOf("gsg", "pt-BR", "de"),
+            interpretations = listOf("gsg", "pt-BR", "de", "es"),
             links = listOf(
-                Reference(type = ReferenceType.INTERPRETATION, url = "https://example.org/#(2)", language = "pt-BR"),
+                Reference(type = ReferenceType.INTERPRETATION, url = "https://example.org/#(2)", languages = listOf("pt-BR", "es")),
                 Reference(type = ReferenceType.AUDIO_STREAM, url = "https://example.org/#main", mimeType = "text/html"),
-                Reference(type = ReferenceType.INTERPRETATION, url = "file:///local", language = "gsg"),
-                Reference(type = ReferenceType.INTERPRETATION, url = "#relative", language = "de"),
+                Reference(type = ReferenceType.INTERPRETATION, url = "file:///local", languages = listOf("gsg")),
+                Reference(type = ReferenceType.INTERPRETATION, url = "#relative", languages = listOf("de")),
                 Reference(type = ReferenceType.WEB, url = "https://example.org/notes", title = "Notes"),
             ),
         )
@@ -351,10 +351,10 @@ class EventExtensionsTest {
         assertThat(session.language).isEqualTo("en")
         assertThat(session.links).isEqualTo("[Notes](https://example.org/notes)")
         assertThat(session.audioChannels).containsExactly(
-            AudioChannel(AudioChannel.Type.AUDIO_STREAM, "https://example.org/#main", "en", mimeType = "text/html"),
-            AudioChannel(AudioChannel.Type.INTERPRETATION, "https://example.org/#(2)", "pt-BR"),
-            AudioChannel(AudioChannel.Type.INTERPRETATION, null, "gsg"),
-            AudioChannel(AudioChannel.Type.INTERPRETATION, null, "de"),
+            AudioChannel(AudioChannel.Type.AUDIO_STREAM, "https://example.org/#main", listOf("en"), mimeType = "text/html"),
+            AudioChannel(AudioChannel.Type.INTERPRETATION, "https://example.org/#(2)", listOf("pt-BR", "es")),
+            AudioChannel(AudioChannel.Type.INTERPRETATION, null, listOf("gsg")),
+            AudioChannel(AudioChannel.Type.INTERPRETATION, null, listOf("de")),
         ).inOrder()
     }
 
@@ -362,10 +362,10 @@ class EventExtensionsTest {
     fun `audio stream language comes from the link or a single spoken language`() {
         val stream = Reference(type = ReferenceType.AUDIO_STREAM, url = "https://example.org/#main", mimeType = "text/html")
         fun languageOf(spoken: List<String>, link: Reference) = talkEvent.copy(languages = spoken, links = listOf(link))
-            .toSessionNetworkModel(day, room, 0, "").sanitize().audioChannels.single().language
-        assertThat(languageOf(listOf("de", "en"), stream)).isNull()
-        assertThat(languageOf(listOf("de", "en"), stream.copy(language = "en"))).isEqualTo("en")
-        assertThat(languageOf(listOf("de"), stream.copy(language = "en"))).isEqualTo("en")
+            .toSessionNetworkModel(day, room, 0, "").sanitize().audioChannels.single().languages
+        assertThat(languageOf(listOf("de", "en"), stream)).isEmpty()
+        assertThat(languageOf(listOf("de", "en"), stream.copy(languages = listOf("en")))).containsExactly("en")
+        assertThat(languageOf(listOf("de"), stream.copy(languages = listOf("en", "pl")))).containsExactly("en", "pl").inOrder()
     }
 
     @Test
@@ -377,7 +377,7 @@ class EventExtensionsTest {
         val session = event.toSessionNetworkModel(day, room, 0, "").sanitize()
         assertThat(session.audioChannels).containsExactly(
             AudioChannel(AudioChannel.Type.INTERPRETATION, "https://example.org/live", title = "Audio (de)"),
-            AudioChannel(AudioChannel.Type.INTERPRETATION, null, "de"),
+            AudioChannel(AudioChannel.Type.INTERPRETATION, null, listOf("de")),
         ).inOrder()
     }
 

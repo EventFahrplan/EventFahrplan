@@ -39,8 +39,8 @@ class SessionDetailsParameterFactoryTest {
                 track = "Session track",
                 links = "[VOC projects](https://www.voc.com/projects/),[POC](https://poc.com/QXut1XBymAk)",
                 audioChannels = listOf(
-                    AudioChannel(AudioChannel.Type.ORIGINAL, "https://audio.c3lingo.org/#Saal_1_0_Floor", "en"),
-                    AudioChannel(AudioChannel.Type.INTERPRETATION, "https://audio.c3lingo.org/#Saal_1_2_More", "pl"),
+                    AudioChannel(AudioChannel.Type.AUDIO_STREAM, "https://audio.c3lingo.org/#Saal_1_0_Floor", listOf("en")),
+                    AudioChannel(AudioChannel.Type.INTERPRETATION, "https://audio.c3lingo.org/#Saal_1_2_More", listOf("pl", "en")),
                 ),
                 dateUTC = 100,
                 duration = Duration.ofMinutes(45),
@@ -58,8 +58,8 @@ class SessionDetailsParameterFactoryTest {
         assertThat(parameters.description).isEqualTo(Markdown("Session description"))
         assertThat(parameters.trackName).isEqualTo("Session track")
         assertThat(parameters.audioChannels).containsExactly(
-            ListeningChannel("English", "https://audio.c3lingo.org/#Saal_1_0_Floor", AudioChannel.Type.ORIGINAL),
-            ListeningChannel("Polish", "https://audio.c3lingo.org/#Saal_1_2_More"),
+            ListeningChannel(listOf("English"), "https://audio.c3lingo.org/#Saal_1_0_Floor", AudioChannel.Type.AUDIO_STREAM),
+            ListeningChannel(listOf("Polish", "English"), "https://audio.c3lingo.org/#Saal_1_2_More"),
         ).inOrder()
         assertThat(parameters.audioWindowMillis).isEqualTo(100L - 10 * 60_000 until 100L + 45 * 60_000)
         assertThat(parameters.links).isEqualTo(

@@ -462,8 +462,8 @@ class ScheduleChangesTest {
             scenario2Of(
                 scenarioDescription = "Interpretation links added after the initial schedule download",
                 oldSessions = listOf(Session("1")),
-                newSessions = listOf(Session("1", audioChannels = listOf(AudioChannel(INTERPRETATION, "https://audio.c3lingo.org/#Saal_1_1", "de")))),
-                expectedSessions = listOf(Session("1", audioChannels = listOf(AudioChannel(INTERPRETATION, "https://audio.c3lingo.org/#Saal_1_1", "de")))),
+                newSessions = listOf(Session("1", audioChannels = listOf(AudioChannel(INTERPRETATION, "https://audio.c3lingo.org/#Saal_1_1", listOf("de"))))),
+                expectedSessions = listOf(Session("1", audioChannels = listOf(AudioChannel(INTERPRETATION, "https://audio.c3lingo.org/#Saal_1_1", listOf("de"))))),
                 expectedOldCanceledSessions = emptyList(),
                 expectedFoundNoteworthyChanges = false,
                 expectedFoundChanges = true,

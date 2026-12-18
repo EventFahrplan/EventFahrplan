@@ -115,8 +115,8 @@ private fun ReferenceType.audioType() = when (this) {
 
 private fun ScheduledEvent.getAudioChannels() = links.mapNotNull { link ->
     val type = link.type.audioType() ?: return@mapNotNull null
-    AudioChannel(type, link.url, link.language, link.mimeType, link.title)
-} + interpretations.orEmpty().map { AudioChannel(INTERPRETATION, url = null, language = it) }
+    AudioChannel(type, link.url, link.languages.orEmpty(), link.mimeType, link.title)
+} + interpretations.orEmpty().map { AudioChannel(INTERPRETATION, url = null, languages = listOf(it)) }
 
 private fun ScheduledEvent.getLinks(): String {
     val references = attachments + links.filter { it.type.audioType() == null }

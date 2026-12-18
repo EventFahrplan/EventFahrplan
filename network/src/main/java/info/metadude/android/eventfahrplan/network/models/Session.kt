@@ -13,7 +13,6 @@ data class Session(
         var sessionId: String = "",
         var sessionGuid: String? = null,
         var abstractt: String = "",
-        var audioBaseUrl: String? = null,
         var audioChannels: List<AudioChannel> = emptyList(),
         var dayIndex: Int = 0, // XML values start with 1
         var dateText: String = "",

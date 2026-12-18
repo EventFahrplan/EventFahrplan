@@ -12,7 +12,7 @@ internal fun SQLiteDatabase.createAudioChannelsTable() = execSQL(
         position INTEGER NOT NULL,
         type TEXT NOT NULL,
         url TEXT,
-        language TEXT,
+        languages TEXT NOT NULL,
         mime_type TEXT,
         title TEXT,
         PRIMARY KEY (session_id, position)
@@ -27,7 +27,7 @@ internal fun SQLiteDatabase.replaceAudioChannels(sessionId: String, channels: Li
             "position" to index,
             "type" to channel.type.name,
             "url" to channel.url,
-            "language" to channel.language,
+            "languages" to channel.languages.joinToString(","),
             "mime_type" to channel.mimeType,
             "title" to channel.title,
         )
@@ -44,7 +44,7 @@ internal fun SQLiteDatabase.readAudioChannels(sessionId: String?): Map<String, L
             val channel = AudioChannel(
                 type = AudioChannel.Type.valueOf(cursor.getString("type")),
                 url = cursor.getStringOrNull("url"),
-                language = cursor.getStringOrNull("language"),
+                languages = cursor.getString("languages").split(',').filter { it.isNotEmpty() },
                 mimeType = cursor.getStringOrNull("mime_type"),
                 title = cursor.getStringOrNull("title"),
             )

@@ -3,10 +3,13 @@ package nerd.tuxmobil.fahrplan.congress.details
 import info.metadude.android.eventfahrplan.commons.schedule.AudioChannel
 
 data class ListeningChannel(
-    val title: String,
+    val languages: List<String>,
     val url: String?,
     val type: AudioChannel.Type = AudioChannel.Type.INTERPRETATION,
-)
+    val fallbackTitle: String? = null,
+) {
+    val title = if (languages.isEmpty()) fallbackTitle.orEmpty() else languages.joinToString(", ")
+}
 
 sealed interface SessionDetailsParameter {
     data class SessionDetails(

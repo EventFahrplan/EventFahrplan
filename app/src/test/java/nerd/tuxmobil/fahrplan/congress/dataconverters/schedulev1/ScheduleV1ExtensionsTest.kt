@@ -2,24 +2,17 @@ package nerd.tuxmobil.fahrplan.congress.dataconverters.schedulev1
 
 import com.google.common.truth.Truth.assertThat
 import info.metadude.kotlin.library.schedule.v1.models.Assembly
-import info.metadude.kotlin.library.schedule.v1.models.AudioChannel
-import info.metadude.kotlin.library.schedule.v1.models.AudioChannelType
 import info.metadude.kotlin.library.schedule.v1.models.Conference
 import info.metadude.kotlin.library.schedule.v1.models.ConferenceColors
 import info.metadude.kotlin.library.schedule.v1.models.ConferenceDate.DateTime
 import info.metadude.kotlin.library.schedule.v1.models.Day
 import info.metadude.kotlin.library.schedule.v1.models.Event
 import info.metadude.kotlin.library.schedule.v1.models.Generator
-import info.metadude.kotlin.library.schedule.v1.models.Link
-import info.metadude.kotlin.library.schedule.v1.models.ResourceType
 import info.metadude.kotlin.library.schedule.v1.models.Room
 import info.metadude.kotlin.library.schedule.v1.models.RoomFeatures
 import info.metadude.kotlin.library.schedule.v1.models.RoomType
 import info.metadude.kotlin.library.schedule.v1.models.Schedule
 import info.metadude.kotlin.library.schedule.v1.models.ScheduleV1
-import nerd.tuxmobil.fahrplan.congress.dataconverters.sanitize
-import nerd.tuxmobil.fahrplan.congress.dataconverters.toSessionDatabaseModel
-import nerd.tuxmobil.fahrplan.congress.dataconverters.toSessionNetworkModel
 import org.junit.jupiter.api.Test
 import org.threeten.bp.LocalDate
 import org.threeten.bp.LocalTime
@@ -34,47 +27,6 @@ import info.metadude.android.eventfahrplan.network.models.ScheduleGenerator as S
 import org.threeten.bp.Duration as ThreeTenDuration
 
 class ScheduleV1ExtensionsTest {
-
-    @Test
-    fun `audio uses explicit references and keeps stage language and ordinary links separate`() {
-        val event = eventOf(
-            id = 1,
-            guid = "00000000-0000-1111-0000-000000000000",
-            startsAt = OffsetDateTime.parse("2025-12-27T10:00:00+01:00"),
-            startsAtHoursMinute = LocalTime.of(10, 0),
-            roomName = "Hall",
-            title = "Talk",
-        ).copy(
-            language = "en",
-            audio = listOf(
-                AudioChannel(AudioChannelType.INTERPRETATION, "#Saal_1_2_More", "pt-BR"),
-                AudioChannel(AudioChannelType.ORIGINAL, "#Saal_1_0_Floor"),
-                AudioChannel(AudioChannelType.INTERPRETATION, "https://example.org/listen#de", "de"),
-                AudioChannel(AudioChannelType.INTERPRETATION, "javascript:alert(1)", "de"),
-                AudioChannel(AudioChannelType.INTERPRETATION, "#missing-language"),
-                AudioChannel(AudioChannelType.INTERPRETATION, null, "fr"),
-                AudioChannel(AudioChannelType.UNKNOWN, "#other", "fr"),
-            ),
-            links = emptyList(),
-        )
-        val day = dayOf(1, LocalDate.parse("2025-12-27"), linkedMapOf("Hall" to listOf(event)))
-        val conference = conferenceOf(days = listOf(day), rooms = emptyList()).copy(
-            links = listOf(Link("https://audio.c3lingo.org/", ResourceType.INTERPRETATION)),
-        )
-        val session = scheduleV1Of(conference).toSessionsNetworkModel(false).single()
-        assertThat(session.language).isEqualTo("en")
-        assertThat(session.links).isEmpty()
-        val imported = session.sanitize()
-        val stored = imported.toSessionDatabaseModel()
-        assertThat(stored.toSessionNetworkModel().audioChannels).isEqualTo(imported.audioChannels)
-        assertThat(stored.audioChannels.map { it.language to it.url }).containsExactly(
-            "en" to "https://audio.c3lingo.org/#Saal_1_0_Floor",
-            "pt-BR" to "https://audio.c3lingo.org/#Saal_1_2_More",
-            "de" to "https://example.org/listen#de",
-        ).inOrder()
-        val noBase = scheduleV1Of(conference.copy(links = emptyList())).toSessionsNetworkModel(false).single()
-        assertThat(noBase.sanitize().audioChannels.single().url).isEqualTo("https://example.org/listen#de")
-    }
 
     @Test
     fun `toRoomIndexByRoomName assigns stable indexes in first-seen order`() {

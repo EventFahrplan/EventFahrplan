@@ -1,9 +1,7 @@
 package nerd.tuxmobil.fahrplan.congress.dataconverters.schedulev1
 
 import info.metadude.android.eventfahrplan.commons.extensions.sanitize
-import info.metadude.android.eventfahrplan.commons.schedule.AudioChannel
 import info.metadude.android.eventfahrplan.commons.temporal.Duration
-import info.metadude.kotlin.library.schedule.v1.models.AudioChannelType
 import info.metadude.kotlin.library.schedule.v1.models.Day
 import info.metadude.kotlin.library.schedule.v1.models.Event
 import org.threeten.bp.LocalTime
@@ -16,7 +14,6 @@ fun Event.toSessionNetworkModel(
     roomGuid: String,
     roomIndex: Int,
     useLegacySessionId: Boolean,
-    audioBaseUrl: String? = null,
 ) = SessionNetworkModel(
     sessionId = if (useLegacySessionId) id.toString() else guid.toString(),
     sessionGuid = guid.toString(),
@@ -38,15 +35,6 @@ fun Event.toSessionNetworkModel(
     language = language.sanitize(),
     url = url.sanitize(),
     links = links.toMarkdownLinks(),
-    audioBaseUrl = audioBaseUrl,
-    audioChannels = audio.mapNotNull {
-        val ref = it.ref ?: return@mapNotNull null
-        when (it.type) {
-            AudioChannelType.ORIGINAL -> AudioChannel(AudioChannel.Type.ORIGINAL, ref, it.language)
-            AudioChannelType.INTERPRETATION -> it.language?.let { tag -> AudioChannel(AudioChannel.Type.INTERPRETATION, ref, tag) }
-            else -> null
-        }
-    } + interpretations.orEmpty().map { AudioChannel(AudioChannel.Type.INTERPRETATION, url = null, language = it) },
     feedbackUrl = feedbackUrl?.sanitize()?.ifEmpty { null },
     timeZoneOffset = date.offset.totalSeconds,
     slug = slug.sanitize(),

@@ -880,7 +880,7 @@ private fun SessionDetailsContentPreview() {
                     abstract = Markdown(stringResource(R.string.placeholder_session_abstract)),
                     description = Markdown(stringResource(R.string.placeholder_session_description)),
                     trackName = stringResource(R.string.placeholder_session_track),
-                    audioChannels = listOf(ListeningChannel("Polish", "https://audio.c3lingo.org/#Saal_1_2_More")),
+                    audioChannels = listOf(ListeningChannel(listOf("Polish"), "https://audio.c3lingo.org/#Saal_1_2_More")),
                     audioWindowMillis = LongRange.EMPTY,
                     links = stringResource(R.string.placeholder_session_links),
                     startsAt = SessionDetailsProperty(stringResource(R.string.placeholder_session_date), ""),

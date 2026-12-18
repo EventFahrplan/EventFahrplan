@@ -2,7 +2,6 @@ package nerd.tuxmobil.fahrplan.congress.dataconverters.schedulev1
 
 import info.metadude.android.eventfahrplan.network.serialization.ParserTask
 import info.metadude.kotlin.library.schedule.v1.models.Conference
-import info.metadude.kotlin.library.schedule.v1.models.ResourceType
 import info.metadude.kotlin.library.schedule.v1.models.ScheduleV1
 import kotlin.uuid.ExperimentalUuidApi
 import info.metadude.android.eventfahrplan.network.models.HttpHeader as HttpHeaderNetworkModel
@@ -32,7 +31,6 @@ fun ScheduleV1.toSessionsNetworkModel(
     useLegacySessionId: Boolean,
 ): List<SessionNetworkModel> {
     val conference = schedule.conference
-    val audioBaseUrl = conference.links.firstOrNull { it.type == ResourceType.INTERPRETATION }?.url
     val roomIndexByRoomName = conference.toRoomIndexByRoomName()
     val roomGuidByRoomName = conference.rooms.associate { it.name to it.guid.toString() }
     return conference.days.flatMap { day ->
@@ -45,7 +43,6 @@ fun ScheduleV1.toSessionsNetworkModel(
                     roomGuid = roomGuid,
                     roomIndex = roomIndex,
                     useLegacySessionId = useLegacySessionId,
-                    audioBaseUrl = audioBaseUrl,
                 )
             }
         }

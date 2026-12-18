@@ -2,7 +2,6 @@ package info.metadude.android.eventfahrplan.serialization
 
 import com.google.common.truth.Truth.assertThat
 import info.metadude.android.eventfahrplan.commons.logging.Logging
-import info.metadude.android.eventfahrplan.commons.schedule.AudioChannel
 import info.metadude.android.eventfahrplan.commons.temporal.DateParser
 import info.metadude.android.eventfahrplan.commons.temporal.Duration
 import info.metadude.android.eventfahrplan.network.models.HttpHeader
@@ -17,42 +16,6 @@ class ParserTaskTest {
 
     private val legacyTask = ParserTask(NoOpLogging, true, NoOpParseCompleteListener)
     private val task = ParserTask(NoOpLogging, false, NoOpParseCompleteListener)
-
-    @Test
-    fun parseAudioChannels() {
-        val xml = """
-            <schedule>
-                <conference><links>
-                    <link type="interpretation" href="https://audio.c3lingo.org/">Audio</link>
-                </links></conference>
-                <day index="1" date="2026-12-27" end="2026-12-28T06:00:00+01:00">
-                    <room name="Hall">
-                        <event id="1">
-                            <audio>
-                                <channel type="interpretation" language="pt-BR" ref="#Saal_1_2_More"/>
-                                <channel type="original" ref="#Saal_1_0_Floor"/>
-                                <channel type="interpretation" language="de" ref="file:///ignored"/>
-                            </audio>
-                            <language>en</language>
-                            <links><link href="https://example.org/">Slides</link></links>
-                        </event>
-                        <event id="2"><other><channel type="original" ref="#unrelated"/></other></event>
-                    </room>
-                </day>
-            </schedule>
-        """.trimIndent()
-        assertThat(legacyTask.parseFahrplan(xml, "", "")).isTrue()
-        val first = legacyTask.sessions.first()
-        assertThat(first.audioBaseUrl).isEqualTo("https://audio.c3lingo.org/")
-        assertThat(first.audioChannels).containsExactly(
-            AudioChannel(AudioChannel.Type.INTERPRETATION, "#Saal_1_2_More", "pt-BR"),
-            AudioChannel(AudioChannel.Type.ORIGINAL, "#Saal_1_0_Floor"),
-            AudioChannel(AudioChannel.Type.INTERPRETATION, "file:///ignored", "de"),
-        ).inOrder()
-        assertThat(first.links).isEqualTo("[Slides](https://example.org/)")
-        assertThat(first.language).isEqualTo("en")
-        assertThat(legacyTask.sessions.last().audioChannels).isEmpty()
-    }
 
     @Nested
     inner class Ccc38c3 {

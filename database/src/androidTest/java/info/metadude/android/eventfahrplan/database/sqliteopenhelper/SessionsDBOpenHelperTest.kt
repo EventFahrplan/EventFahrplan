@@ -30,7 +30,8 @@ class SessionsDBOpenHelperTest {
             assertThat(db.readAudioChannels(null)).isEmpty()
             val channels = listOf(
                 AudioChannel(AudioChannel.Type.AUDIO_STREAM, "https://example.org/#floor", mimeType = "text/html"),
-                AudioChannel(AudioChannel.Type.INTERPRETATION, null, "pt-BR"),
+                AudioChannel(AudioChannel.Type.INTERPRETATION, "https://example.org/#more", listOf("pt-BR", "es")),
+                AudioChannel(AudioChannel.Type.INTERPRETATION, null, listOf("gsg")),
             )
             db.replaceAudioChannels("123", channels)
             assertThat(db.readAudioChannels("123")["123"]).isEqualTo(channels)

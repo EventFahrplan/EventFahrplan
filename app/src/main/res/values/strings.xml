@@ -79,9 +79,6 @@
     <string name="session_details_section_title_session_online">Event online</string>
     <string name="session_details_section_title_links">Links</string>
     <string name="session_details_translation_available">Live translation available</string>
-    <string name="session_details_original_sound">Original sound</string>
-    <string name="session_details_original_language">%1$s (OV)</string>
-    <string name="session_details_original_description">Listen in %1$s, original audio</string>
     <string name="session_details_listen">Listen</string>
     <string name="session_details_audio">Audio</string>
     <string name="session_details_interpretation">Interpretation</string>
