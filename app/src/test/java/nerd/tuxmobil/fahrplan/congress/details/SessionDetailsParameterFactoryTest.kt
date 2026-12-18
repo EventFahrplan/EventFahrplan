@@ -201,6 +201,7 @@ class SessionDetailsParameterFactoryTest {
         override fun getSubtitleContentDescription(subtitle: String) = ""
         override fun getRoomNameContentDescription(roomName: String) = ""
         override fun getLocationContentDescription(locationText: String) = ""
+        override fun getRoomOrLocationNameContentDescription(session: Session) = ""
         override fun getSpeakersContentDescription(
             speakersCount: Int,
             formattedSpeakerNames: String,

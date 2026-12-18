@@ -15,6 +15,7 @@ import nerd.tuxmobil.fahrplan.congress.commons.ResourceResolving
 import nerd.tuxmobil.fahrplan.congress.commons.VideoRecordingState.Drawable.Available
 import nerd.tuxmobil.fahrplan.congress.commons.VideoRecordingState.Drawable.Unavailable
 import nerd.tuxmobil.fahrplan.congress.commons.VideoRecordingState.None
+import nerd.tuxmobil.fahrplan.congress.models.Location
 import nerd.tuxmobil.fahrplan.congress.models.Session
 import nerd.tuxmobil.fahrplan.congress.utils.ContentDescriptionFormatter
 import nerd.tuxmobil.fahrplan.congress.utils.SessionPropertiesFormatter
@@ -22,6 +23,7 @@ import nerd.tuxmobil.fahrplan.congress.utils.SessionPropertiesFormatting
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.fail
 import org.mockito.kotlin.anyOrNull
+import org.mockito.kotlin.doAnswer
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.threeten.bp.ZoneOffset
@@ -112,6 +114,28 @@ class SessionChangeParametersFactoryTest {
             isCanceled = false,
         )
         assertThat(actual).containsExactly(expectedSeparator, expectedSessionChange)
+    }
+
+    @Test
+    fun `createSessionChangeParameters returns location name as room name for session without room`() {
+        val factory = SessionChangeParametersFactory(
+            CompleteResourceResolver,
+            createSessionPropertiesFormatter(),
+            createContentDescriptionFormatter(),
+            createDaySeparatorFactory(),
+            FakeFormattingDelegate(),
+        )
+        val session = createUnchangedSession().copy(roomName = "", location = Location(name = "xHain Assembly"))
+        val actual = factory.createSessionChangeParameters(listOf(session), useDeviceTimeZone = true)
+            .filterIsInstance<SessionChangeParameter.SessionChange>()
+            .single()
+        assertThat(actual.roomName).isEqualTo(
+            SessionChangeProperty(
+                value = "xHain Assembly",
+                contentDescription = "Location: xHain Assembly",
+                changeType = UNCHANGED,
+            )
+        )
     }
 
     @Test
@@ -555,6 +579,10 @@ private fun createContentDescriptionFormatter() = mock<ContentDescriptionFormatt
     on { getTitleContentDescription(anyOrNull()) } doReturn ""
     on { getSubtitleContentDescription(anyOrNull()) } doReturn ""
     on { getRoomNameContentDescription(anyOrNull()) } doReturn ""
+    on { getRoomOrLocationNameContentDescription(anyOrNull()) } doAnswer { invocation ->
+        val session = invocation.getArgument<Session>(0)
+        if (session.roomName.isEmpty() && session.roomOrLocationName.isNotEmpty()) "Location: ${session.roomOrLocationName}" else ""
+    }
     on { getSpeakersContentDescription(anyOrNull(), anyOrNull()) } doReturn ""
     on { getLanguageContentDescription(anyOrNull()) } doReturn ""
     on { getStartTimeContentDescription(anyOrNull()) } doReturn ""

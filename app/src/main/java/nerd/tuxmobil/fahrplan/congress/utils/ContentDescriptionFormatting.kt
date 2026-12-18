@@ -17,6 +17,8 @@ interface ContentDescriptionFormatting {
 
     fun getLocationContentDescription(locationText: String): String
 
+    fun getRoomOrLocationNameContentDescription(session: Session): String
+
     fun getSpeakersContentDescription(speakersCount: Int, formattedSpeakerNames: String): String
 
     fun getTrackNameContentDescription(trackName: String): String

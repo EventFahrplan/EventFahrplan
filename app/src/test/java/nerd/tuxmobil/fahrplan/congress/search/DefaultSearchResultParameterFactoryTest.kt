@@ -6,6 +6,7 @@ import nerd.tuxmobil.fahrplan.congress.commons.DaySeparatorFactory
 import nerd.tuxmobil.fahrplan.congress.commons.DaySeparatorProperty
 import nerd.tuxmobil.fahrplan.congress.commons.FormattingDelegate
 import nerd.tuxmobil.fahrplan.congress.commons.ResourceResolving
+import nerd.tuxmobil.fahrplan.congress.models.Location
 import nerd.tuxmobil.fahrplan.congress.models.Session
 import nerd.tuxmobil.fahrplan.congress.search.TenseType.FUTURE
 import nerd.tuxmobil.fahrplan.congress.search.TenseType.PAST
@@ -95,6 +96,46 @@ class DefaultSearchResultParameterFactoryTest {
                     recordingOptOut = SearchResultProperty(value = false, contentDescription = "No video", tenseType = FUTURE),
                 ),
             )
+        )
+    }
+
+    @Test
+    fun `createSearchResults returns location name as room name for session without room`() {
+        val factory = createFactory()
+        val session = Session(
+            sessionId = "789",
+            title = "Meetup",
+            dateUTC = 1683981000000,
+            dayIndex = 1,
+            language = "en",
+            roomName = "",
+            location = Location(name = "xHain Assembly"),
+        )
+        val result = factory.createSearchResults(listOf(session), useDeviceTimeZone = false)
+            .filterIsInstance<SearchResultParameter.SearchResult>()
+            .single()
+        assertThat(result.roomName).isEqualTo(
+            SearchResultProperty(value = "xHain Assembly", contentDescription = "Location: xHain Assembly")
+        )
+    }
+
+    @Test
+    fun `createSearchResults returns room name for session with room and location`() {
+        val factory = createFactory()
+        val session = Session(
+            sessionId = "789",
+            title = "Meetup",
+            dateUTC = 1683981000000,
+            dayIndex = 1,
+            language = "en",
+            roomName = "Hall 1",
+            location = Location(name = "xHain Assembly"),
+        )
+        val result = factory.createSearchResults(listOf(session), useDeviceTimeZone = false)
+            .filterIsInstance<SearchResultParameter.SearchResult>()
+            .single()
+        assertThat(result.roomName).isEqualTo(
+            SearchResultProperty(value = "Hall 1", contentDescription = "Room: Hall 1")
         )
     }
 
@@ -221,6 +262,7 @@ private object CompleteResourceResolver : ResourceResolving {
         R.string.session_list_item_language_content_description -> "Language: ${formatArgs.firstOrNull() ?: "English"}"
         R.plurals.session_list_item_speakers_content_description -> "Speakers: Jane Doe; John Doe"
         R.string.session_list_item_room_content_description -> "Room: Hall 1"
+        R.string.session_details_location_content_description -> "Location: ${formatArgs.first()}"
         R.string.session_item_no_video_content_description -> "No video"
         R.string.day_separator -> "Day ${formatArgs.first()} - ${formatArgs.last()}"
         else -> fail("Unknown string id : $id")
