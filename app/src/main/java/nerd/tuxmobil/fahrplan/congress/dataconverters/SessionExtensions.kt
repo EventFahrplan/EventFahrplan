@@ -42,6 +42,7 @@ fun SessionDatabaseModel.toSessionAppModel(): SessionAppModel {
         hasAlarm = hasAlarm,
         language = language,
         links = links,
+        location = location?.toLocationAppModel(),
         isFavorite = isFavorite,
         recordingLicense = recordingLicense,
         recordingOptOut = recordingOptOut,

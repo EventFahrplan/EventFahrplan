@@ -33,6 +33,11 @@ class ContentDescriptionFormatter(
         return resourceResolving.getString(R.string.session_list_item_room_content_description, roomName)
     }
 
+    override fun getLocationContentDescription(locationText: String): String =
+        if (locationText.isEmpty()) "" else resourceResolving.getString(
+            R.string.session_details_location_content_description, locationText
+        )
+
     override fun getSpeakersContentDescription(speakersCount: Int, formattedSpeakerNames: String): String =
         if (speakersCount == 0 || formattedSpeakerNames.isEmpty()) {
             resourceResolving.getString(R.string.session_list_item_zero_speakers_content_description)

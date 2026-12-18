@@ -1,5 +1,6 @@
 package nerd.tuxmobil.fahrplan.congress.utils
 
+import nerd.tuxmobil.fahrplan.congress.models.Location
 import nerd.tuxmobil.fahrplan.congress.models.Session
 
 interface SessionPropertiesFormatting {
@@ -19,5 +20,7 @@ interface SessionPropertiesFormatting {
         defaultEngelsystemRoomName: String,
         customEngelsystemRoomName: String,
     ): String
+
+    fun getFormattedLocation(location: Location?): String
 
 }

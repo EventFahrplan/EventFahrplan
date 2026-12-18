@@ -243,6 +243,7 @@ fun SessionDetails(
                         languagesProperty = languages,
                     )
                     RoomName(roomName)
+                    LocationName(location)
                     if (isRecordingOptOut) {
                         NotRecorded()
                     }
@@ -372,6 +373,21 @@ private fun SpeakerNamesAndLanguages(
 
 @Composable
 private fun RoomName(
+    property: SessionDetailsProperty<String>,
+    modifier: Modifier = Modifier,
+) {
+    if (property.value.isNotEmpty()) {
+        MetadataItem(
+            modifier = modifier,
+            text = property.value.uppercase(),
+            contentDescription = property.contentDescription,
+            icon = R.drawable.ic_room,
+        )
+    }
+}
+
+@Composable
+private fun LocationName(
     property: SessionDetailsProperty<String>,
     modifier: Modifier = Modifier,
 ) {
@@ -832,6 +848,7 @@ private fun SessionDetailsContentPreview() {
                     startsAt = SessionDetailsProperty(stringResource(R.string.placeholder_session_date), ""),
                     endsAt = SessionDetailsProperty("6:00 PM", ""),
                     roomName = SessionDetailsProperty(stringResource(R.string.placeholder_session_location), ""),
+                    location = SessionDetailsProperty(stringResource(R.string.placeholder_session_location_name), ""),
                     isRecordingOptOut = true,
                     sessionLink = stringResource(R.string.placeholder_session_online),
                 ),

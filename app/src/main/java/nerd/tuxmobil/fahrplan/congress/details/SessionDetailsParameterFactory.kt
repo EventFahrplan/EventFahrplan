@@ -73,6 +73,7 @@ class SessionDetailsParameterFactory(
             defaultEngelsystemRoomName = defaultEngelsystemRoomName,
             customEngelsystemRoomName = customEngelsystemRoomName,
         )
+        val formattedLocation = sessionPropertiesFormatting.getFormattedLocation(session.location)
         val sessionLink = when (session.links.containsWikiLink()) {
             true -> "" // Session link is one of the wiki links.
             false -> {
@@ -118,6 +119,10 @@ class SessionDetailsParameterFactory(
             roomName = SessionDetailsProperty(
                 value = formattedRoomName,
                 contentDescription = contentDescriptionFormatting.getRoomNameContentDescription(formattedRoomName),
+            ),
+            location = SessionDetailsProperty(
+                value = formattedLocation,
+                contentDescription = contentDescriptionFormatting.getLocationContentDescription(formattedLocation),
             ),
             isRecordingOptOut = session.recordingOptOut,
             sessionLink = sessionLink, // Content description (headline + URL) is merged in composable.

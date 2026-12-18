@@ -3,6 +3,7 @@ package nerd.tuxmobil.fahrplan.congress.utils
 import info.metadude.android.eventfahrplan.commons.contracts.Delimiters.MARKDOWN_LINKS_DELIMITER
 import nerd.tuxmobil.fahrplan.congress.R
 import nerd.tuxmobil.fahrplan.congress.commons.ResourceResolving
+import nerd.tuxmobil.fahrplan.congress.models.Location
 import nerd.tuxmobil.fahrplan.congress.models.Session
 
 class SessionPropertiesFormatter(
@@ -61,6 +62,19 @@ class SessionPropertiesFormatter(
     ) = when (roomName == defaultEngelsystemRoomName) {
         true -> customEngelsystemRoomName
         false -> roomName
+    }
+
+    /**
+     * Returns the [location] name followed by its address, if any, separated by a comma.
+     * An empty string is returned if there is no [location].
+     */
+    override fun getFormattedLocation(location: Location?): String {
+        if (location == null) {
+            return ""
+        }
+        return listOfNotNull(location.name, location.address)
+            .filter { it.isNotEmpty() }
+            .joinToString(", ")
     }
 
 }
