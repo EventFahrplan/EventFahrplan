@@ -86,6 +86,9 @@
     <string name="placeholder_session_location">
         REALLY LARGE ROOM
     </string>
+    <string name="placeholder_session_location_name">
+        Somewhere within the habitat, Congressplatz 1, 20355 Hamburg
+    </string>
     <string name="placeholder_session_id">
         ID: 5193
     </string>

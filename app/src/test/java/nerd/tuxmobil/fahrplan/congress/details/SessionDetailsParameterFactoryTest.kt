@@ -8,6 +8,7 @@ import nerd.tuxmobil.fahrplan.congress.commons.FormattingDelegate
 import nerd.tuxmobil.fahrplan.congress.details.SessionDetailsProperty.MarkupLanguage.Html
 import nerd.tuxmobil.fahrplan.congress.details.SessionDetailsProperty.MarkupLanguage.Markdown
 import nerd.tuxmobil.fahrplan.congress.models.MarkupLanguage
+import nerd.tuxmobil.fahrplan.congress.models.Location
 import nerd.tuxmobil.fahrplan.congress.models.Session
 import nerd.tuxmobil.fahrplan.congress.utils.ContentDescriptionFormatting
 import nerd.tuxmobil.fahrplan.congress.utils.MarkdownConversion
@@ -57,8 +58,21 @@ class SessionDetailsParameterFactoryTest {
         assertThat(parameters.startsAt).isEqualTo(SessionDetailsProperty("01.11.2021 13:00", ""))
         assertThat(parameters.endsAt).isEqualTo(SessionDetailsProperty("13:45", ""))
         assertThat(parameters.roomName).isEqualTo(SessionDetailsProperty("Main hall", ""))
+        assertThat(parameters.location).isEqualTo(SessionDetailsProperty("", ""))
         assertThat(parameters.isRecordingOptOut).isTrue()
         assertThat(parameters.sessionLink).isEqualTo(SAMPLE_SESSION_URL)
+    }
+
+    @Test
+    fun `createSessionDetailsParameters returns formatted location`() {
+        val parameters = createFactory().createSessionDetailsParameters(
+            Session(
+                sessionId = "S1",
+                dateUTC = 100,
+                location = Location(name = "Bits & Bäume habitat", address = "Congressplatz 1"),
+            )
+        )
+        assertThat(parameters.location).isEqualTo(SessionDetailsProperty("Bits & Bäume habitat, Congressplatz 1", ""))
     }
 
     @Test
@@ -176,6 +190,8 @@ class SessionDetailsParameterFactoryTest {
             defaultEngelsystemRoomName: String,
             customEngelsystemRoomName: String,
         ) = "Main hall"
+        override fun getFormattedLocation(location: Location?) =
+            if (location == null) "" else "Bits & Bäume habitat, Congressplatz 1"
     }
 
     private class EmptyContentDescriptionFormatter : ContentDescriptionFormatting {
@@ -184,6 +200,8 @@ class SessionDetailsParameterFactoryTest {
         override fun getTitleContentDescription(title: String) = ""
         override fun getSubtitleContentDescription(subtitle: String) = ""
         override fun getRoomNameContentDescription(roomName: String) = ""
+        override fun getLocationContentDescription(locationText: String) = ""
+        override fun getRoomOrLocationNameContentDescription(session: Session) = ""
         override fun getSpeakersContentDescription(
             speakersCount: Int,
             formattedSpeakerNames: String,

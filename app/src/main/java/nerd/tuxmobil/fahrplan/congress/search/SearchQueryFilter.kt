@@ -26,6 +26,7 @@ class SearchQueryFilter {
                 || it.description.contains(query, ignoreCase = true)
                 || it.track.contains(query, ignoreCase = true)
                 || it.roomName.contains(query, ignoreCase = true)
+                || it.location?.name?.contains(query, ignoreCase = true) == true
                 || it.links.contains(query, ignoreCase = true)
                 || it.speakers.any { name -> name.contains(query, ignoreCase = true) }
     }

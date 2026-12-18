@@ -19,7 +19,7 @@ internal fun Schedule.toSessionsNetworkModel(
     logging: Logging,
     toSessionNetworkModel: Event.(
         day: Day,
-        room: Room,
+        room: Room?,
         roomIndex: Int,
         trackName: String,
     ) -> SessionNetworkModel = Event::toSessionNetworkModel,
@@ -36,10 +36,12 @@ internal fun Schedule.toSessionsNetworkModel(
     return events
         .filterIsInstance<ScheduledEvent>()
         .filterEventsTakingPlace(logging)
-        .filterRoomNotNull(logging)
+        .filterRoomOrLocationNotNull(logging)
         .mapNotNull { event ->
-            val associatedRoom = roomByGuid[event.room?.guid]
-            if (associatedRoom == null) {
+            val roomGuid = event.room?.guid
+            // Events without a room are kept if they have a location, see filterRoomOrLocationNotNull.
+            val associatedRoom = roomGuid?.let { roomByGuid[it] }
+            if (roomGuid != null && associatedRoom == null) {
                 logging.e(LOG_TAG, "Unknown room: ${event.room} in ${event.guid}")
                 return@mapNotNull null
             }
@@ -52,7 +54,7 @@ internal fun Schedule.toSessionsNetworkModel(
             event.toSessionNetworkModel(
                 associatedDay,
                 associatedRoom,
-                roomIndexByRoom.getValue(associatedRoom),
+                associatedRoom?.let(roomIndexByRoom::getValue) ?: 0,
                 nameBySlug[event.track?.slug.sanitize().lowercase()].orEmpty(),
             )
         }
@@ -80,10 +82,14 @@ private fun List<ScheduledEvent>.filterEventsTakingPlace(logging: Logging) = fil
     include
 }
 
-private fun List<ScheduledEvent>.filterRoomNotNull(logging: Logging) = filter {
-    val include = it.room?.guid != null
+/**
+ * Keeps events which take place in a room or at a location.
+ * Events with a location but without a room are not shown in the main schedule.
+ */
+private fun List<ScheduledEvent>.filterRoomOrLocationNotNull(logging: Logging) = filter {
+    val include = it.room?.guid != null || it.location != null
     if (!include) {
-        logging.d(LOG_TAG, "Excluding event with null room: ${it.guid}")
+        logging.d(LOG_TAG, "Excluding event with null room and null location: ${it.guid}")
     }
     include
 }

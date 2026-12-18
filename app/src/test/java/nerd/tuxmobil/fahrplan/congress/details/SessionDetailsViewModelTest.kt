@@ -759,6 +759,7 @@ class SessionDetailsViewModelTest {
             startsAt = SessionDetailsProperty("", ""),
             endsAt = SessionDetailsProperty("", ""),
             roomName = SessionDetailsProperty("", ""),
+            location = SessionDetailsProperty("", ""),
             isRecordingOptOut = false,
             sessionLink = "",
         )

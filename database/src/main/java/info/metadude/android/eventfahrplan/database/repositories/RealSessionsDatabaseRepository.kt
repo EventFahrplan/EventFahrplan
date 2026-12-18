@@ -7,6 +7,7 @@ import android.database.sqlite.SQLiteException
 import androidx.core.database.sqlite.transaction
 import info.metadude.android.eventfahrplan.commons.logging.Logging
 import info.metadude.android.eventfahrplan.commons.temporal.Duration
+import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.LocationsTable
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionByNotificationIdTable
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.ABSTRACT
@@ -30,6 +31,7 @@ import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.Se
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.FEEDBACK_URL
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.LANG
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.LINKS
+import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.LOCATION_ID
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.REC_LICENSE
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.REC_OPTOUT
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.ROOM_IDENTIFIER
@@ -65,6 +67,8 @@ import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.St
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.StatisticsView.Columns.LANGUAGES_NONE
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.StatisticsView.Columns.LANGUAGES_PRESENT
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.StatisticsView.Columns.LINKS_NONE
+import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.StatisticsView.Columns.LOCATION_ID_NONE
+import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.StatisticsView.Columns.LOCATION_ID_PRESENT
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.StatisticsView.Columns.LINKS_PRESENT
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.StatisticsView.Columns.RECORDING_LICENSE_NONE
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.StatisticsView.Columns.RECORDING_LICENSE_PRESENT
@@ -98,6 +102,8 @@ import info.metadude.android.eventfahrplan.database.extensions.delete
 import info.metadude.android.eventfahrplan.database.extensions.getInt
 import info.metadude.android.eventfahrplan.database.extensions.getIntOrNull
 import info.metadude.android.eventfahrplan.database.extensions.getLong
+import info.metadude.android.eventfahrplan.database.extensions.getLongOrNull
+import info.metadude.android.eventfahrplan.database.extensions.toSameAs
 import info.metadude.android.eventfahrplan.database.extensions.getString
 import info.metadude.android.eventfahrplan.database.extensions.getStringOrNull
 import info.metadude.android.eventfahrplan.database.extensions.insert
@@ -105,6 +111,7 @@ import info.metadude.android.eventfahrplan.database.extensions.map
 import info.metadude.android.eventfahrplan.database.extensions.read
 import info.metadude.android.eventfahrplan.database.extensions.updateRow
 import info.metadude.android.eventfahrplan.database.models.ColumnStatistic
+import info.metadude.android.eventfahrplan.database.models.Location
 import info.metadude.android.eventfahrplan.database.models.Session
 import info.metadude.android.eventfahrplan.database.sqliteopenhelper.SessionsDBOpenHelper
 
@@ -117,6 +124,17 @@ internal class RealSessionsDatabaseRepository(
 
     private companion object {
         const val LOG_TAG = "SessionsDatabaseRepository"
+
+        /**
+         * Columns which together identify a location.
+         */
+        val LOCATION_COLUMNS = listOf(
+                LocationsTable.Columns.NAME,
+                LocationsTable.Columns.ADDRESS,
+                LocationsTable.Columns.GEOLOCATION,
+                LocationsTable.Columns.SAME_AS,
+                LocationsTable.Columns.URL,
+        )
     }
 
     /**
@@ -145,20 +163,69 @@ internal class RealSessionsDatabaseRepository(
 
     /**
      * Updates or inserts sessions based on the given [contentValuesBySessionId].
+     * Links each session to its location in [locationContentValuesBySessionId]. A location
+     * is stored once and shared by all sessions with identical location values.
+     * Sessions without an entry are unlinked from any location.
      * Removes all sessions identified by their [session IDs][toBeDeletedSessionIds].
+     * Removes all locations which are no longer referenced by any session.
      */
     override fun updateSessions(
             contentValuesBySessionId: List<Pair</* sessionId */ String, ContentValues>>,
+            locationContentValuesBySessionId: Map</* sessionId */ String, ContentValues>,
             toBeDeletedSessionIds: List</* sessionId */ String>
     ) = with(sqLiteOpenHelper) {
         writableDatabase.transaction {
+            val locationIds = mutableMapOf<ContentValues, Long>()
             contentValuesBySessionId.forEach { (sessionId, contentValues) ->
-                upsertSession(sessionId, contentValues)
+                val locationId = locationContentValuesBySessionId[sessionId]?.let { locationValues ->
+                    locationIds.getOrPut(locationValues) { findOrInsertLocation(locationValues) }
+                }
+                val sessionValues = ContentValues(contentValues).apply { put(LOCATION_ID, locationId) }
+                upsertSession(sessionId, sessionValues)
             }
             toBeDeletedSessionIds.forEach { toBeDeletedSessionId ->
                 deleteSession(toBeDeletedSessionId)
             }
+            deleteUnreferencedLocations()
         }
+    }
+
+    /**
+     * Returns the ID of the location row matching all given [locationValues].
+     * Inserts a new row if there is none. `NULL` values are matched via `IS NULL`.
+     *
+     * This function must be called in the context of a [transaction] block.
+     */
+    private fun SQLiteDatabase.findOrInsertLocation(locationValues: ContentValues): Long {
+        val columns = LOCATION_COLUMNS
+        val selection = columns.joinToString(" AND ") { column ->
+            if (locationValues.getAsString(column) == null) "$column IS NULL" else "$column=?"
+        }
+        val selectionArgs = columns.mapNotNull { locationValues.getAsString(it) }.toTypedArray()
+        val existingId = read(
+                tableName = LocationsTable.NAME,
+                columns = arrayOf(LocationsTable.Columns._ID),
+                selection = selection,
+                selectionArgs = selectionArgs,
+                limit = "1"
+        ).use { cursor ->
+            if (cursor.moveToFirst()) cursor.getLong(LocationsTable.Columns._ID) else null
+        }
+        return existingId ?: insert(LocationsTable.NAME, locationValues)
+    }
+
+    /**
+     * Deletes all locations which are not referenced by any session.
+     *
+     * This function must be called in the context of a [transaction] block.
+     */
+    private fun SQLiteDatabase.deleteUnreferencedLocations() {
+        delete(
+                LocationsTable.NAME,
+                "${LocationsTable.Columns._ID} NOT IN " +
+                        "(SELECT $LOCATION_ID FROM ${SessionsTable.NAME} WHERE $LOCATION_ID IS NOT NULL)",
+                null
+        )
     }
 
     /**
@@ -266,6 +333,8 @@ internal class RealSessionsDatabaseRepository(
             return emptyList()
         }
 
+        val locationsById = queryLocationsById()
+
         return cursor.map {
             val recordingOptOut =
                     if (cursor.getInt(REC_OPTOUT) == REC_OPT_OUT_OFF)
@@ -285,6 +354,7 @@ internal class RealSessionsDatabaseRepository(
                     feedbackUrl = cursor.getStringOrNull(FEEDBACK_URL),
                     language = cursor.getString(LANG),
                     links = cursor.getString(LINKS),
+                    location = cursor.getLongOrNull(LOCATION_ID)?.let(locationsById::get),
                     recordingLicense = cursor.getString(REC_LICENSE),
                     roomName = cursor.getString(ROOM_NAME),
                     roomIdentifier = cursor.getString(ROOM_IDENTIFIER),
@@ -313,6 +383,27 @@ internal class RealSessionsDatabaseRepository(
                     changedTrack = cursor.getInt(CHANGED_TRACK).isChanged
             )
         }
+    }
+
+    /**
+     * Returns all locations by their ID. The table is small: one row per distinct location.
+     */
+    private fun SQLiteDatabase.queryLocationsById(): Map<Long, Location> {
+        val cursor = try {
+            read(LocationsTable.NAME)
+        } catch (e: SQLiteException) {
+            e.printStackTrace()
+            return emptyMap()
+        }
+        return cursor.map {
+            cursor.getLong(LocationsTable.Columns._ID) to Location(
+                    name = cursor.getString(LocationsTable.Columns.NAME),
+                    address = cursor.getStringOrNull(LocationsTable.Columns.ADDRESS),
+                    geolocation = cursor.getStringOrNull(LocationsTable.Columns.GEOLOCATION),
+                    sameAs = cursor.getStringOrNull(LocationsTable.Columns.SAME_AS).toSameAs(),
+                    url = cursor.getStringOrNull(LocationsTable.Columns.URL),
+            )
+        }.toMap()
     }
 
     override fun queryScheduleStatistic(): List<ColumnStatistic> =
@@ -441,6 +532,11 @@ internal class RealSessionsDatabaseRepository(
                             name = FEEDBACK_URL,
                             columnNameNone = FEEDBACK_URL_NONE,
                             columnNamePresent = FEEDBACK_URL_PRESENT,
+                        ),
+                        cursor.toColumnStatistic(
+                            name = LOCATION_ID,
+                            columnNameNone = LOCATION_ID_NONE,
+                            columnNamePresent = LOCATION_ID_PRESENT,
                         ),
                     )
                 } else {

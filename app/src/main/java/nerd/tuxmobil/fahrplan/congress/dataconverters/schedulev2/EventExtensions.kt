@@ -10,6 +10,7 @@ import info.metadude.kotlin.library.schedule.v2.models.Event
 import info.metadude.kotlin.library.schedule.v2.models.LocalizableString
 import info.metadude.kotlin.library.schedule.v2.models.LocalizableString.Text
 import info.metadude.kotlin.library.schedule.v2.models.LocalizableString.Translations
+import info.metadude.kotlin.library.schedule.v2.models.Location
 import info.metadude.kotlin.library.schedule.v2.models.MetaEvent
 import info.metadude.kotlin.library.schedule.v2.models.PlannedEvent
 import info.metadude.kotlin.library.schedule.v2.models.RecordingMode.RECORD_BY_DEFAULT
@@ -18,11 +19,12 @@ import info.metadude.kotlin.library.schedule.v2.models.Room
 import info.metadude.kotlin.library.schedule.v2.models.ScheduledEvent
 import org.threeten.bp.OffsetDateTime
 import org.threeten.bp.temporal.ChronoField
+import info.metadude.android.eventfahrplan.network.models.Location as LocationNetworkModel
 import info.metadude.android.eventfahrplan.network.models.Session as SessionNetworkModel
 
 internal fun Event.toSessionNetworkModel(
     day: Day,
-    room: Room,
+    room: Room?,
     roomIndex: Int,
     trackName: String,
 ): SessionNetworkModel = when (this) {
@@ -43,7 +45,7 @@ private fun Event.toSessionNetworkModel() = SessionNetworkModel(
 
 private fun ScheduledEvent.toSessionNetworkModel(
     day: Day,
-    room: Room,
+    room: Room?,
     roomIndex: Int,
     trackName: String,
 ) = SessionNetworkModel(
@@ -58,10 +60,11 @@ private fun ScheduledEvent.toSessionNetworkModel(
     feedbackUrl = getFeedbackUrl(),
     language = getLanguagesText(),
     links = getLinks(),
+    location = location?.toLocationNetworkModel(),
     recordingOptOut = room.recordingOptOut(),
-    roomGuid = room.guid.toString(),
+    roomGuid = room?.guid?.toString().orEmpty(),
     roomIndex = roomIndex,
-    roomName = room.name.sanitize(),
+    roomName = room?.name.sanitize(),
     slug = slug.sanitize(),
     speakers = participants.toDelimitedSpeakersString(),
     startTime = start.getMinutesOfDay(),
@@ -105,7 +108,29 @@ private fun ScheduledEvent.getLinks(): String {
     return references.filter { it.type != ReferenceType.FEEDBACK }.toMarkdownLinks()
 }
 
-private fun Room.recordingOptOut() = features.recording != RECORD_BY_DEFAULT
+/**
+ * Returns `null` if the location has no name. Blank optional values are dropped.
+ * The [Location.sameAs] URIs are stored space-separated, therefore URIs
+ * containing whitespace, which is invalid as per RFC 3986, are dropped.
+ */
+private fun Location.toLocationNetworkModel(): LocationNetworkModel? {
+    val locationName = name.sanitize()
+    if (locationName.isEmpty()) {
+        return null
+    }
+    return LocationNetworkModel(
+        name = locationName,
+        address = address.sanitize().ifEmpty { null },
+        geolocation = geolocation?.toString(),
+        sameAs = sameAs.map { it.trim() }.filter { it.isNotEmpty() && it.none(Char::isWhitespace) },
+        url = url.sanitize().ifEmpty { null },
+    )
+}
+
+/**
+ * Without a room the recording mode is unknown which is treated as opted out.
+ */
+private fun Room?.recordingOptOut() = this?.features?.recording != RECORD_BY_DEFAULT
 
 private fun OffsetDateTime.getMinutesOfDay() =
     Duration.ofMinutes(getLong(ChronoField.MINUTE_OF_DAY))

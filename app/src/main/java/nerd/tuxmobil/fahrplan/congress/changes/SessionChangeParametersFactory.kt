@@ -118,9 +118,9 @@ class SessionChangeParametersFactory(
                 changeType = changeTypeOf(session, session.changedDuration),
             ),
             roomName = SessionChangeProperty(
-                value = session.roomName,
+                value = session.roomOrLocationName,
                 contentDescription = contentDescriptionFormatting
-                    .getRoomNameContentDescription(session.roomName),
+                    .getRoomOrLocationNameContentDescription(session),
                 changeType = changeTypeOf(session, session.changedRoomName),
             ),
             languages = SessionChangeProperty(

@@ -92,9 +92,9 @@ class DefaultSearchResultParameterFactory(
                 tenseType = tenseType,
             ),
             roomName = SearchResultProperty(
-                value = session.roomName,
+                value = session.roomOrLocationName,
                 contentDescription = contentDescriptionFormatting
-                    .getRoomNameContentDescription(session.roomName),
+                    .getRoomOrLocationNameContentDescription(session),
                 tenseType = tenseType
             ),
             startsAt = SearchResultProperty(

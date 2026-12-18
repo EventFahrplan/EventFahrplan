@@ -679,12 +679,16 @@ object AppRepository : SearchRepository,
 
     /**
      * Load all sessions for the currently configured day from the database which have not been
-     * canceled and returns them as [ScheduleData]. The contained list of sessions might be empty.
+     * canceled and returns them as [ScheduleData]. Sessions without a room, e.g. those which
+     * only take place at a location, are excluded because they cannot be placed in a room column.
+     * The contained list of sessions might be empty.
      */
     @WorkerThread
     fun loadUncanceledSessionsForDayIndex(): ScheduleData {
         val dayIndex = readDisplayDayIndex()
-        val sessions = loadUncanceledSessionsForDayIndex(dayIndex).toSessionsAppModel()
+        val sessions = loadUncanceledSessionsForDayIndex(dayIndex)
+            .filter { it.roomName.isNotEmpty() }
+            .toSessionsAppModel()
         return sessionsTransformer.transformSessions(dayIndex, sessions)
     }
 
@@ -1034,8 +1038,15 @@ object AppRepository : SearchRepository,
     @VisibleForTesting
     fun updateSessions(toBeUpdatedSessions: List<SessionDatabaseModel>, toBeDeletedSessions: List<SessionDatabaseModel> = emptyList()) {
         val toBeUpdated = toBeUpdatedSessions.map { it.sessionId to it.toContentValues() }
+        val locationBySessionId = toBeUpdatedSessions
+            .mapNotNull { session -> session.location?.let { session.sessionId to it.toContentValues() } }
+            .toMap()
         val toBeDeleted = toBeDeletedSessions.map { it.sessionId }
-        sessionsDatabaseRepository.updateSessions(toBeUpdated, toBeDeleted)
+        sessionsDatabaseRepository.updateSessions(
+            contentValuesBySessionId = toBeUpdated,
+            locationContentValuesBySessionId = locationBySessionId,
+            toBeDeletedSessionIds = toBeDeleted,
+        )
         refreshFavoriteSessions()
         refreshSessions()
         refreshSessionsWithoutShifts()

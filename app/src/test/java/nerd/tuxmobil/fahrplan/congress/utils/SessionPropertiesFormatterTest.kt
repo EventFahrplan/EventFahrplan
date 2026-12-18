@@ -3,6 +3,7 @@ package nerd.tuxmobil.fahrplan.congress.utils
 import com.google.common.truth.Truth.assertThat
 import nerd.tuxmobil.fahrplan.congress.R
 import nerd.tuxmobil.fahrplan.congress.commons.ResourceResolving
+import nerd.tuxmobil.fahrplan.congress.models.Location
 import nerd.tuxmobil.fahrplan.congress.models.Session
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.fail
@@ -173,4 +174,22 @@ class SessionPropertiesFormatterTest {
         }
 
     }
+
+    @Test
+    fun `getFormattedLocation returns empty string if location is null`() {
+        assertThat(formatter.getFormattedLocation(null)).isEmpty()
+    }
+
+    @Test
+    fun `getFormattedLocation returns location name if address is null`() {
+        val location = Location(name = "Bits & Bäume habitat")
+        assertThat(formatter.getFormattedLocation(location)).isEqualTo("Bits & Bäume habitat")
+    }
+
+    @Test
+    fun `getFormattedLocation returns location name and address separated by a comma`() {
+        val location = Location(name = "Congress Center Hamburg", address = "Congressplatz 1, 20355 Hamburg")
+        assertThat(formatter.getFormattedLocation(location)).isEqualTo("Congress Center Hamburg, Congressplatz 1, 20355 Hamburg")
+    }
+
 }

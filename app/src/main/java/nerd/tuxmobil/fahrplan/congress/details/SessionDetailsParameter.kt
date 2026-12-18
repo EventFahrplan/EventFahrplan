@@ -15,6 +15,7 @@ sealed interface SessionDetailsParameter {
         val startsAt: SessionDetailsProperty<String>,
         val endsAt: SessionDetailsProperty<String>,
         val roomName: SessionDetailsProperty<String>,
+        val location: SessionDetailsProperty<String>,
         val isRecordingOptOut: Boolean,
         val sessionLink: String,
     ) : SessionDetailsParameter

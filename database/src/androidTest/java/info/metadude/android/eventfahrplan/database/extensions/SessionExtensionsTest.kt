@@ -23,6 +23,7 @@ import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.Se
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.FEEDBACK_URL
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.LANG
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.LINKS
+import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.LOCATION_ID
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.REC_LICENSE
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.REC_OPTOUT
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.ROOM_IDENTIFIER
@@ -38,6 +39,7 @@ import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.Se
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.TRACK
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.TYPE
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable.Columns.URL
+import info.metadude.android.eventfahrplan.database.models.Location
 import info.metadude.android.eventfahrplan.database.models.Session
 import org.junit.jupiter.api.Test
 
@@ -59,6 +61,7 @@ class SessionExtensionsTest {
                 isFavorite = true,
                 language = "en",
                 links = "[Website](https://www.example.com/path)",
+                location = Location(name = "Conference Center"),
                 recordingLicense = "CC 0",
                 recordingOptOut = Session.RECORDING_OPT_OUT_ON,
                 roomName = "Simulacron-3",
@@ -100,6 +103,8 @@ class SessionExtensionsTest {
         // The value of "isFavorite" is not persisted.
         assertThat(values.getAsString(LANG)).isEqualTo("en")
         assertThat(values.getAsString(LINKS)).isEqualTo("[Website](https://www.example.com/path)")
+        // The value of "location" is persisted in a separate table.
+        assertThat(values.containsKey(LOCATION_ID)).isFalse()
         assertThat(values.getAsString(REC_LICENSE)).isEqualTo("CC 0")
         assertThat(values.getAsBoolean(REC_OPTOUT)).isEqualTo(Session.RECORDING_OPT_OUT_ON)
         assertThat(values.getAsString(ROOM_NAME)).isEqualTo("Simulacron-3")

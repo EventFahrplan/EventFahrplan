@@ -4,6 +4,7 @@ import com.google.common.truth.Truth.assertThat
 import info.metadude.android.eventfahrplan.commons.temporal.DateParser
 import nerd.tuxmobil.fahrplan.congress.BuildConfig
 import nerd.tuxmobil.fahrplan.congress.commons.BuildConfigProvider
+import nerd.tuxmobil.fahrplan.congress.models.Location
 import nerd.tuxmobil.fahrplan.congress.models.Session
 import nerd.tuxmobil.fahrplan.congress.utils.ServerBackendType
 import org.junit.jupiter.api.AfterEach
@@ -98,6 +99,69 @@ class SimpleSessionFormatTest {
             """
             A talk which changes your life
             Freitag, 27. Dezember 2019, 11:00 GMT+01:00, Yellow pavilion
+
+            $expectedSession1Url
+            """.trimIndent()
+        )
+    }
+
+    @Test
+    fun `format returns formatted multiline text for a session without room but with location`() {
+        assertThat(
+            SimpleSessionFormat().format(
+                session = session1.copy(
+                    roomName = "",
+                    location = Location(name = "Bits & Bäume habitat", address = "Congressplatz 1"),
+                ),
+                timeZoneId = NO_TIME_ZONE_ID,
+                socialMediaHashtagsHandles = NO_SOCIAL_MEDIA_HASHTAGS_HANDLES,
+                liveStreamsUrl = NO_LIVE_STREAMS_URL,
+                videoRecordingsUrl = NO_VIDEO_RECORDINGS_URL,
+            )
+        ).isEqualTo(
+            """
+            A talk which changes your life
+            Freitag, 27. Dezember 2019, 11:00 GMT+01:00, Bits & Bäume habitat, Congressplatz 1
+
+            $expectedSession1Url
+            """.trimIndent()
+        )
+    }
+
+    @Test
+    fun `format returns formatted multiline text for a session with room and location`() {
+        assertThat(
+            SimpleSessionFormat().format(
+                session = session1.copy(location = Location(name = "Next to the stage")),
+                timeZoneId = NO_TIME_ZONE_ID,
+                socialMediaHashtagsHandles = NO_SOCIAL_MEDIA_HASHTAGS_HANDLES,
+                liveStreamsUrl = NO_LIVE_STREAMS_URL,
+                videoRecordingsUrl = NO_VIDEO_RECORDINGS_URL,
+            )
+        ).isEqualTo(
+            """
+            A talk which changes your life
+            Freitag, 27. Dezember 2019, 11:00 GMT+01:00, Yellow pavilion, Next to the stage
+
+            $expectedSession1Url
+            """.trimIndent()
+        )
+    }
+
+    @Test
+    fun `format returns formatted multiline text for a session without room and location`() {
+        assertThat(
+            SimpleSessionFormat().format(
+                session = session1.copy(roomName = ""),
+                timeZoneId = NO_TIME_ZONE_ID,
+                socialMediaHashtagsHandles = NO_SOCIAL_MEDIA_HASHTAGS_HANDLES,
+                liveStreamsUrl = NO_LIVE_STREAMS_URL,
+                videoRecordingsUrl = NO_VIDEO_RECORDINGS_URL,
+            )
+        ).isEqualTo(
+            """
+            A talk which changes your life
+            Freitag, 27. Dezember 2019, 11:00 GMT+01:00
 
             $expectedSession1Url
             """.trimIndent()

@@ -65,9 +65,12 @@ class SimpleSessionFormat {
         append(session.title)
         append(LINE_BREAK)
         append(shareableStartTime)
-        append(COMMA)
-        append(SPACE)
-        append(session.roomName)
+        val place = session.getPlace()
+        if (place.isNotEmpty()) {
+            append(COMMA)
+            append(SPACE)
+            append(place)
+        }
         if (!session.links.containsWikiLink()) {
             append(LINE_BREAK)
             append(LINE_BREAK)
@@ -75,6 +78,14 @@ class SimpleSessionFormat {
             append(sessionUrl)
         }
     }
+
+    /**
+     * Returns the room name followed by the location name and address, if any,
+     * separated by commas. Empty parts are skipped.
+     */
+    private fun Session.getPlace() = listOfNotNull(roomName, location?.name, location?.address)
+        .filter { it.isNotEmpty() }
+        .joinToString("$COMMA$SPACE")
 
     private fun StringBuilder.appendLiveStreamsUrl(liveStreamsUrl: String) {
         append(LINE_BREAK)

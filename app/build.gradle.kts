@@ -257,6 +257,7 @@ dependencies {
     implementation(libs.htmlconverter)
     implementation(libs.kotlin.coroutines.android)
     implementation(libs.kotlin.coroutines.core)
+    implementation(libs.kotlin.serialization.json)
     implementation(libs.lifecycle.viewmodel)
     implementation(libs.lifecycle.viewmodel.compose)
     implementation(libs.markdown.renderer)

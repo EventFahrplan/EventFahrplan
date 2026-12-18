@@ -19,6 +19,7 @@ interface SessionsDatabaseRepository {
 
     fun updateSessions(
         contentValuesBySessionId: List<Pair<String, ContentValues>>,
+        locationContentValuesBySessionId: Map<String, ContentValues>,
         toBeDeletedSessionIds: List<String>
     )
 
