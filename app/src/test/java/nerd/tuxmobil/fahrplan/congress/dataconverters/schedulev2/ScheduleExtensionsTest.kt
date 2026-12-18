@@ -6,6 +6,7 @@ import info.metadude.kotlin.library.schedule.v2.models.Conference
 import info.metadude.kotlin.library.schedule.v2.models.Day
 import info.metadude.kotlin.library.schedule.v2.models.Event
 import info.metadude.kotlin.library.schedule.v2.models.EventState
+import info.metadude.kotlin.library.schedule.v2.models.Location
 import info.metadude.kotlin.library.schedule.v2.models.MetaEvent
 import info.metadude.kotlin.library.schedule.v2.models.MetaEventType
 import info.metadude.kotlin.library.schedule.v2.models.Room
@@ -203,6 +204,38 @@ class ScheduleExtensionsTest {
         assertThat(talkSession.roomGuid).isEqualTo("00000000-0000-0000-0000-000000000002")
         assertThat(talkSession.roomName).isEqualTo("Hall B")
         assertThat(talkSession.roomIndex).isEqualTo(1)
+    }
+
+    @Test
+    fun `toSessionsNetworkModel keeps events with location but without room`() {
+        val schedule = createSchedule(
+            days = createDays(),
+            rooms = listOf(room1, room2),
+            tracks = createTracks(),
+            events = listOf(talkEvent.copy(room = null, location = Location(name = "Bits & Bäume habitat"))),
+        )
+        val actualSessions = schedule.toSessionsNetworkModel(
+            logging = NoLogging,
+            toSessionNetworkModel = { _, room, roomIndex, _ ->
+                assertThat(room).isNull()
+                assertThat(roomIndex).isEqualTo(0)
+                Session("fake")
+            }
+        )
+        assertThat(actualSessions).isEqualTo(listOf(Session("fake")))
+    }
+
+    @Test
+    fun `toSessionsNetworkModel skips events with location but unknown room`() {
+        val unknownRoom = RoomReference(Uuid.parse("00000000-0000-0000-0000-000000000099"))
+        val schedule = createSchedule(
+            days = createDays(),
+            rooms = listOf(room1, room2),
+            tracks = createTracks(),
+            events = listOf(talkEvent.copy(room = unknownRoom, location = Location(name = "Bits & Bäume habitat"))),
+        )
+        val sessions = schedule.toSessionsNetworkModel(NoLogging)
+        assertThat(sessions).isEmpty()
     }
 
     @Test

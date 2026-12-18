@@ -161,6 +161,21 @@ class EventExtensionsTest {
     }
 
     @Test
+    fun `toSessionNetworkModel returns Session without room values if room is null`() {
+        val actual = talkEvent.toSessionNetworkModel(
+            day = day,
+            room = null,
+            roomIndex = 0,
+            trackName = "",
+        )
+        assertThat(actual.roomGuid).isEmpty()
+        assertThat(actual.roomName).isEmpty()
+        assertThat(actual.roomIndex).isEqualTo(0)
+        assertThat(actual.recordingOptOut).isTrue()
+        assertThat(actual.location).isEqualTo(LocationNetworkModel(name = "Conference Center"))
+    }
+
+    @Test
     fun `toSessionNetworkModel returns Session with all location values`() {
         val location = Location(
             name = " Congress Center Hamburg ",

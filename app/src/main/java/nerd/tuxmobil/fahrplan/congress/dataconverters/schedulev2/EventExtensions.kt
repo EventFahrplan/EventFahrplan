@@ -24,7 +24,7 @@ import info.metadude.android.eventfahrplan.network.models.Session as SessionNetw
 
 internal fun Event.toSessionNetworkModel(
     day: Day,
-    room: Room,
+    room: Room?,
     roomIndex: Int,
     trackName: String,
 ): SessionNetworkModel = when (this) {
@@ -45,7 +45,7 @@ private fun Event.toSessionNetworkModel() = SessionNetworkModel(
 
 private fun ScheduledEvent.toSessionNetworkModel(
     day: Day,
-    room: Room,
+    room: Room?,
     roomIndex: Int,
     trackName: String,
 ) = SessionNetworkModel(
@@ -62,9 +62,9 @@ private fun ScheduledEvent.toSessionNetworkModel(
     links = getLinks(),
     location = location?.toLocationNetworkModel(),
     recordingOptOut = room.recordingOptOut(),
-    roomGuid = room.guid.toString(),
+    roomGuid = room?.guid?.toString().orEmpty(),
     roomIndex = roomIndex,
-    roomName = room.name.sanitize(),
+    roomName = room?.name.sanitize(),
     slug = slug.sanitize(),
     speakers = participants.toDelimitedSpeakersString(),
     startTime = start.getMinutesOfDay(),
@@ -127,7 +127,10 @@ private fun Location.toLocationNetworkModel(): LocationNetworkModel? {
     )
 }
 
-private fun Room.recordingOptOut() = features.recording != RECORD_BY_DEFAULT
+/**
+ * Without a room the recording mode is unknown which is treated as opted out.
+ */
+private fun Room?.recordingOptOut() = this?.features?.recording != RECORD_BY_DEFAULT
 
 private fun OffsetDateTime.getMinutesOfDay() =
     Duration.ofMinutes(getLong(ChronoField.MINUTE_OF_DAY))

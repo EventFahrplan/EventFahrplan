@@ -23,6 +23,7 @@ import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
 import kotlin.coroutines.CoroutineContext
 import info.metadude.android.eventfahrplan.database.models.Alarm as AlarmDatabaseModel
+import info.metadude.android.eventfahrplan.database.models.Location as LocationDatabaseModel
 import info.metadude.android.eventfahrplan.database.models.Session as SessionDatabaseModel
 import nerd.tuxmobil.fahrplan.congress.models.Alarm as AlarmAppModel
 import nerd.tuxmobil.fahrplan.congress.models.Session as SessionAppModel
@@ -275,11 +276,26 @@ class AppRepositoryUncanceledSessionsForDayIndexTest {
         return repository
     }
 
+    @Test
+    fun `uncanceledSessionsForDayIndex emits ScheduleData without sessions which have no room`() =
+        runTest {
+            testableAppRepository.uncanceledSessionsForDayIndex.test {
+                val actualScheduleData = awaitItem()
+                val actualSessionIds = actualScheduleData.roomDataList.flatMap { it.sessions }.map { it.sessionId }
+                assertThat(actualSessionIds).containsExactly(sessionId)
+            }
+        }
+
     private fun createSessionsDatabaseRepository(): SessionsDatabaseRepository {
         val repository = mock<SessionsDatabaseRepository>()
         val session = SessionDatabaseModel(sessionId, dayIndex = dayIndex, roomName = roomName)
+        val sessionWithoutRoom = SessionDatabaseModel(
+            sessionId = "e5f6a7b8-0000-4000-8000-000000000001",
+            dayIndex = dayIndex,
+            location = LocationDatabaseModel(name = "Bits & Bäume habitat"),
+        )
         whenever(repository.querySessionsForDayIndexOrderedByDateUtc(any()))
-            .thenReturn(listOf(session))
+            .thenReturn(listOf(session, sessionWithoutRoom))
         return repository
     }
 
