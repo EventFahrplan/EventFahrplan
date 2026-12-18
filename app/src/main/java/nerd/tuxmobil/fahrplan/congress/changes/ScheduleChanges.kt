@@ -91,7 +91,10 @@ data class ScheduleChanges private constructor(
                     sessionChange.changedLanguage = true
                     foundNoteworthyChanges = true
                 }
-                if (newSession.roomName != oldSession.roomName) {
+                // The location name is shown in place of the room name for sessions without a room.
+                // Any location change, e.g. of the address, is highlighted there since there is
+                // no separate location column.
+                if (newSession.roomName != oldSession.roomName || newSession.location != oldSession.location) {
                     sessionChange.changedRoom = true
                     foundNoteworthyChanges = true
                 }
@@ -177,6 +180,7 @@ data class ScheduleChanges private constructor(
                     speakers == session.speakers &&
                     language == session.language &&
                     roomName == session.roomName &&
+                    location == session.location &&
                     track == session.track &&
                     recordingOptOut == session.recordingOptOut &&
                     dayIndex == session.dayIndex &&

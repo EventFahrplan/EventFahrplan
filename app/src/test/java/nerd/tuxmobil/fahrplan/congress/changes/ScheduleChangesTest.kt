@@ -2,6 +2,7 @@ package nerd.tuxmobil.fahrplan.congress.changes
 
 import com.google.common.truth.Truth.assertThat
 import info.metadude.android.eventfahrplan.commons.temporal.Duration
+import info.metadude.android.eventfahrplan.network.models.Location
 import info.metadude.android.eventfahrplan.network.models.Session
 import nerd.tuxmobil.fahrplan.congress.changes.ScheduleChanges.Companion.computeSessionsWithChangeFlags
 import org.junit.jupiter.params.ParameterizedTest
@@ -193,6 +194,36 @@ class ScheduleChangesTest {
                 newSessions = listOf(Session("1", roomName = "New room")),
                 expectedSessions = listOf(
                     Session("1", roomName = "New room", changedRoomName = true)
+                ),
+                expectedOldCanceledSessions = emptyList(),
+                expectedFoundNoteworthyChanges = true,
+            ),
+            scenario1Of(
+                scenarioDescription = "Location names differ",
+                oldSessions = listOf(Session("1", location = Location(name = "Old location"))),
+                newSessions = listOf(Session("1", location = Location(name = "New location"))),
+                expectedSessions = listOf(
+                    Session("1", location = Location(name = "New location"), changedRoomName = true)
+                ),
+                expectedOldCanceledSessions = emptyList(),
+                expectedFoundNoteworthyChanges = true,
+            ),
+            scenario1Of(
+                scenarioDescription = "Location addresses differ",
+                oldSessions = listOf(Session("1", location = Location(name = "Location", address = "Old address"))),
+                newSessions = listOf(Session("1", location = Location(name = "Location", address = "New address"))),
+                expectedSessions = listOf(
+                    Session("1", location = Location(name = "Location", address = "New address"), changedRoomName = true)
+                ),
+                expectedOldCanceledSessions = emptyList(),
+                expectedFoundNoteworthyChanges = true,
+            ),
+            scenario1Of(
+                scenarioDescription = "Location added",
+                oldSessions = listOf(Session("1")),
+                newSessions = listOf(Session("1", location = Location(name = "New location"))),
+                expectedSessions = listOf(
+                    Session("1", location = Location(name = "New location"), changedRoomName = true)
                 ),
                 expectedOldCanceledSessions = emptyList(),
                 expectedFoundNoteworthyChanges = true,
