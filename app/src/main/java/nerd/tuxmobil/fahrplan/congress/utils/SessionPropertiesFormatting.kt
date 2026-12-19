@@ -9,6 +9,8 @@ interface SessionPropertiesFormatting {
 
     fun getFormattedLinks(links: String): String
 
+    fun getAudioChannelTitle(languageTag: String): String
+
     fun getFormattedUrl(url: String): String
 
     fun getFormattedSpeakers(session: Session): String

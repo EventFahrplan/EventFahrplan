@@ -1,6 +1,7 @@
 package nerd.tuxmobil.fahrplan.congress.details
 
 import com.google.common.truth.Truth.assertThat
+import info.metadude.android.eventfahrplan.commons.schedule.AudioChannel
 import info.metadude.android.eventfahrplan.commons.temporal.Duration
 import info.metadude.android.eventfahrplan.commons.temporal.Moment
 import info.metadude.android.eventfahrplan.commons.temporal.Moment.Companion.MILLISECONDS_OF_ONE_DAY
@@ -11,7 +12,7 @@ import nerd.tuxmobil.fahrplan.congress.models.MarkupLanguage
 import nerd.tuxmobil.fahrplan.congress.models.Location
 import nerd.tuxmobil.fahrplan.congress.models.Session
 import nerd.tuxmobil.fahrplan.congress.utils.ContentDescriptionFormatting
-import nerd.tuxmobil.fahrplan.congress.utils.MarkdownConversion
+import nerd.tuxmobil.fahrplan.congress.utils.MarkdownConverter
 import nerd.tuxmobil.fahrplan.congress.utils.SessionPropertiesFormatting
 import nerd.tuxmobil.fahrplan.congress.utils.SessionUrlComposition
 import org.junit.jupiter.api.Test
@@ -37,6 +38,10 @@ class SessionDetailsParameterFactoryTest {
                 description = "Session description",
                 track = "Session track",
                 links = "[VOC projects](https://www.voc.com/projects/),[POC](https://poc.com/QXut1XBymAk)",
+                audioChannels = listOf(
+                    AudioChannel(AudioChannel.Type.AUDIO_STREAM, "https://audio.c3lingo.org/#Saal_1_0_Floor", listOf("en")),
+                    AudioChannel(AudioChannel.Type.INTERPRETATION, "https://audio.c3lingo.org/#Saal_1_2_More", listOf("pl", "en")),
+                ),
                 dateUTC = 100,
                 duration = Duration.ofMinutes(45),
                 roomName = "Main hall",
@@ -52,6 +57,11 @@ class SessionDetailsParameterFactoryTest {
         assertThat(parameters.abstract).isEqualTo(Markdown("Session abstract"))
         assertThat(parameters.description).isEqualTo(Markdown("Session description"))
         assertThat(parameters.trackName).isEqualTo("Session track")
+        assertThat(parameters.audioChannels).containsExactly(
+            ListeningChannel(listOf("English"), "https://audio.c3lingo.org/#Saal_1_0_Floor", AudioChannel.Type.AUDIO_STREAM),
+            ListeningChannel(listOf("Polish", "English"), "https://audio.c3lingo.org/#Saal_1_2_More"),
+        ).inOrder()
+        assertThat(parameters.audioWindowMillis).isEqualTo(100L - 10 * 60_000 until 100L + 45 * 60_000)
         assertThat(parameters.links).isEqualTo(
             """<a href="https://www.voc.com/projects/">VOC projects</a>,<a href="https://poc.com/QXut1XBymAk">POC</a>"""
         )
@@ -124,7 +134,7 @@ class SessionDetailsParameterFactoryTest {
         sessionPropertiesFormatting = FakeSessionPropertiesFormatting(),
         contentDescriptionFormatting = EmptyContentDescriptionFormatter(),
         formattingDelegate = FakeFormattingDelegate(),
-        markdownConversion = FakeMarkdownConversion(),
+        markdownConversion = MarkdownConverter,
         sessionUrlComposition = FakeSessionUrlComposition(),
         defaultEngelsystemRoomName = "Engelshifts",
         customEngelsystemRoomName = "Trollshifts",
@@ -168,20 +178,14 @@ class SessionDetailsParameterFactoryTest {
         ) = ""
     }
 
-    private class FakeMarkdownConversion : MarkdownConversion {
-        override fun markdownLinksToHtmlLinks(markdown: String) =
-            """<a href="https://www.voc.com/projects/">VOC projects</a>,<a href="https://poc.com/QXut1XBymAk">POC</a>"""
-
-        override fun markdownLinksToPlainTextLinks(markdown: String) = ""
-    }
-
     private class FakeSessionUrlComposition : SessionUrlComposition {
         override fun getSessionUrl(session: Session) = ""
     }
 
     private class FakeSessionPropertiesFormatting : SessionPropertiesFormatting {
         override fun getFormattedSessionId(sessionId: String) = "ID: 2342"
-        override fun getFormattedLinks(links: String) = ""
+        override fun getFormattedLinks(links: String) = links
+        override fun getAudioChannelTitle(languageTag: String) = if (languageTag == "en") "English" else "Polish"
         override fun getFormattedUrl(url: String) = SAMPLE_SESSION_URL
         override fun getFormattedSpeakers(session: Session) = "Jane Doe, John Doe"
         override fun getLanguageText(session: Session) = "de, en"

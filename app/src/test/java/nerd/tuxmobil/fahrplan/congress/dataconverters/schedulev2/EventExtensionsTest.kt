@@ -1,6 +1,7 @@
 package nerd.tuxmobil.fahrplan.congress.dataconverters.schedulev2
 
 import com.google.common.truth.Truth.assertThat
+import info.metadude.android.eventfahrplan.commons.schedule.AudioChannel
 import info.metadude.android.eventfahrplan.commons.temporal.Duration
 import info.metadude.android.eventfahrplan.network.models.Session
 import info.metadude.kotlin.library.schedule.v2.models.Day
@@ -22,6 +23,7 @@ import info.metadude.kotlin.library.schedule.v2.models.RoomReference
 import info.metadude.kotlin.library.schedule.v2.models.ScheduledEvent
 import info.metadude.kotlin.library.schedule.v2.models.ScheduledEventType
 import info.metadude.kotlin.library.schedule.v2.models.TrackReference
+import nerd.tuxmobil.fahrplan.congress.dataconverters.sanitize
 import org.junit.jupiter.api.Test
 import org.threeten.bp.OffsetDateTime
 import kotlinx.serialization.json.Json
@@ -329,6 +331,54 @@ class EventExtensionsTest {
             trackName = "",
         ).description
         assertThat(actual).isEqualTo("Hello world\n\nHallo Welt")
+    }
+
+    @Test
+    fun `audio links use explicit languages and keep unlinked interpretations separate`() {
+        val event = talkEvent.copy(
+            attachments = emptyList(),
+            languages = listOf("en"),
+            interpretations = listOf("gsg", "pt-BR", "de", "es"),
+            links = listOf(
+                Reference(type = ReferenceType.INTERPRETATION, url = "https://example.org/#(2)", languages = listOf("pt-BR", "es")),
+                Reference(type = ReferenceType.AUDIO_STREAM, url = "https://example.org/#main", mimeType = "text/html"),
+                Reference(type = ReferenceType.INTERPRETATION, url = "file:///local", languages = listOf("gsg")),
+                Reference(type = ReferenceType.INTERPRETATION, url = "#relative", languages = listOf("de")),
+                Reference(type = ReferenceType.WEB, url = "https://example.org/notes", title = "Notes"),
+            ),
+        )
+        val session = event.toSessionNetworkModel(day, room, 0, "").sanitize()
+        assertThat(session.language).isEqualTo("en")
+        assertThat(session.links).isEqualTo("[Notes](https://example.org/notes)")
+        assertThat(session.audioChannels).containsExactly(
+            AudioChannel(AudioChannel.Type.AUDIO_STREAM, "https://example.org/#main", listOf("en"), mimeType = "text/html"),
+            AudioChannel(AudioChannel.Type.INTERPRETATION, "https://example.org/#(2)", listOf("pt-BR", "es")),
+            AudioChannel(AudioChannel.Type.INTERPRETATION, null, listOf("gsg")),
+            AudioChannel(AudioChannel.Type.INTERPRETATION, null, listOf("de")),
+        ).inOrder()
+    }
+
+    @Test
+    fun `audio stream language comes from the link or a single spoken language`() {
+        val stream = Reference(type = ReferenceType.AUDIO_STREAM, url = "https://example.org/#main", mimeType = "text/html")
+        fun languageOf(spoken: List<String>, link: Reference) = talkEvent.copy(languages = spoken, links = listOf(link))
+            .toSessionNetworkModel(day, room, 0, "").sanitize().audioChannels.single().languages
+        assertThat(languageOf(listOf("de", "en"), stream)).isEmpty()
+        assertThat(languageOf(listOf("de", "en"), stream.copy(languages = listOf("en")))).containsExactly("en")
+        assertThat(languageOf(listOf("de"), stream.copy(languages = listOf("en", "pl")))).containsExactly("en", "pl").inOrder()
+    }
+
+    @Test
+    fun `an interpretation link without a language never consumes an announcement by title or position`() {
+        val event = talkEvent.copy(
+            interpretations = listOf("de"),
+            links = listOf(Reference(type = ReferenceType.INTERPRETATION, url = "https://example.org/live", title = "Audio (de)")),
+        )
+        val session = event.toSessionNetworkModel(day, room, 0, "").sanitize()
+        assertThat(session.audioChannels).containsExactly(
+            AudioChannel(AudioChannel.Type.INTERPRETATION, "https://example.org/live", title = "Audio (de)"),
+            AudioChannel(AudioChannel.Type.INTERPRETATION, null, listOf("de")),
+        ).inOrder()
     }
 
 }

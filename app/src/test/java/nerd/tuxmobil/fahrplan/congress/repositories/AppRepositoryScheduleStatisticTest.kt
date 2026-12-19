@@ -82,8 +82,7 @@ private class InMemorySessionDatabaseRepository : SessionsDatabaseRepository {
     override fun queryScheduleStatistic() = scheduleStatistic
 
     override fun updateSessions(
-        contentValuesBySessionId: List<Pair<String, ContentValues>>,
-        locationContentValuesBySessionId: Map<String, ContentValues>,
+        sessions: List<Session>,
         toBeDeletedSessionIds: List<String>) {
         // hardcoded in class property
     }

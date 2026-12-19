@@ -101,6 +101,7 @@ import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.St
 import info.metadude.android.eventfahrplan.database.extensions.addIntegerColumn
 import info.metadude.android.eventfahrplan.database.extensions.addTextColumn
 import info.metadude.android.eventfahrplan.database.extensions.columnExists
+import info.metadude.android.eventfahrplan.database.extensions.createAudioChannelsTable
 import info.metadude.android.eventfahrplan.database.extensions.dropTableIfExist
 import info.metadude.android.eventfahrplan.database.extensions.dropViewIfExist
 
@@ -112,7 +113,7 @@ internal class SessionsDBOpenHelper(context: Context) : SQLiteOpenHelper(
 ) {
 
     private companion object {
-        const val DATABASE_VERSION = 21
+        const val DATABASE_VERSION = 22
         const val DATABASE_NAME = "lectures" // Keep table name to avoid database migration.
 
         // language=sql
@@ -240,6 +241,7 @@ internal class SessionsDBOpenHelper(context: Context) : SQLiteOpenHelper(
     override fun onCreate(db: SQLiteDatabase) = with(db) {
         transaction {
             execSQL(SESSIONS_TABLE_CREATE)
+            createAudioChannelsTable()
             execSQL(SESSION_BY_NOTIFICATION_ID_TABLE_CREATE)
             execSQL(LOCATIONS_TABLE_CREATE)
             execSQL(SCHEDULE_STATISTIC_VIEW_CREATE)
@@ -354,6 +356,9 @@ internal class SessionsDBOpenHelper(context: Context) : SQLiteOpenHelper(
             // Recreate the view to include the location ID statistic.
             dropViewIfExist(StatisticsView.NAME)
             execSQL(SCHEDULE_STATISTIC_VIEW_CREATE)
+        }
+        if (oldVersion < 22) {
+            createAudioChannelsTable()
         }
     }
 

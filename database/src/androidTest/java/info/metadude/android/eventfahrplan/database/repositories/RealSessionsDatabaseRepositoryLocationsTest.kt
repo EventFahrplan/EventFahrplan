@@ -5,7 +5,6 @@ import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import info.metadude.android.eventfahrplan.commons.logging.Logging
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.LocationsTable
-import info.metadude.android.eventfahrplan.database.extensions.toContentValues
 import info.metadude.android.eventfahrplan.database.models.Location
 import info.metadude.android.eventfahrplan.database.models.Session
 import info.metadude.android.eventfahrplan.database.sqliteopenhelper.SessionsDBOpenHelper
@@ -93,7 +92,7 @@ class RealSessionsDatabaseRepositoryLocationsTest {
             session("a1b2c3d4-0000-4000-8000-000000000001", CONGRESS_CENTER),
             session("a1b2c3d4-0000-4000-8000-000000000002", CONFERENCE_CENTER),
         )
-        repository.updateSessions(emptyList(), emptyMap(), listOf("a1b2c3d4-0000-4000-8000-000000000002"))
+        repository.updateSessions(emptyList(), listOf("a1b2c3d4-0000-4000-8000-000000000002"))
         assertThat(locationsCount()).isEqualTo(1)
         assertThat(locationsBySessionId()).containsExactly("a1b2c3d4-0000-4000-8000-000000000001", CONGRESS_CENTER)
     }
@@ -114,11 +113,7 @@ class RealSessionsDatabaseRepositoryLocationsTest {
         Session(sessionId = sessionId, location = location)
 
     private fun update(vararg sessions: Session) {
-        val contentValues = sessions.map { it.sessionId to it.toContentValues() }
-        val locations = sessions
-            .mapNotNull { session -> session.location?.let { session.sessionId to it.toContentValues() } }
-            .toMap()
-        repository.updateSessions(contentValues, locations, emptyList())
+        repository.updateSessions(sessions.toList(), emptyList())
     }
 
     private fun locationsBySessionId() = repository.querySessionsOrderedByDateUtc()

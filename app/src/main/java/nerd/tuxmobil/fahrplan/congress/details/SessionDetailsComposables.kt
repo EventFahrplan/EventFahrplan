@@ -1,6 +1,7 @@
 package nerd.tuxmobil.fahrplan.congress.details
 
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,6 +13,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -20,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Alignment.Companion.BottomCenter
 import androidx.compose.ui.Alignment.Companion.CenterEnd
@@ -27,6 +31,7 @@ import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Alignment.Companion.TopCenter
 import androidx.compose.ui.Alignment.Companion.TopStart
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
@@ -61,6 +66,7 @@ import com.mikepenz.markdown.m3.markdownColor
 import com.mikepenz.markdown.m3.markdownTypography
 import com.mikepenz.markdown.model.DefaultMarkdownAnimation
 import com.mikepenz.markdown.model.markdownPadding
+import kotlinx.coroutines.launch
 import nerd.tuxmobil.fahrplan.congress.BuildConfig
 import nerd.tuxmobil.fahrplan.congress.R
 import nerd.tuxmobil.fahrplan.congress.commons.MultiDevicePreview
@@ -161,6 +167,7 @@ internal fun SessionDetailsContent(
                             )
                             SessionDetails(
                                 session = session,
+                                scrollState = scrollState,
                                 showRoomState = showRoomState,
                                 roomStateMessage = roomStateMessage,
                                 useVerticalToolbar = useVerticalToolbar,
@@ -214,6 +221,7 @@ private val textLinkStyles: TextLinkStyles
 @Composable
 fun SessionDetails(
     session: SessionDetails,
+    scrollState: ScrollState,
     onViewEvent: (SessionDetailsViewEvent) -> Unit,
     showRoomState: Boolean,
     roomStateMessage: String,
@@ -223,6 +231,8 @@ fun SessionDetails(
         textLinkStyles = textLinkStyles,
     )
 
+    val listenSection = remember { BringIntoViewRequester() }
+    val scope = rememberCoroutineScope()
     SelectionContainer {
         with(session) {
             Column(
@@ -247,10 +257,35 @@ fun SessionDetails(
                     if (isRecordingOptOut) {
                         NotRecorded()
                     }
+                    if (audioChannels.isNotEmpty()) {
+                        ListenLink(audioChannels) {
+                            scope.launch {
+                                // Request a full viewport so the section clears the floating toolbar.
+                                listenSection.bringIntoView(Rect(0f, 0f, 1f, scrollState.viewportSize.toFloat()))
+                            }
+                        }
+                    }
                 }
                 Abstract(abstract, htmlStyle)
                 Description(description, htmlStyle)
-                Links(links, htmlStyle, Modifier.padding(top = dimensionResource(R.dimen.session_details_extra_space_above_section_header)))
+                if (audioChannels.any { it.url != null }) {
+                    DisableSelection {
+                        Column(
+                            modifier = Modifier
+                                .bringIntoViewRequester(listenSection)
+                                .padding(top = dimensionResource(R.dimen.session_details_extra_space_above_section_header)),
+                        ) {
+                            TextSectionHeader(text = stringResource(R.string.session_details_listen))
+                            ListenChannels(audioChannels, audioWindowMillis)
+                        }
+                    }
+                }
+                Links(
+                    links = links,
+                    title = stringResource(R.string.session_details_section_title_links),
+                    htmlStyle = htmlStyle,
+                    modifier = Modifier.padding(top = dimensionResource(R.dimen.session_details_extra_space_above_section_header)),
+                )
                 TrackName(trackName, Modifier.padding(top = dimensionResource(R.dimen.session_details_extra_space_above_section_header)))
                 SessionLink(
                     sessionLink,
@@ -414,7 +449,7 @@ private fun NotRecorded(
 }
 
 @Composable
-private fun MetadataItem(
+internal fun MetadataItem(
     text: String,
     contentDescription: String,
     @DrawableRes icon: Int?,
@@ -582,20 +617,21 @@ private fun TextMarkdown(
     }
 }
 
-
 @Composable
 private fun Links(
     links: String,
+    title: String,
     htmlStyle: HtmlStyle,
     modifier: Modifier = Modifier,
 ) {
+    if (links.isEmpty()) return
     val annotatedString = remember(links, htmlStyle) {
         getAnnotatedString(links, htmlStyle)
     }
     if (annotatedString != null) {
         Column(modifier = modifier) {
             TextSectionHeader(
-                text = stringResource(R.string.session_details_section_title_links),
+                text = title,
             )
             TextSection(
                 text = annotatedString,
@@ -844,6 +880,8 @@ private fun SessionDetailsContentPreview() {
                     abstract = Markdown(stringResource(R.string.placeholder_session_abstract)),
                     description = Markdown(stringResource(R.string.placeholder_session_description)),
                     trackName = stringResource(R.string.placeholder_session_track),
+                    audioChannels = listOf(ListeningChannel(listOf("Polish"), "https://audio.c3lingo.org/#Saal_1_2_More")),
+                    audioWindowMillis = LongRange.EMPTY,
                     links = stringResource(R.string.placeholder_session_links),
                     startsAt = SessionDetailsProperty(stringResource(R.string.placeholder_session_date), ""),
                     endsAt = SessionDetailsProperty("6:00 PM", ""),

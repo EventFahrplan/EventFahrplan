@@ -78,6 +78,16 @@
     <string name="session_details_section_title_track">Subject area</string>
     <string name="session_details_section_title_session_online">Event online</string>
     <string name="session_details_section_title_links">Links</string>
+    <string name="session_details_translation_available">Live translation available</string>
+    <string name="session_details_listen">Listen</string>
+    <string name="session_details_audio">Audio</string>
+    <string name="session_details_interpretation">Interpretation</string>
+    <string name="session_details_interpreted_into">Interpreted into %1$s</string>
+    <string name="language_asq">Austrian Sign Language</string>
+    <string name="language_gsg">German Sign Language</string>
+    <string name="language_ils">International Sign</string>
+    <string name="language_sgg">Swiss German Sign Language</string>
+    <string name="session_details_listen_in_language">Listen in %1$s</string>
     <string name="session_details_section_title_identifiers">Identifiers</string>
     <string name="choose_alarm_time">Choose alarm time</string>
     <string name="reminders">Alarms</string>

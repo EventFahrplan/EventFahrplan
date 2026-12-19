@@ -1,5 +1,6 @@
 package info.metadude.android.eventfahrplan.network.models
 
+import info.metadude.android.eventfahrplan.commons.schedule.AudioChannel
 import info.metadude.android.eventfahrplan.commons.temporal.Duration
 import info.metadude.android.eventfahrplan.network.serialization.FahrplanParser
 
@@ -12,6 +13,7 @@ data class Session(
         var sessionId: String = "",
         var sessionGuid: String? = null,
         var abstractt: String = "",
+        var audioChannels: List<AudioChannel> = emptyList(),
         var dayIndex: Int = 0, // XML values start with 1
         var dateText: String = "",
         var dateUTC: Long = 0,

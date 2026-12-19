@@ -1,5 +1,6 @@
 package info.metadude.android.eventfahrplan.database.models
 
+import info.metadude.android.eventfahrplan.commons.schedule.AudioChannel
 import info.metadude.android.eventfahrplan.commons.temporal.Duration
 
 /**
@@ -10,6 +11,7 @@ data class Session(
         val sessionId: String,
         val sessionGuid: String? = null,
         val abstractt: String = "",
+        val audioChannels: List<AudioChannel> = emptyList(),
         val dayIndex: Int = 0,          // XML values start with 1
         val dateText: String = "",
         val dateUTC: Long = 0,
