@@ -2,6 +2,8 @@ package nerd.tuxmobil.fahrplan.congress.changes
 
 import com.google.common.truth.Truth.assertThat
 import info.metadude.android.eventfahrplan.commons.temporal.Duration
+import info.metadude.android.eventfahrplan.network.models.AudioChannel
+import info.metadude.android.eventfahrplan.network.models.AudioChannel.Type.INTERPRETATION
 import info.metadude.android.eventfahrplan.network.models.Location
 import info.metadude.android.eventfahrplan.network.models.Session
 import nerd.tuxmobil.fahrplan.congress.changes.ScheduleChanges.Companion.computeSessionsWithChangeFlags
@@ -453,6 +455,15 @@ class ScheduleChangesTest {
                 oldSessions = listOf(Session("1", description = "Lorem ipsum")),
                 newSessions = listOf(Session("1", description = "Lorem ipsum dolor")),
                 expectedSessions = listOf(Session("1", description = "Lorem ipsum dolor")),
+                expectedOldCanceledSessions = emptyList(),
+                expectedFoundNoteworthyChanges = false,
+                expectedFoundChanges = true,
+            ),
+            scenario2Of(
+                scenarioDescription = "Interpretation links added after the initial schedule download",
+                oldSessions = listOf(Session("1")),
+                newSessions = listOf(Session("1", audioChannels = listOf(AudioChannel(INTERPRETATION, "https://audio.c3lingo.org/#Saal_1_1", listOf("de"))))),
+                expectedSessions = listOf(Session("1", audioChannels = listOf(AudioChannel(INTERPRETATION, "https://audio.c3lingo.org/#Saal_1_1", listOf("de"))))),
                 expectedOldCanceledSessions = emptyList(),
                 expectedFoundNoteworthyChanges = false,
                 expectedFoundChanges = true,
