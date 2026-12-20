@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- Preference dialog actions -->
+    <string name="preference_dialog_action_reset">Zresetuj</string>
     <!-- Category development -->
     <!-- Schedule refresh interval -->
     <string name="preference_dialog_title_schedule_refresh_interval">Wybierz częstotliwość odświeżania agendy</string>
@@ -15,7 +17,8 @@
     <!-- Automatic schedule updates -->
     <string name="preference_title_auto_update_enabled">Włącz automatyczne aktualizacje</string>
     <string name="preference_summary_auto_update_enabled">Okresowo pobiera agendę.</string>
-    <string name="preference_summary_auto_update_next_fetch_approximately_at">        Przybliżony czas następnej aktualizacji: <xliff:g example="2/26/25 13:00" id="nextFetchAt">%1$s</xliff:g>
+    <string name="preference_summary_auto_update_next_fetch_approximately_at">
+        Przybliżony czas następnej aktualizacji: <xliff:g example="2/26/25 13:00" id="nextFetchAt">%1$s</xliff:g>
         (<xliff:g example="every 1.5 hours" id="interval">%2$s</xliff:g>)
     </string>
     <plurals name="preference_summary_auto_update_interval_days">
@@ -56,7 +59,16 @@
     <string name="preference_summary_alternative_highlighting_enabled">Dodaje ramkę wokół ulubionych sesji.</string>
     <!-- Fast swiping -->
     <string name="preference_title_fast_swiping_enabled">Włącz szybkie przesuwanie palcem</string>
-    <string name="preference_summary_fast_swiping_enabled">Pozwala na przesuwanie palcem po wielu salach</string>
+    <string name="preference_summary_fast_swiping_enabled">Pozwala na przesuwanie palcem po wielu salach.</string>
+    <!-- Schedule update dialog -->
+    <string name="preference_title_show_schedule_update_dialog_enabled">Pokaż okno aktualizacji agendy</string>
+    <string name="preference_summary_show_schedule_update_dialog_enabled">Pokazuje okno, gdy agenda została zaktualizowana.</string>
+    <!-- Schedule changes favorites filter -->
+    <string name="preference_title_schedule_changes_favorites_filter_enabled">Pokaż tylko zmiany ulubionych</string>
+    <string name="preference_summary_schedule_changes_favorites_filter_enabled">Stosuje się do listy zmian agendy, okna aktualizacji agendy i powiadomień o aktualizacjach.</string>
+    <!-- Show schedule on lockscreen -->
+    <string name="preference_title_show_on_lockscreen_enabled">Pokaż aplikację na ekranie blokady</string>
+    <string name="preference_summary_show_on_lockscreen_enabled">Pozwól na używanie aplikacji gdy urządzenie jest zablokowane.</string>
     <!-- Alternative schedule URL -->
     <string name="preference_title_alternative_schedule_url">Skonfiguruj alternatywny URL agendy</string>
     <string name="preference_summary_alternative_schedule_url">Podaj zapasowy URL na wypadek, gdyby podstawowy nie był osiągalny.</string>
@@ -67,6 +79,10 @@
     <!-- Insistent session alarms -->
     <string name="preference_title_insistent_alarms_enabled">Włącz przypomnienie na stałe</string>
     <string name="preference_summary_insistent_alarms_enabled">Utrzymuje przypomnienie w nieskończoność.</string>
+    <!-- Category Sharing -->
+    <string name="preference_sharing_category_title">Udostępnianie</string>
+    <string name="preference_title_social_media_hashtags_handles">Ustaw hashtagi i konta mediów społecznościowych</string>
+    <string name="preference_summary_social_media_hashtags_handles">Dopisywane przy udostępnianiu sesji. Pozostaw puste aby nic nie dopisywać.</string>
     <!-- Category Engelsystem -->
     <string name="preference_summary_engelsystem_json_export_url"><![CDATA[Aby zobaczyć swoje zmiany, wprowadź tutaj swój <u>osobisty</u> URL.<br/><br/>
         1. Zaloguj się do swojego konta <xliff:g example="Engelsystem" id="engelsystemAlias">%s</xliff:g>.<br/>

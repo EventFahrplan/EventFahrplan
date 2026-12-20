@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- Preference dialog actions -->
+    <string name="preference_dialog_action_reset">Zurücksetzen</string>
     <!-- Category development -->
     <!-- Schedule refresh interval -->
     <string name="preference_dialog_title_schedule_refresh_interval">Wähle ein Aktualisierungsintervall für den Fahrplan</string>
@@ -15,7 +17,8 @@
     <!-- Automatic schedule updates -->
     <string name="preference_title_auto_update_enabled">Automatische Updates aktivieren</string>
     <string name="preference_summary_auto_update_enabled">Lädt den Fahrplan regelmäßig herunter.</string>
-    <string name="preference_summary_auto_update_next_fetch_approximately_at">        Nächstes Update etwa um: <xliff:g example="2/26/25 13:00" id="nextFetchAt">%1$s</xliff:g>
+    <string name="preference_summary_auto_update_next_fetch_approximately_at">
+        Nächstes Update etwa um: <xliff:g example="2/26/25 13:00" id="nextFetchAt">%1$s</xliff:g>
         (<xliff:g example="every 1.5 hours" id="interval">%2$s</xliff:g>)
     </string>
     <plurals name="preference_summary_auto_update_interval_days">
@@ -52,6 +55,9 @@
     <!-- Schedule update dialog -->
     <string name="preference_title_show_schedule_update_dialog_enabled">Dialog zur Zeitplanaktualisierung anzeigen</string>
     <string name="preference_summary_show_schedule_update_dialog_enabled">Zeigt den Aktualisierungsdialog an, wenn der Zeitplan aktualisiert wird.</string>
+    <!-- Schedule changes favorites filter -->
+    <string name="preference_title_schedule_changes_favorites_filter_enabled">Nur Änderungen von Favoriten anzeigen</string>
+    <string name="preference_summary_schedule_changes_favorites_filter_enabled">Gilt für die Fahrplanänderungen, den Fahrplan-Update-Dialog und die Update-Benachrichtigung.</string>
     <!-- Show schedule on lockscreen -->
     <string name="preference_title_show_on_lockscreen_enabled">App auf dem Sperrbildschirm anzeigen</string>
     <string name="preference_summary_show_on_lockscreen_enabled">Ermöglicht die Interaktion mit der App auch dann, wenn das Gerät gesperrt ist.</string>
@@ -65,6 +71,10 @@
     <!-- Insistent session alarms -->
     <string name="preference_title_insistent_alarms_enabled">Dauerhaften Alarm anschalten</string>
     <string name="preference_summary_insistent_alarms_enabled">Lässt einen Alarm unendlich lange klingeln.</string>
+    <!-- Category Sharing -->
+    <string name="preference_sharing_category_title">Teilen</string>
+    <string name="preference_title_social_media_hashtags_handles">Hashtags &amp; Social Media Handles einrichten</string>
+    <string name="preference_summary_social_media_hashtags_handles">Wird beim Teilen einer Sitzung angehängt. Leer lassen, um keine hinzuzufügen.</string>
     <!-- Category Engelsystem -->
     <string name="preference_summary_engelsystem_json_export_url"><![CDATA[Damit deine Schichten angezeigt werden, gib hier bitte deine <u>persönliche</u> URL ein.<br/><br/>
         1. Melde dich beim <xliff:g example="Engelsystem" id="engelsystemAlias">%s</xliff:g> an.<br/>
