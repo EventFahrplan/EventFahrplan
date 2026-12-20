@@ -1,5 +1,6 @@
 package nerd.tuxmobil.fahrplan.congress.dataconverters.schedulev2
 
+import androidx.annotation.VisibleForTesting
 import info.metadude.android.eventfahrplan.commons.contracts.Delimiters.LANGUAGE_DELIMITER
 import info.metadude.android.eventfahrplan.commons.contracts.Delimiters.TRANSLATIONS_DELIMITER
 import info.metadude.android.eventfahrplan.commons.extensions.sanitize
@@ -7,13 +8,18 @@ import info.metadude.android.eventfahrplan.commons.temporal.Duration
 import info.metadude.android.eventfahrplan.commons.temporal.Moment
 import info.metadude.kotlin.library.schedule.v2.models.Day
 import info.metadude.kotlin.library.schedule.v2.models.Event
+import info.metadude.kotlin.library.schedule.v2.models.EventFlag
+import info.metadude.kotlin.library.schedule.v2.models.EventFlag.DO_NOT_RECORD
+import info.metadude.kotlin.library.schedule.v2.models.EventFlag.RECORDED
 import info.metadude.kotlin.library.schedule.v2.models.LocalizableString
 import info.metadude.kotlin.library.schedule.v2.models.LocalizableString.Text
 import info.metadude.kotlin.library.schedule.v2.models.LocalizableString.Translations
 import info.metadude.kotlin.library.schedule.v2.models.Location
 import info.metadude.kotlin.library.schedule.v2.models.MetaEvent
 import info.metadude.kotlin.library.schedule.v2.models.PlannedEvent
+import info.metadude.kotlin.library.schedule.v2.models.RecordingMode
 import info.metadude.kotlin.library.schedule.v2.models.RecordingMode.RECORD_BY_DEFAULT
+import info.metadude.kotlin.library.schedule.v2.models.RecordingMode.RECORDING_FORBIDDEN
 import info.metadude.kotlin.library.schedule.v2.models.ReferenceType
 import info.metadude.kotlin.library.schedule.v2.models.Room
 import info.metadude.kotlin.library.schedule.v2.models.ScheduledEvent
@@ -61,7 +67,7 @@ private fun ScheduledEvent.toSessionNetworkModel(
     language = getLanguagesText(),
     links = getLinks(),
     location = location?.toLocationNetworkModel(),
-    recordingOptOut = room.recordingOptOut(),
+    recordingOptOut = isRecordingOptOut(flags, room?.features?.recording),
     roomGuid = room?.guid?.toString().orEmpty(),
     roomIndex = roomIndex,
     roomName = room?.name.sanitize(),
@@ -128,9 +134,21 @@ private fun Location.toLocationNetworkModel(): LocationNetworkModel? {
 }
 
 /**
- * Without a room the recording mode is unknown which is treated as opted out.
+ * Returns `true` if the event is not recorded, derived from the [eventFlags] and the [recordingMode] of the room:
+ * - [DO_NOT_RECORD] (the speakers opted out) and [RECORDING_FORBIDDEN] always mean not recorded.
+ * - [RECORDED] (e.g. speakers brought their own recording equipment) means recorded.
+ * - Otherwise, the event is only recorded if the [recordingMode] is [RECORD_BY_DEFAULT].
+ *   A `null` [recordingMode], e.g. for an event without a room, is treated as not recorded.
+ *
+ * See https://github.com/EventFahrplan/schedule/pull/12
  */
-private fun Room?.recordingOptOut() = this?.features?.recording != RECORD_BY_DEFAULT
+@VisibleForTesting
+internal fun isRecordingOptOut(eventFlags: Set<EventFlag>, recordingMode: RecordingMode?) = when {
+    DO_NOT_RECORD in eventFlags -> true
+    recordingMode == RECORDING_FORBIDDEN -> true
+    RECORDED in eventFlags -> false
+    else -> recordingMode != RECORD_BY_DEFAULT
+}
 
 private fun OffsetDateTime.getMinutesOfDay() =
     Duration.ofMinutes(getLong(ChronoField.MINUTE_OF_DAY))
