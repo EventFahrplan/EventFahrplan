@@ -2,6 +2,7 @@ package nerd.tuxmobil.fahrplan.congress.dataconverters.schedulev2
 
 import com.google.common.truth.Truth.assertThat
 import info.metadude.android.eventfahrplan.commons.temporal.Duration
+import info.metadude.android.eventfahrplan.network.models.AudioChannel
 import info.metadude.android.eventfahrplan.network.models.Session
 import info.metadude.kotlin.library.schedule.v2.models.Day
 import info.metadude.kotlin.library.schedule.v2.models.EventFlag
@@ -27,7 +28,9 @@ import info.metadude.kotlin.library.schedule.v2.models.ScheduledEventType
 import info.metadude.kotlin.library.schedule.v2.models.TrackReference
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.Arguments.of
 import org.junit.jupiter.params.provider.CsvSource
+import org.junit.jupiter.params.provider.MethodSource
 import org.threeten.bp.OffsetDateTime
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
@@ -35,6 +38,16 @@ import kotlin.uuid.Uuid
 import info.metadude.android.eventfahrplan.network.models.Location as LocationNetworkModel
 
 class EventExtensionsTest {
+
+    private companion object {
+        @JvmStatic
+        fun audioStreamLanguageScenarios() = listOf(
+            of(listOf("de", "en"), null, emptyList<String>()),
+            of(listOf("de", "en"), listOf("en"), listOf("en")),
+            of(listOf("de"), null, listOf("de")),
+            of(listOf("de"), listOf("en", "pl"), listOf("en", "pl")),
+        )
+    }
 
     private val startsAt = OffsetDateTime.parse("2025-12-27T10:00:00+01:00")
 
@@ -391,6 +404,60 @@ class EventExtensionsTest {
             trackName = "",
         ).description
         assertThat(actual).isEqualTo("Hello world\n\nHallo Welt")
+    }
+
+    @Test
+    fun `audio links use explicit languages and keep unlinked interpretations separate`() {
+        val event = talkEvent.copy(
+            attachments = emptyList(),
+            languages = listOf("en"),
+            interpretations = listOf("gsg", "pt-BR", "de", "es"),
+            links = listOf(
+                Reference(type = ReferenceType.INTERPRETATION, url = "https://example.org/#(2)", languages = listOf("pt-BR", "es")),
+                Reference(type = ReferenceType.AUDIO_STREAM, url = "https://example.org/#main", mimeType = "text/html"),
+                Reference(type = ReferenceType.INTERPRETATION, url = "file:///local", languages = listOf("gsg")),
+                Reference(type = ReferenceType.INTERPRETATION, url = "#relative", languages = listOf("de")),
+                Reference(type = ReferenceType.WEB, url = "https://example.org/notes", title = "Notes"),
+            ),
+        )
+        val session = event.toSessionNetworkModel(day, room, 0, "")
+        assertThat(session.language).isEqualTo("en")
+        assertThat(session.links).isEqualTo("[Notes](https://example.org/notes)")
+        assertThat(session.audioChannels).containsExactly(
+            AudioChannel(AudioChannel.Type.AUDIO_STREAM, "https://example.org/#main", listOf("en"), mimeType = "text/html"),
+            AudioChannel(AudioChannel.Type.INTERPRETATION, "https://example.org/#(2)", listOf("pt-BR", "es")),
+            AudioChannel(AudioChannel.Type.INTERPRETATION, null, listOf("gsg")),
+            AudioChannel(AudioChannel.Type.INTERPRETATION, null, listOf("de")),
+        ).inOrder()
+    }
+
+    @ParameterizedTest(name = "{index}: spoken = {0}, link = {1} -> {2}")
+    @MethodSource("audioStreamLanguageScenarios")
+    fun `audio stream language is derived from the link or a single spoken language`(
+        spokenLanguages: List<String>,
+        linkLanguages: List<String>?,
+        expected: List<String>,
+    ) {
+        val link = Reference(
+            type = ReferenceType.AUDIO_STREAM,
+            url = "https://example.org/#main",
+            mimeType = "text/html",
+            languages = linkLanguages,
+        )
+        val actual = requireNotNull(link.toAudioChannel(spokenLanguages))
+        assertThat(actual.languages).containsExactlyElementsIn(expected).inOrder()
+    }
+
+    @Test
+    fun `an interpretation link without a language never matches by title or position`() {
+        val event = talkEvent.copy(
+            interpretations = listOf("de"),
+            links = listOf(Reference(type = ReferenceType.INTERPRETATION, url = "https://example.org/live", title = "Audio (de)")),
+        )
+        assertThat(event.getAudioChannels()).containsExactly(
+            AudioChannel(AudioChannel.Type.INTERPRETATION, "https://example.org/live", title = "Audio (de)"),
+            AudioChannel(AudioChannel.Type.INTERPRETATION, null, listOf("de")),
+        ).inOrder()
     }
 
 }

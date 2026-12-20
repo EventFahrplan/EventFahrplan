@@ -6,6 +6,9 @@ import info.metadude.android.eventfahrplan.commons.contracts.Delimiters.TRANSLAT
 import info.metadude.android.eventfahrplan.commons.extensions.sanitize
 import info.metadude.android.eventfahrplan.commons.temporal.Duration
 import info.metadude.android.eventfahrplan.commons.temporal.Moment
+import info.metadude.android.eventfahrplan.network.models.AudioChannel
+import info.metadude.android.eventfahrplan.network.models.AudioChannel.Type.AUDIO_STREAM
+import info.metadude.android.eventfahrplan.network.models.AudioChannel.Type.INTERPRETATION
 import info.metadude.kotlin.library.schedule.v2.models.Day
 import info.metadude.kotlin.library.schedule.v2.models.Event
 import info.metadude.kotlin.library.schedule.v2.models.EventFlag
@@ -20,11 +23,13 @@ import info.metadude.kotlin.library.schedule.v2.models.PlannedEvent
 import info.metadude.kotlin.library.schedule.v2.models.RecordingMode
 import info.metadude.kotlin.library.schedule.v2.models.RecordingMode.RECORD_BY_DEFAULT
 import info.metadude.kotlin.library.schedule.v2.models.RecordingMode.RECORDING_FORBIDDEN
+import info.metadude.kotlin.library.schedule.v2.models.Reference
 import info.metadude.kotlin.library.schedule.v2.models.ReferenceType
 import info.metadude.kotlin.library.schedule.v2.models.Room
 import info.metadude.kotlin.library.schedule.v2.models.ScheduledEvent
 import org.threeten.bp.OffsetDateTime
 import org.threeten.bp.temporal.ChronoField
+import java.net.URI
 import info.metadude.android.eventfahrplan.network.models.Location as LocationNetworkModel
 import info.metadude.android.eventfahrplan.network.models.Session as SessionNetworkModel
 
@@ -58,6 +63,7 @@ private fun ScheduledEvent.toSessionNetworkModel(
     sessionId = guid.toString(),
     sessionGuid = guid.toString(),
     abstractt = abstractText?.value.sanitize(),
+    audioChannels = getAudioChannels(),
     dateText = day.date.toString(),
     dateUTC = start.toInstant().toEpochMilli(),
     dayIndex = day.index,
@@ -109,8 +115,42 @@ private fun ScheduledEvent.getLanguagesText() = languages
     ?.joinToString(LANGUAGE_DELIMITER)
     .orEmpty()
 
+private fun ReferenceType.audioType() = when (this) {
+    ReferenceType.AUDIO_STREAM -> AUDIO_STREAM
+    ReferenceType.INTERPRETATION -> INTERPRETATION
+    else -> null
+}
+
+internal fun ScheduledEvent.getAudioChannels(): List<AudioChannel> {
+    val channels = links.mapNotNull { it.toAudioChannel(languages.orEmpty()) }
+        .distinct()
+        .sortedBy { it.type == INTERPRETATION }
+    val linkedLanguages = channels.filter { it.type == INTERPRETATION }.flatMap { it.languages }
+    val announcements = interpretations.orEmpty().mapNotNull { it.languageTag() }
+        .distinctBy { it.lowercase() }
+        .filterNot { tag -> linkedLanguages.any { it.equals(tag, ignoreCase = true) } }
+        .map { AudioChannel(INTERPRETATION, url = null, languages = listOf(it)) }
+    return channels + announcements
+}
+
+internal fun Reference.toAudioChannel(spokenLanguages: List<String>): AudioChannel? {
+    val channelType = type.audioType() ?: return null
+    val uri = runCatching { URI(url.trim()) }.getOrNull() ?: return null
+    if (uri.host == null || uri.scheme?.lowercase() !in listOf("http", "https")) return null
+    val tags = if (channelType == AUDIO_STREAM && languages.isNullOrEmpty()) {
+        listOfNotNull(spokenLanguages.singleOrNull()?.languageTag())
+    } else {
+        languages.orEmpty().mapNotNull { it.languageTag() }.distinctBy { it.lowercase() }
+    }
+    return AudioChannel(channelType, uri.toString(), tags, mimeType, title.sanitize().ifEmpty { null })
+}
+
+private fun String.languageTag() = trim().takeIf { tag ->
+    tag.isNotEmpty() && tag.all { it.isLetterOrDigit() || it == '-' }
+}
+
 private fun ScheduledEvent.getLinks(): String {
-    val references = attachments + links
+    val references = attachments + links.filter { it.type.audioType() == null }
     return references.filter { it.type != ReferenceType.FEEDBACK }.toMarkdownLinks()
 }
 
