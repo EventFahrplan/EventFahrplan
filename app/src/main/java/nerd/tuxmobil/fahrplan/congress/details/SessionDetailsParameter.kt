@@ -1,5 +1,7 @@
 package nerd.tuxmobil.fahrplan.congress.details
 
+import nerd.tuxmobil.fahrplan.congress.details.SessionDetailsViewEvent.OnAudioChannelClick
+
 sealed interface SessionDetailsParameter {
     data class SessionDetails(
         val id: SessionDetailsProperty<String>,
@@ -11,6 +13,8 @@ sealed interface SessionDetailsParameter {
         val abstract: SessionDetailsProperty.MarkupLanguage,
         val description: SessionDetailsProperty.MarkupLanguage,
         val trackName: String,
+        val interpretation: SessionDetailsIconProperty<String>?,
+        val audioChannelUiStates: List<AudioChannelUiState>,
         val links: String,
         val startsAt: SessionDetailsProperty<String>,
         val endsAt: SessionDetailsProperty<String>,
@@ -20,3 +24,9 @@ sealed interface SessionDetailsParameter {
         val sessionLink: String,
     ) : SessionDetailsParameter
 }
+
+data class AudioChannelUiState(
+    val audioChannel: SessionDetailsProperty<String>,
+    val enabled: Boolean,
+    val viewEvent: OnAudioChannelClick,
+)

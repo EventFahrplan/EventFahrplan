@@ -33,6 +33,9 @@ internal fun darkColorScheme() = androidx.compose.material3.darkColorScheme(
     appBarTitleText = colorResource(R.color.text_primary),
     appBarNavigationIcon = colorResource(R.color.text_primary),
     appBarActionIcon = colorResource(R.color.app_bar_action_icon),
+    // Button
+    buttonContent = colorResource(R.color.background_primary),
+    buttonContainer = colorResource(R.color.colorAccent),
     // Alarms screen
     sessionAlarmItemBellIconText = colorResource(R.color.session_alarm_item_bell_icon_text),
     // Session details screen
@@ -90,6 +93,9 @@ internal fun lightColorScheme() = androidx.compose.material3.lightColorScheme(
     appBarTitleText = colorResource(R.color.text_primary),
     appBarNavigationIcon = colorResource(R.color.text_primary),
     appBarActionIcon = colorResource(R.color.app_bar_action_icon),
+    // Button
+    buttonContent = colorResource(R.color.background_primary),
+    buttonContainer = colorResource(R.color.colorAccent),
     // Alarms screen
     sessionAlarmItemBellIconText = colorResource(R.color.session_alarm_item_bell_icon_text),
     // Session details screen
@@ -138,6 +144,8 @@ private fun Material3ColorScheme.toColorScheme(
     appBarTitleText: Color,
     appBarNavigationIcon: Color,
     appBarActionIcon: Color,
+    buttonContent: Color,
+    buttonContainer: Color,
     sessionAlarmItemBellIconText: Color,
     sessionDetailBarText: Color,
     sessionDetailBarIcon: Color,
@@ -225,6 +233,8 @@ private fun Material3ColorScheme.toColorScheme(
         appBarTitleText = appBarTitleText,
         appBarNavigationIcon = appBarNavigationIcon,
         appBarActionIcon = appBarActionIcon,
+        buttonContent = buttonContent,
+        buttonContainer = buttonContainer,
         sessionAlarmItemBellIconText = sessionAlarmItemBellIconText,
         sessionDetailBarText = sessionDetailBarText,
         sessionDetailBarIcon = sessionDetailBarIcon,

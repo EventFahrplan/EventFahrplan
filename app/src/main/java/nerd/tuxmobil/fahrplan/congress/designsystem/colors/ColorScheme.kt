@@ -70,6 +70,8 @@ data class ColorScheme(
     val appBarTitleText: Color,
     val appBarNavigationIcon: Color,
     val appBarActionIcon: Color,
+    val buttonContent: Color,
+    val buttonContainer: Color,
     val sessionAlarmItemBellIconText: Color,
     val sessionDetailBarText: Color,
     val sessionDetailBarIcon: Color,

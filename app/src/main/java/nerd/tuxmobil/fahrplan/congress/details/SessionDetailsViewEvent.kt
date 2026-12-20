@@ -12,4 +12,5 @@ sealed interface SessionDetailsViewEvent {
     data class OnAddAlarm(val alarmTime: Int) : SessionDetailsViewEvent
     data object OnDeleteAlarmClick : SessionDetailsViewEvent
     data object OnNavigateToRoomClick : SessionDetailsViewEvent
+    data class OnAudioChannelClick(val url: String) : SessionDetailsViewEvent
 }

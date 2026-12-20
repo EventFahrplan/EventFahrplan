@@ -52,6 +52,7 @@ internal class SessionDetailsViewModelFactory(
             externalNavigation = externalNavigation,
             sessionDetailsParameterFactory = SessionDetailsParameterFactory(
                 repository = appRepository,
+                resources = resourceResolving,
                 markupLanguage = buildConfigProvision.serverBackendType.markupLanguage,
                 sessionPropertiesFormatting = SessionPropertiesFormatter(resourceResolving),
                 contentDescriptionFormatting = ContentDescriptionFormatter(resourceResolving),

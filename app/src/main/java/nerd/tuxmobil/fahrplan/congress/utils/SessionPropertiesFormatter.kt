@@ -5,6 +5,7 @@ import nerd.tuxmobil.fahrplan.congress.R
 import nerd.tuxmobil.fahrplan.congress.commons.ResourceResolving
 import nerd.tuxmobil.fahrplan.congress.models.Location
 import nerd.tuxmobil.fahrplan.congress.models.Session
+import java.util.Locale
 
 class SessionPropertiesFormatter(
     private val resourceResolving: ResourceResolving,
@@ -26,6 +27,24 @@ class SessionPropertiesFormatter(
     override fun getFormattedLinks(links: String): String {
         // language=regex
         return links.replace("\\)${Regex.escape(MARKDOWN_LINKS_DELIMITER)}".toRegex(), ")<br>")
+    }
+
+    // Android has no display names for these sign languages.
+    private val signLanguageNameByAbbreviation = mapOf(
+        "asq" to R.string.sign_language_asq,
+        "gsg" to R.string.sign_language_gsg,
+        "ils" to R.string.sign_language_ils,
+        "sgg" to R.string.sign_language_sgg,
+    )
+
+    override fun getAudioChannelTitle(languageTag: String): String {
+        val locale = Locale.forLanguageTag(languageTag)
+        val nameResource = signLanguageNameByAbbreviation[locale.language]
+        return if (nameResource == null) {
+            locale.displayName.ifEmpty { languageTag }
+        } else {
+            resourceResolving.getString(nameResource)
+        }
     }
 
     /**
