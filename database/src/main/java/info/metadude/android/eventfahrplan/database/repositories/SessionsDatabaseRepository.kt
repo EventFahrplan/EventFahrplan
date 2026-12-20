@@ -20,7 +20,8 @@ interface SessionsDatabaseRepository {
     fun updateSessions(
         contentValuesBySessionId: List<Pair<String, ContentValues>>,
         locationContentValuesBySessionId: Map<String, ContentValues>,
-        toBeDeletedSessionIds: List<String>
+        audioChannelsContentValuesBySessionId: Map<String, List<ContentValues>>,
+        toBeDeletedSessionIds: List<String>,
     )
 
     fun querySessionBySessionId(sessionId: String): Session

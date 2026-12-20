@@ -93,7 +93,7 @@ class RealSessionsDatabaseRepositoryLocationsTest {
             session("a1b2c3d4-0000-4000-8000-000000000001", CONGRESS_CENTER),
             session("a1b2c3d4-0000-4000-8000-000000000002", CONFERENCE_CENTER),
         )
-        repository.updateSessions(emptyList(), emptyMap(), listOf("a1b2c3d4-0000-4000-8000-000000000002"))
+        repository.updateSessions(emptyList(), emptyMap(), emptyMap(), listOf("a1b2c3d4-0000-4000-8000-000000000002"))
         assertThat(locationsCount()).isEqualTo(1)
         assertThat(locationsBySessionId()).containsExactly("a1b2c3d4-0000-4000-8000-000000000001", CONGRESS_CENTER)
     }
@@ -118,7 +118,7 @@ class RealSessionsDatabaseRepositoryLocationsTest {
         val locations = sessions
             .mapNotNull { session -> session.location?.let { session.sessionId to it.toContentValues() } }
             .toMap()
-        repository.updateSessions(contentValues, locations, emptyList())
+        repository.updateSessions(contentValues, locations, emptyMap(), emptyList())
     }
 
     private fun locationsBySessionId() = repository.querySessionsOrderedByDateUtc()
