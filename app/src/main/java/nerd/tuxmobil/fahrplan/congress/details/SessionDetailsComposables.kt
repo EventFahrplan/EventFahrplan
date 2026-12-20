@@ -237,19 +237,32 @@ fun SessionDetails(
                 Title(title)
                 Subtitle(subtitle)
                 Column(Modifier.padding(top = dimensionResource(R.dimen.session_details_extra_space_above_metadata))) {
+                    RoomName(roomName)
+                    LocationName(location)
                     SpeakerNamesAndLanguages(
                         speakerNamesProperty = speakerNames,
                         speakerCount = speakerCount,
                         languagesProperty = languages,
                     )
-                    RoomName(roomName)
-                    LocationName(location)
+                    if (interpretationText.isNotEmpty()) {
+                        MetadataItem(
+                            text = interpretationText.uppercase(),
+                            contentDescription = interpretationText,
+                            icon = if (isC3lingo) R.drawable.ic_c3lingo else R.drawable.ic_translate,
+                        )
+                    }
                     if (isRecordingOptOut) {
                         NotRecorded()
                     }
                 }
                 Abstract(abstract, htmlStyle)
                 Description(description, htmlStyle)
+                if (listeningChannels.isNotEmpty()) {
+                    Column(Modifier.padding(top = dimensionResource(R.dimen.session_details_extra_space_above_section_header))) {
+                        TextSectionHeader(text = stringResource(R.string.session_details_listen))
+                        ListenChannels(listeningChannels, isListeningEnabled)
+                    }
+                }
                 Links(links, htmlStyle, Modifier.padding(top = dimensionResource(R.dimen.session_details_extra_space_above_section_header)))
                 TrackName(trackName, Modifier.padding(top = dimensionResource(R.dimen.session_details_extra_space_above_section_header)))
                 SessionLink(
@@ -844,6 +857,9 @@ private fun SessionDetailsContentPreview() {
                     abstract = Markdown(stringResource(R.string.placeholder_session_abstract)),
                     description = Markdown(stringResource(R.string.placeholder_session_description)),
                     trackName = stringResource(R.string.placeholder_session_track),
+                    interpretationText = stringResource(R.string.session_details_interpreted_into, "Polish"),
+                    isC3lingo = true,
+                    listeningChannels = listOf(ListeningChannel("Polish", "Listen in Polish", "https://audio.c3lingo.org/#Saal_1_2_More")),
                     links = stringResource(R.string.placeholder_session_links),
                     startsAt = SessionDetailsProperty(stringResource(R.string.placeholder_session_date), ""),
                     endsAt = SessionDetailsProperty("6:00 PM", ""),

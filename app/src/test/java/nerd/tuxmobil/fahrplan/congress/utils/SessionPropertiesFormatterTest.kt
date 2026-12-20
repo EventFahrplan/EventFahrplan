@@ -10,6 +10,7 @@ import org.junit.jupiter.api.fail
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.Arguments.of
 import org.junit.jupiter.params.provider.MethodSource
+import java.util.Locale
 
 class SessionPropertiesFormatterTest {
 
@@ -65,6 +66,21 @@ class SessionPropertiesFormatterTest {
         val links = "[VOC projects](https://www.voc.com/projects/),[POC](https://poc.com/QXut1XBymAk)"
         val expected = "[VOC projects](https://www.voc.com/projects/)<br>[POC](https://poc.com/QXut1XBymAk)"
         assertThat(formatter.getFormattedLinks(links)).isEqualTo(expected)
+    }
+
+    @Test
+    fun `getAudioChannelTitle uses the localized language and region`() {
+        val language = Locale.forLanguageTag("pt-BR").displayName
+        assertThat(formatter.getAudioChannelTitle("pt-BR")).isEqualTo(language)
+    }
+
+    @Test
+    fun `getAudioChannelTitle names sign languages unknown to Android`() {
+        assertThat(formatter.getAudioChannelTitle("asq")).isEqualTo("Austrian Sign Language")
+        assertThat(formatter.getAudioChannelTitle("gsg")).isEqualTo("German Sign Language")
+        assertThat(formatter.getAudioChannelTitle("ils")).isEqualTo("International Sign")
+        assertThat(formatter.getAudioChannelTitle("sgg")).isEqualTo("Swiss German Sign Language")
+        assertThat(formatter.getAudioChannelTitle("xyz")).isEqualTo("xyz")
     }
 
     @Test
@@ -165,6 +181,10 @@ class SessionPropertiesFormatterTest {
         override fun getString(id: Int, vararg formatArgs: Any): String {
             return when (id) {
                 R.string.session_details_session_id -> "ID: ${formatArgs.first()}"
+                R.string.sign_language_asq -> "Austrian Sign Language"
+                R.string.sign_language_gsg -> "German Sign Language"
+                R.string.sign_language_ils -> "International Sign"
+                R.string.sign_language_sgg -> "Swiss German Sign Language"
                 else -> fail("Unknown string id : $id")
             }
         }

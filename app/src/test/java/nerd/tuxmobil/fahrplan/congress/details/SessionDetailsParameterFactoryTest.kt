@@ -4,9 +4,12 @@ import com.google.common.truth.Truth.assertThat
 import info.metadude.android.eventfahrplan.commons.temporal.Duration
 import info.metadude.android.eventfahrplan.commons.temporal.Moment
 import info.metadude.android.eventfahrplan.commons.temporal.Moment.Companion.MILLISECONDS_OF_ONE_DAY
+import nerd.tuxmobil.fahrplan.congress.R
 import nerd.tuxmobil.fahrplan.congress.commons.FormattingDelegate
+import nerd.tuxmobil.fahrplan.congress.commons.ResourceResolving
 import nerd.tuxmobil.fahrplan.congress.details.SessionDetailsProperty.MarkupLanguage.Html
 import nerd.tuxmobil.fahrplan.congress.details.SessionDetailsProperty.MarkupLanguage.Markdown
+import nerd.tuxmobil.fahrplan.congress.models.AudioChannel
 import nerd.tuxmobil.fahrplan.congress.models.MarkupLanguage
 import nerd.tuxmobil.fahrplan.congress.models.Location
 import nerd.tuxmobil.fahrplan.congress.models.Session
@@ -36,6 +39,11 @@ class SessionDetailsParameterFactoryTest {
                 abstractt = "Session abstract",
                 description = "Session description",
                 track = "Session track",
+                audioChannels = listOf(
+                    AudioChannel(false, listOf("en"), "https://example.org/#floor"),
+                    AudioChannel(true, listOf("pl", "en"), "https://audio.c3lingo.org/#more"),
+                    AudioChannel(true, listOf("gsg"), null),
+                ),
                 links = "[VOC projects](https://www.voc.com/projects/),[POC](https://poc.com/QXut1XBymAk)",
                 dateUTC = 100,
                 duration = Duration.ofMinutes(45),
@@ -52,6 +60,12 @@ class SessionDetailsParameterFactoryTest {
         assertThat(parameters.abstract).isEqualTo(Markdown("Session abstract"))
         assertThat(parameters.description).isEqualTo(Markdown("Session description"))
         assertThat(parameters.trackName).isEqualTo("Session track")
+        assertThat(parameters.interpretationText).isEqualTo("Interpreted into Polish, English, German Sign Language")
+        assertThat(parameters.isC3lingo).isTrue()
+        assertThat(parameters.listeningChannels).containsExactly(
+            ListeningChannel("English", "Listen in English", "https://example.org/#floor"),
+            ListeningChannel("Polish, English", "Listen in Polish, English", "https://audio.c3lingo.org/#more"),
+        ).inOrder()
         assertThat(parameters.links).isEqualTo(
             """<a href="https://www.voc.com/projects/">VOC projects</a>,<a href="https://poc.com/QXut1XBymAk">POC</a>"""
         )
@@ -120,6 +134,7 @@ class SessionDetailsParameterFactoryTest {
         markupLanguage: MarkupLanguage = MarkupLanguage.Markdown,
     ) = SessionDetailsParameterFactory(
         repository = mock(),
+        resources = FakeResources,
         markupLanguage = markupLanguage,
         sessionPropertiesFormatting = FakeSessionPropertiesFormatting(),
         contentDescriptionFormatting = EmptyContentDescriptionFormatter(),
@@ -133,6 +148,16 @@ class SessionDetailsParameterFactoryTest {
     /**
      * Treats the epoch day of the given moment as day 1 of November 2021.
      */
+    private object FakeResources : ResourceResolving {
+        override fun getString(id: Int, vararg formatArgs: Any) = when (id) {
+            R.string.session_details_interpreted_into -> "Interpreted into ${formatArgs.single()}"
+            R.string.session_details_listen_in_language -> "Listen in ${formatArgs.single()}"
+            else -> error("Unknown string id: $id")
+        }
+
+        override fun getQuantityString(id: Int, quantity: Int, vararg formatArgs: Any): Nothing = error("Unexpected quantity")
+    }
+
     private class FakeFormattingDelegate : FormattingDelegate {
 
         private fun Moment.dayOfMonth() = 1 + toMilliseconds() / MILLISECONDS_OF_ONE_DAY
@@ -182,6 +207,12 @@ class SessionDetailsParameterFactoryTest {
     private class FakeSessionPropertiesFormatting : SessionPropertiesFormatting {
         override fun getFormattedSessionId(sessionId: String) = "ID: 2342"
         override fun getFormattedLinks(links: String) = ""
+        override fun getAudioChannelTitle(languageTag: String) = when (languageTag) {
+            "en" -> "English"
+            "pl" -> "Polish"
+            "gsg" -> "German Sign Language"
+            else -> error("Unexpected language: $languageTag")
+        }
         override fun getFormattedUrl(url: String) = SAMPLE_SESSION_URL
         override fun getFormattedSpeakers(session: Session) = "Jane Doe, John Doe"
         override fun getLanguageText(session: Session) = "de, en"

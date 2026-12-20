@@ -4,13 +4,18 @@ import androidx.core.net.toUri
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import info.metadude.android.eventfahrplan.commons.logging.Logging
+import info.metadude.android.eventfahrplan.commons.temporal.Duration
+import info.metadude.android.eventfahrplan.commons.temporal.Moment
 import info.metadude.android.eventfahrplan.commons.testing.MainDispatcherTestExtension
 import info.metadude.android.eventfahrplan.commons.testing.verifyInvokedNever
 import info.metadude.android.eventfahrplan.commons.testing.verifyInvokedOnce
 import info.metadude.kotlin.library.roomstates.base.models.State
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import nerd.tuxmobil.fahrplan.congress.TestExecutionContext
 import nerd.tuxmobil.fahrplan.congress.alarms.AlarmServices
@@ -42,6 +47,7 @@ import nerd.tuxmobil.fahrplan.congress.details.SessionDetailsViewEvent.OnSession
 import nerd.tuxmobil.fahrplan.congress.details.SessionDetailsViewEvent.OnShareClick
 import nerd.tuxmobil.fahrplan.congress.details.SessionDetailsViewEvent.OnShareToChaosflixClick
 import nerd.tuxmobil.fahrplan.congress.models.Alarm
+import nerd.tuxmobil.fahrplan.congress.models.AudioChannel
 import nerd.tuxmobil.fahrplan.congress.models.Meta
 import nerd.tuxmobil.fahrplan.congress.models.Room
 import nerd.tuxmobil.fahrplan.congress.models.Session
@@ -126,6 +132,56 @@ class SessionDetailsViewModelTest {
             viewModel.uiState.test {
                 assertThat(awaitItem()).isEqualTo(SessionDetailsUiState(Loading))
                 expectNoEvents()
+            }
+        }
+
+        @OptIn(ExperimentalCoroutinesApi::class)
+        @Test
+        fun `listening is enabled from ten minutes before the session until its end`() = runTest {
+            val session = Session(
+                sessionId = "S1",
+                dateUTC = testScheduler.currentTime + Duration.ofMinutes(11).toWholeMilliseconds(),
+                duration = Duration.ofMinutes(30),
+                audioChannels = listOf(AudioChannel(true, listOf("de"), "https://example.org/live")),
+            )
+            val viewModel = createViewModel(
+                repository = createRepository(selectedSessionFlow = flowOf(session)),
+                settingsRepository = createSettingsRepository(settingsStream = flowOf(Settings())),
+                now = { Moment.ofEpochMilli(testScheduler.currentTime) },
+            )
+            viewModel.uiState.test {
+                suspend fun isListeningEnabled(): Boolean {
+                    val state = awaitItem().sessionDetailsState as Success
+                    return (state.sessionDetailsParameter as SessionDetails).isListeningEnabled
+                }
+                assertThat(isListeningEnabled()).isFalse()
+                advanceTimeBy(Duration.ofMinutes(1).toWholeMilliseconds())
+                expectNoEvents()
+                runCurrent()
+                assertThat(isListeningEnabled()).isTrue()
+                advanceTimeBy(Duration.ofMinutes(40).toWholeMilliseconds())
+                expectNoEvents()
+                runCurrent()
+                assertThat(isListeningEnabled()).isFalse()
+            }
+        }
+
+        @Test
+        fun `listening stays disabled for an interpretation without a link`() = runTest {
+            val session = Session(
+                sessionId = "S1",
+                dateUTC = 100,
+                duration = Duration.ofMinutes(30),
+                audioChannels = listOf(AudioChannel(true, listOf("gsg"), null)),
+            )
+            val viewModel = createViewModel(
+                repository = createRepository(selectedSessionFlow = flowOf(session)),
+                settingsRepository = createSettingsRepository(settingsStream = flowOf(Settings())),
+                now = { session.startsAt },
+            )
+            viewModel.uiState.test {
+                val state = awaitItem().sessionDetailsState as Success
+                assertThat((state.sessionDetailsParameter as SessionDetails).isListeningEnabled).isFalse()
             }
         }
 
@@ -724,7 +780,8 @@ class SessionDetailsViewModelTest {
         feedbackUrlComposition: FeedbackUrlComposition = mock(),
         roomStateFormatting: RoomStateFormatting = mock(),
         indoorNavigation: IndoorNavigation = mock(),
-        runsAtLeastOnAndroidTiramisu: Boolean = false
+        runsAtLeastOnAndroidTiramisu: Boolean = false,
+        now: () -> Moment = { Moment.now() },
     ) = SessionDetailsViewModel(
         repository = repository,
         settingsRepository = settingsRepository,
@@ -741,7 +798,8 @@ class SessionDetailsViewModelTest {
         feedbackUrlComposition = feedbackUrlComposition,
         indoorNavigation = indoorNavigation,
         roomStateFormatting = roomStateFormatting,
-        runsAtLeastOnAndroidTiramisu = runsAtLeastOnAndroidTiramisu
+        runsAtLeastOnAndroidTiramisu = runsAtLeastOnAndroidTiramisu,
+        now = now,
     )
 
     private fun createSessionDetailsParameterFactory() = mock<SessionDetailsParameterFactory> {
@@ -755,6 +813,9 @@ class SessionDetailsViewModelTest {
             abstract = Markdown(""),
             description = Markdown(""),
             trackName = "",
+            interpretationText = "",
+            isC3lingo = false,
+            listeningChannels = emptyList(),
             links = "",
             startsAt = SessionDetailsProperty("", ""),
             endsAt = SessionDetailsProperty("", ""),
