@@ -1046,6 +1046,7 @@ object AppRepository : SearchRepository,
             contentValuesBySessionId = toBeUpdated,
             locationContentValuesBySessionId = locationBySessionId,
             toBeDeletedSessionIds = toBeDeleted,
+            audioChannelsBySessionId = toBeUpdatedSessions.associate { it.sessionId to it.audioChannels },
         )
         refreshFavoriteSessions()
         refreshSessions()

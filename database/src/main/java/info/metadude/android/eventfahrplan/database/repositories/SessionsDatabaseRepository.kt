@@ -3,6 +3,7 @@ package info.metadude.android.eventfahrplan.database.repositories
 import android.content.ContentValues
 import android.content.Context
 import info.metadude.android.eventfahrplan.commons.logging.Logging
+import info.metadude.android.eventfahrplan.database.models.AudioChannel
 import info.metadude.android.eventfahrplan.database.models.ColumnStatistic
 import info.metadude.android.eventfahrplan.database.models.Session
 import info.metadude.android.eventfahrplan.database.sqliteopenhelper.SessionsDBOpenHelper
@@ -20,7 +21,8 @@ interface SessionsDatabaseRepository {
     fun updateSessions(
         contentValuesBySessionId: List<Pair<String, ContentValues>>,
         locationContentValuesBySessionId: Map<String, ContentValues>,
-        toBeDeletedSessionIds: List<String>
+        toBeDeletedSessionIds: List<String>,
+        audioChannelsBySessionId: Map<String, List<AudioChannel>> = emptyMap(),
     )
 
     fun querySessionBySessionId(sessionId: String): Session

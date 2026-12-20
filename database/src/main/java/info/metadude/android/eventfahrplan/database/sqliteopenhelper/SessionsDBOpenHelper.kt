@@ -4,7 +4,9 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import android.provider.BaseColumns._ID
+import androidx.core.content.contentValuesOf
 import androidx.core.database.sqlite.transaction
+import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.AudioChannelsTable
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.LocationsTable
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionByNotificationIdTable
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.SessionsTable
@@ -103,6 +105,10 @@ import info.metadude.android.eventfahrplan.database.extensions.addTextColumn
 import info.metadude.android.eventfahrplan.database.extensions.columnExists
 import info.metadude.android.eventfahrplan.database.extensions.dropTableIfExist
 import info.metadude.android.eventfahrplan.database.extensions.dropViewIfExist
+import info.metadude.android.eventfahrplan.database.extensions.getString
+import info.metadude.android.eventfahrplan.database.extensions.getStringOrNull
+import info.metadude.android.eventfahrplan.database.models.AudioChannel
+import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.AudioChannelsTable.Columns as AudioColumns
 
 internal class SessionsDBOpenHelper(context: Context) : SQLiteOpenHelper(
     context.applicationContext,
@@ -112,7 +118,7 @@ internal class SessionsDBOpenHelper(context: Context) : SQLiteOpenHelper(
 ) {
 
     private companion object {
-        const val DATABASE_VERSION = 21
+        const val DATABASE_VERSION = 22
         const val DATABASE_NAME = "lectures" // Keep table name to avoid database migration.
 
         // language=sql
@@ -184,6 +190,18 @@ internal class SessionsDBOpenHelper(context: Context) : SQLiteOpenHelper(
                     ");"
 
         // language=sql
+        const val AUDIO_CHANNELS_TABLE_CREATE =
+            "CREATE TABLE IF NOT EXISTS ${AudioChannelsTable.NAME} (" +
+                    "${AudioColumns.SESSION_ID} TEXT NOT NULL, " +
+                    "${AudioColumns.POSITION} INTEGER NOT NULL, " +
+                    "${AudioColumns.TYPE} TEXT NOT NULL, " +
+                    "${AudioColumns.URL} TEXT, " +
+                    "${AudioColumns.LANGUAGES} TEXT NOT NULL, " +
+                    "${AudioColumns.MIME_TYPE} TEXT, " +
+                    "${AudioColumns.TITLE} TEXT, " +
+                    "PRIMARY KEY (${AudioColumns.SESSION_ID}, ${AudioColumns.POSITION}))"
+
+        // language=sql
         const val SCHEDULE_STATISTIC_VIEW_CREATE =
             "CREATE VIEW IF NOT EXISTS ${StatisticsView.NAME} AS SELECT " +
                     "COUNT(CASE WHEN $TITLE IS NULL OR $TITLE = '' THEN 1 END) AS $TITLE_NONE, " +
@@ -240,6 +258,7 @@ internal class SessionsDBOpenHelper(context: Context) : SQLiteOpenHelper(
     override fun onCreate(db: SQLiteDatabase) = with(db) {
         transaction {
             execSQL(SESSIONS_TABLE_CREATE)
+            execSQL(AUDIO_CHANNELS_TABLE_CREATE)
             execSQL(SESSION_BY_NOTIFICATION_ID_TABLE_CREATE)
             execSQL(LOCATIONS_TABLE_CREATE)
             execSQL(SCHEDULE_STATISTIC_VIEW_CREATE)
@@ -355,8 +374,47 @@ internal class SessionsDBOpenHelper(context: Context) : SQLiteOpenHelper(
             dropViewIfExist(StatisticsView.NAME)
             execSQL(SCHEDULE_STATISTIC_VIEW_CREATE)
         }
+        if (oldVersion < 22) {
+            execSQL(AUDIO_CHANNELS_TABLE_CREATE)
+        }
     }
 
+}
+
+internal fun SQLiteDatabase.replaceAudioChannels(sessionId: String, channels: List<AudioChannel>) {
+    delete(AudioChannelsTable.NAME, "${AudioColumns.SESSION_ID} = ?", arrayOf(sessionId))
+    channels.forEachIndexed { index, channel ->
+        val values = contentValuesOf(
+            AudioColumns.SESSION_ID to sessionId,
+            AudioColumns.POSITION to index,
+            AudioColumns.TYPE to channel.type.name,
+            AudioColumns.URL to channel.url,
+            AudioColumns.LANGUAGES to channel.languages.joinToString(","),
+            AudioColumns.MIME_TYPE to channel.mimeType,
+            AudioColumns.TITLE to channel.title,
+        )
+        insertOrThrow(AudioChannelsTable.NAME, null, values)
+    }
+}
+
+internal fun SQLiteDatabase.readAudioChannels(sessionId: String?): Map<String, List<AudioChannel>> {
+    val selection = sessionId?.let { "${AudioColumns.SESSION_ID} = ?" }
+    val arguments = sessionId?.let { arrayOf(it) }
+    val order = "${AudioColumns.SESSION_ID}, ${AudioColumns.POSITION}"
+    val result = mutableMapOf<String, MutableList<AudioChannel>>()
+    query(AudioChannelsTable.NAME, null, selection, arguments, null, null, order).use { cursor ->
+        while (cursor.moveToNext()) {
+            val channel = AudioChannel(
+                type = AudioChannel.Type.valueOf(cursor.getString(AudioColumns.TYPE)),
+                url = cursor.getStringOrNull(AudioColumns.URL),
+                languages = cursor.getString(AudioColumns.LANGUAGES).split(',').filter { it.isNotEmpty() },
+                mimeType = cursor.getStringOrNull(AudioColumns.MIME_TYPE),
+                title = cursor.getStringOrNull(AudioColumns.TITLE),
+            )
+            result.getOrPut(cursor.getString(AudioColumns.SESSION_ID)) { mutableListOf() }.add(channel)
+        }
+    }
+    return result
 }
 
 private fun SQLiteDatabase.addIntegerColumn(columnName: String, default: Int?) {

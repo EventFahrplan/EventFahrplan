@@ -4,6 +4,7 @@ import android.content.ContentValues
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import info.metadude.android.eventfahrplan.commons.testing.MainDispatcherTestExtension
+import info.metadude.android.eventfahrplan.database.models.AudioChannel
 import info.metadude.android.eventfahrplan.database.models.ColumnStatistic
 import info.metadude.android.eventfahrplan.database.models.Session
 import info.metadude.android.eventfahrplan.database.repositories.SessionsDatabaseRepository
@@ -84,7 +85,9 @@ private class InMemorySessionDatabaseRepository : SessionsDatabaseRepository {
     override fun updateSessions(
         contentValuesBySessionId: List<Pair<String, ContentValues>>,
         locationContentValuesBySessionId: Map<String, ContentValues>,
-        toBeDeletedSessionIds: List<String>) {
+        toBeDeletedSessionIds: List<String>,
+        audioChannelsBySessionId: Map<String, List<AudioChannel>>,
+    ) {
         // hardcoded in class property
     }
 

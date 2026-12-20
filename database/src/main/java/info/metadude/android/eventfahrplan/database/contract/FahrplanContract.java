@@ -140,6 +140,22 @@ public interface FahrplanContract {
 
     }
 
+    interface AudioChannelsTable {
+
+        String NAME = "session_audio_channels";
+
+        interface Columns {
+
+            String SESSION_ID = "session_id";
+            String POSITION = "position";
+            String TYPE = "type";
+            String URL = "url";
+            String LANGUAGES = "languages";
+            String MIME_TYPE = "mime_type";
+            String TITLE = "title";
+        }
+    }
+
     interface LocationsTable {
 
         String NAME = "locations";

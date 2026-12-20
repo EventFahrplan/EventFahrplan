@@ -110,10 +110,13 @@ import info.metadude.android.eventfahrplan.database.extensions.insert
 import info.metadude.android.eventfahrplan.database.extensions.map
 import info.metadude.android.eventfahrplan.database.extensions.read
 import info.metadude.android.eventfahrplan.database.extensions.updateRow
+import info.metadude.android.eventfahrplan.database.models.AudioChannel
 import info.metadude.android.eventfahrplan.database.models.ColumnStatistic
 import info.metadude.android.eventfahrplan.database.models.Location
 import info.metadude.android.eventfahrplan.database.models.Session
 import info.metadude.android.eventfahrplan.database.sqliteopenhelper.SessionsDBOpenHelper
+import info.metadude.android.eventfahrplan.database.sqliteopenhelper.readAudioChannels
+import info.metadude.android.eventfahrplan.database.sqliteopenhelper.replaceAudioChannels
 
 internal class RealSessionsDatabaseRepository(
 
@@ -172,7 +175,8 @@ internal class RealSessionsDatabaseRepository(
     override fun updateSessions(
             contentValuesBySessionId: List<Pair</* sessionId */ String, ContentValues>>,
             locationContentValuesBySessionId: Map</* sessionId */ String, ContentValues>,
-            toBeDeletedSessionIds: List</* sessionId */ String>
+            toBeDeletedSessionIds: List</* sessionId */ String>,
+            audioChannelsBySessionId: Map<String, List<AudioChannel>>,
     ) = with(sqLiteOpenHelper) {
         writableDatabase.transaction {
             val locationIds = mutableMapOf<ContentValues, Long>()
@@ -182,8 +186,10 @@ internal class RealSessionsDatabaseRepository(
                 }
                 val sessionValues = ContentValues(contentValues).apply { put(LOCATION_ID, locationId) }
                 upsertSession(sessionId, sessionValues)
+                replaceAudioChannels(sessionId, audioChannelsBySessionId[sessionId].orEmpty())
             }
             toBeDeletedSessionIds.forEach { toBeDeletedSessionId ->
+                replaceAudioChannels(toBeDeletedSessionId, emptyList())
                 deleteSession(toBeDeletedSessionId)
             }
             deleteUnreferencedLocations()
@@ -261,7 +267,7 @@ internal class RealSessionsDatabaseRepository(
 
     override fun querySessionBySessionId(sessionId: String): Session {
         return try {
-            query {
+            query(sessionId) {
                 read(SessionsTable.NAME,
                         selection = "$SESSION_ID=?",
                         selectionArgs = arrayOf(sessionId))
@@ -325,7 +331,13 @@ internal class RealSessionsDatabaseRepository(
         )
     }
 
-    private fun query(query: SQLiteDatabase.() -> Cursor): List<Session> = with(sqLiteOpenHelper.readableDatabase) {
+    private fun query(sessionId: String? = null, query: SQLiteDatabase.() -> Cursor): List<Session> = with(sqLiteOpenHelper.readableDatabase) {
+        val channels = try {
+            readAudioChannels(sessionId)
+        } catch (e: SQLiteException) {
+            e.printStackTrace()
+            emptyMap()
+        }
         val cursor = try {
             query()
         } catch (e: SQLiteException) {
@@ -346,6 +358,7 @@ internal class RealSessionsDatabaseRepository(
                     sessionId = cursor.getString(SESSION_ID),
                     sessionGuid = cursor.getStringOrNull(SESSION_GUID),
                     abstractt = cursor.getString(ABSTRACT),
+                    audioChannels = channels[cursor.getString(SESSION_ID)].orEmpty(),
                     dateText = cursor.getString(DATE_TEXT),
                     dateUTC = cursor.getLong(DATE_UTC),
                     dayIndex = cursor.getInt(DAY_INDEX),
