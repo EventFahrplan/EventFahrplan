@@ -23,8 +23,9 @@
     <string name="share_as_json">Udostępnij jako JSON (dla Chaosflix)</string>
     <!-- AlertDialog -->
     <string name="OK">OK</string>
-    <!-- CertificateErrorFragment -->
-    <string name="certificate_error_message">        Nie udało się nawiązać bezpiecznego połączenia.\n
+    <!-- Certificate error -->
+    <string name="certificate_error_message">
+        Nie udało się nawiązać bezpiecznego połączenia.\n
         (<xliff:g example="Unknown Error" id="error">%s</xliff:g>)
     </string>
     <string name="certificate_error_title">Dodanie certyfikatu nie powiodło się.</string>
@@ -38,10 +39,12 @@
     <string name="dlg_err_failed_parse_failure">Nie udało się przetworzyć odpowiedzi</string>
     <string name="dlg_err_failed_http_cleartext_not_permitted">HTTP nie jest dozwolony. Proszę użyć HTTPS.</string>
     <string name="dlg_err_schedule_data">Błąd danych agendy</string>
-    <string name="dlg_err_schedule_data_empty">        Nie ma nic do wyświetlenia. Agenda w wersji \"<xliff:g example="0.99" id="version">%s</xliff:g>\"
+    <string name="dlg_err_schedule_data_empty">
+        Nie ma nic do wyświetlenia. Agenda w wersji \"<xliff:g example="0.99" id="version">%s</xliff:g>\"
         nie zawiera żadnych sesji.
     </string>
-    <string name="dlg_err_schedule_data_empty_without_version">        Nie ma nic do wyświetlenia. Agenda nie zawiera żadnych sesji.
+    <string name="dlg_err_schedule_data_empty_without_version">
+        Nie ma nic do wyświetlenia. Agenda nie zawiera żadnych sesji.
     </string>
     <string name="uptodate">Agenda jest aktualna.</string>
     <string name="navigate_back_content_description">Wstecz</string>
@@ -53,19 +56,23 @@
     <string name="schedule_no_schedule_data_title">Nie ma jeszcze agendy</string>
     <string name="schedule_no_schedule_data_subtitle">Prosimy, wróć później</string>
     <string name="appVersion">Wersja aplikacji: <xliff:g example="1.40.2" id="appVersion">%s</xliff:g></string>
-    <string name="schedule_updated_to">        Zaktualizowano do <xliff:g example="Mildenberg 2018-01-16 16:50" id="version">%s</xliff:g>
+    <string name="schedule_updated_to">
+        Zaktualizowano do <xliff:g example="Mildenberg 2018-01-16 16:50" id="version">%s</xliff:g>
     </string>
-    <string name="schedule_updated">        Agenda została zaktualizowana.
+    <string name="schedule_updated">
+        Agenda została zaktualizowana.
     </string>
     <string name="settings">Ustawienia</string>
     <string name="session_details_screen_name">Szczegóły</string>
     <string name="session_details_section_title_track">Tematyka</string>
     <string name="session_details_section_title_session_online">Wydarzenie online</string>
     <string name="session_details_section_title_links">Odnośniki</string>
+    <string name="session_details_section_title_identifiers">Identyfikatory</string>
     <string name="choose_alarm_time">Wybierz czas przypomnienia</string>
     <string name="reminders">Przypomnienia</string>
     <string name="usage">Wskazówka:\n\Jeśli chcesz ustawić przypomnienie, przytrzymaj dłużej sesję.</string>
-    <string name="about_libraries_statement">        Ta aplikacja używa następujących bibliotek: <xliff:g example="Kotlin, Espresso" id="libs">%s</xliff:g>
+    <string name="about_libraries_statement">
+        Ta aplikacja używa następujących bibliotek: <xliff:g example="Kotlin, Espresso" id="libs">%s</xliff:g>
     </string>
     <string name="about_data_privacy_statement_german">Oświadczenie o ochronie prywatności (w języku niemieckim)</string>
     <string name="about_f_droid_listing">Strona na F-Droid</string>
@@ -83,10 +90,14 @@
     <string name="schedule_changes_no_changes_title">Brak zmian w agendzie</string>
     <string name="schedule_changes_no_changes_subtitle">Aplikacja okresowo sprawdza, czy były zmiany</string>
     <string name="favorites_no_favorites_title">Brak ulubionych sesji</string>
-    <string name="favorites_no_favorites_subtitle">Dotknij gwiazdki na pasku menu, aby polubić daną sesję</string>
+    <string name="favorites_no_favorites_subtitle">Dotknij gwiazdkę na pasku aby dodać do ulubionych</string>
     <string name="schedule_changes">Zmiany w agendzie</string>
+    <string name="schedule_changes_favorites_filter">Pokaż tylko ulubione</string>
+    <string name="schedule_changes_no_favorite_changes_title">Brak zmian dla twoich ulubionych</string>
+    <string name="schedule_changes_no_favorite_changes_subtitle">Wyłącz filtr aby zobaczyć wszystkie zmiany grafiku</string>
     <!-- Schedule changes statistic -->
     <string name="schedule_changes_statistic_title">Aktualizacja grafiku</string>
+    <string name="schedule_changes_statistic_favorites_filter">Pokaż tylko zmiany ulubionych</string>
     <string name="schedule_changes_statistic_update_to">Zaktualizowano do wersji grafiku: <xliff:g example="1.42.0" id="scheduleVersion">%s</xliff:g></string>
     <string name="schedule_changes_statistic_new">Nowe</string>
     <string name="schedule_changes_statistic_new_content_description">Nowe sesje: <xliff:g example="60" id="count">%d</xliff:g></string>
@@ -112,16 +123,23 @@
     <string name="dlg_delete_all_favorites">Usunąć wszystkie ulubione?</string>
     <string name="dlg_delete_all_favorites_delete_all">Usuń wszystkie</string>
     <string name="share_error_activity_not_found">Odpowiednia aplikacja nie jest zainstalowana.</string>
+    <string name="app_chooser_title">Otwórz z</string>
     <!-- Build information -->
-    <string name="build_info_time">        Czas kompilacji: <xliff:g example="2015-12-27T13:42Z" id="build_time">%s</xliff:g>\
+    <string name="build_info_time">
+        Czas kompilacji: <xliff:g example="2015-12-27T13:42Z" id="build_time">%s</xliff:g>\
     </string>
-    <string name="modified_at">        Ostatnia modyfikacja: <xliff:g example="2015-12-26T23:24Z" id="modification_time">%s</xliff:g></string>
-    <string name="build_info_version_code">        Kod wersji: <xliff:g example="42" id="version_code">%s</xliff:g>
+    <string name="modified_at">
+        Ostatnia modyfikacja: <xliff:g example="2015-12-26T23:24Z" id="modification_time">%s</xliff:g>
+</string>
+    <string name="build_info_version_code">
+        Kod wersji: <xliff:g example="42" id="version_code">%s</xliff:g>
     </string>
-    <string name="build_info_hash">        Hash wersji: <xliff:g example="e1f2g3h-dirty" id="build_hash">%s</xliff:g>
+    <string name="build_info_hash">
+        Hash wersji: <xliff:g example="e1f2g3h-dirty" id="build_hash">%s</xliff:g>
     </string>
     <!-- App disclaimer -->
-    <string name="app_disclaimer">        Ta aplikacja oparta jest na kodzie aplikacji &#8220;EventFahrplan&#8221;.
+    <string name="app_disclaimer">
+        Ta aplikacja oparta jest na kodzie aplikacji &#8220;EventFahrplan&#8221;.
         Używają jej uczestnicy organizowanych przez Chaos Computer Club corocznego kongresu oraz obozu,
         aby być na bieżąco z programem wydarzenia.
     </string>
@@ -135,27 +153,35 @@
     <string name="snack_engage_landscape_orientation_title">Wypróbuj tryb poziomy</string>
     <string name="snack_engage_landscape_orientation_action">Obróć urządzenie!</string>
     <!-- TraceDroid -->
-    <string name="trace_droid_dialog_title">        Wyślij <xliff:g example="33C3 Schedule" id="appName">%s</xliff:g> raport o awarii &#8230;
+    <string name="trace_droid_dialog_title">
+        Wyślij <xliff:g example="33C3 Schedule" id="appName">%s</xliff:g> raport o awarii &#8230;
     </string>
-    <string name="trace_droid_dialog_message">        Wykryto problem z aplikacją <xliff:g example="33C3 Schedule" id="appName">%s</xliff:g>.
+    <string name="trace_droid_dialog_message">
+        Wykryto problem z aplikacją <xliff:g example="33C3 Schedule" id="appName">%s</xliff:g>.
         Możesz nam pomóc wysyłając nam raport o awarii, tak aby udało się nam
         zidentyfikować jej przyczynę. Jeśli możesz, opisz jak i kiedy doszło
         do tego błędu.
     </string>
-    <string name="trace_droid_button_title_send">        Otwórz email
+    <string name="trace_droid_button_title_send">
+        Otwórz email
     </string>
-    <string name="trace_droid_no_email_app">        Brak kompatybilnego klienta pocztowego.
+    <string name="trace_droid_no_email_app">
+        Brak kompatybilnego klienta pocztowego.
     </string>
-    <string name="trace_droid_button_title_no">        Nie
+    <string name="trace_droid_button_title_no">
+        Nie
     </string>
-    <string name="trace_droid_button_title_later">        Może później
+    <string name="trace_droid_button_title_later">
+        Może później
     </string>
     <!-- Notifications -->
-    <string name="notifications_session_alarm_channel_description">        Przypomienia stworzone przez użytkownika dla różnych sesji.
+    <string name="notifications_session_alarm_channel_description">
+        Przypomienia stworzone przez użytkownika dla różnych sesji.
     </string>
     <string name="notifications_session_alarm_channel_name">Przypomnienia o sesjach</string>
     <string name="notifications_session_alarm_content_text">Przypomnienie o sesji</string>
-    <string name="notifications_schedule_update_channel_description">        Automatyczne aktualizacje agendy, możliwe do skonfigurowania w ustawieniach aplikacji.
+    <string name="notifications_schedule_update_channel_description">
+        Automatyczne aktualizacje agendy, możliwe do skonfigurowania w ustawieniach aplikacji.
     </string>
     <string name="notifications_schedule_update_channel_name">Aktualizacje agendy</string>
     <plurals name="notifications_schedule_changes">
@@ -179,9 +205,11 @@
     <!-- Session list item -->
     <string name="session_list_item_duration_text"><xliff:g example="45" id="duration">%d</xliff:g> min.</string>
     <string name="session_list_item_duration_content_description">Czas trwania: <xliff:g example="45" id="duration">%d</xliff:g> minut</string>
+    <string name="session_list_item_end_time_content_description">Czas zakończenia: <xliff:g example="19:00" id="endTime">%s</xliff:g></string>
     <string name="session_list_item_favored_content_description">polubione</string>
     <string name="session_list_item_not_favored_content_description">nie polubione</string>
     <string name="session_list_item_room_content_description">Sala: <xliff:g example="Main hall" id="room">%s</xliff:g></string>
+    <string name="session_details_location_content_description">Lokalizacja: <xliff:g example="Next to the Spaeti" id="location">%s</xliff:g></string>
     <string name="session_list_item_start_time_content_description">Rozpoczęcie: <xliff:g example="16:30" id="startTime">%s</xliff:g></string>
     <string name="session_list_item_title_content_description">Tytuł: <xliff:g example="Historie Berlina" id="title">%s</xliff:g></string>
     <string name="session_list_item_subtitle_content_description">Podtytuł: <xliff:g example="News from Berlin" id="subtitle">%s</xliff:g></string>
@@ -204,28 +232,40 @@
     <!-- Session item -->
     <string name="session_item_has_alarm_content_description">ma ustawione przypomnienie</string>
     <!-- Alarms -->
-    <string name="alarms_no_alarms_title">        Nie ustawiono żadnych przypomnień
+    <string name="alarms_no_alarms_title">
+        Nie ustawiono żadnych przypomnień
     </string>
-    <string name="alarms_no_alarms_subtitle">        Naciśnij ikonę dzwonka w menu, aby ustawić przypomnienie
+    <string name="alarms_no_alarms_subtitle">Dotknij dzwonek na pasku aby dodać alarm</string>
+    <string name="alarms_item_on_click_label">
+        Otwórz szczegóły
     </string>
-    <string name="alarms_item_on_click_label">        Otwórz szczegóły
+    <string name="alarms_item_delete_icon_on_click_label">
+        Usuń przypomnienie
     </string>
-    <string name="alarms_item_delete_icon_on_click_label">        Usuń przypomnienie
+    <string name="alarms_item_alarm_time_zero_minutes_content_description">
+        Przypomnienie: w chwili rozpoczęcia
     </string>
-    <string name="alarms_item_alarm_time_zero_minutes_content_description">        Przypomnienie: w chwili rozpoczęcia
+    <string name="alarms_item_alarm_time_minutes_content_description">
+        Przypomnienie: na <xliff:g example="5" id="minutes">%d</xliff:g> minut przed
     </string>
-    <string name="alarms_item_alarm_time_minutes_content_description">        Przypomnienie: na <xliff:g example="5" id="minutes">%d</xliff:g> minut przed
+    <string name="alarms_item_fires_at_content_description">
+        Uruchamia się o: <xliff:g example="16:20" id="alarmTime">%s</xliff:g>
     </string>
-    <string name="alarms_item_fires_at_content_description">        Uruchamia się o: <xliff:g example="16:20" id="alarmTime">%s</xliff:g>
-    </string>
+    <string name="alarms_delete_all_alarms">Usunąć wszystkie alarmy?</string>
     <!-- Validation errors -->
-    <string name="validation_error_invalid_url">        Błędny URL do <xliff:g example="Engelsystem" id="urlType">%s</xliff:g>.
+    <string name="validation_error_invalid_url">
+        Błędny URL do <xliff:g example="Engelsystem" id="urlType">%s</xliff:g>.
     </string>
-    <string name="validation_error_url_without_query">        URL do <xliff:g example="Engelsystem" id="urlType">%s</xliff:g> nie zawiera zapytania.
+    <string name="validation_error_url_without_host">Adres URL <xliff:g example="Engelsystem" id="urlType">%s</xliff:g> bez hosta. Zacznij od \"https://\".</string>
+    <string name="validation_error_url_without_https">Adres URL <xliff:g example="Engelsystem" id="urlType">%s</xliff:g> musi użyć \"https://\".</string>
+    <string name="validation_error_url_without_query">
+        URL do <xliff:g example="Engelsystem" id="urlType">%s</xliff:g> nie zawiera zapytania.
     </string>
-    <string name="validation_error_url_with_incomplete_query">        URL do <xliff:g example="Engelsystem" id="urlType">%s</xliff:g> zawiera niekompletne zapytanie.
+    <string name="validation_error_url_with_incomplete_query">
+        URL do <xliff:g example="Engelsystem" id="urlType">%s</xliff:g> zawiera niekompletne zapytanie.
     </string>
-    <string name="validation_error_url_without_api_key">        URL do <xliff:g example="Engelsystem" id="urlType">%s</xliff:g> nie zawiera klucza API.
+    <string name="validation_error_url_without_api_key">
+        URL do <xliff:g example="Engelsystem" id="urlType">%s</xliff:g> nie zawiera klucza API.
     </string>
     <!-- Schedule statistic -->
     <string name="schedule_statistic_no_statistic_data_title">Statystyki agendy nie są jeszcze dostępne</string>
@@ -251,4 +291,26 @@
     <string name="room_state_full">pełna</string>
     <string name="room_state_too_full">zbyt pełny</string>
     <string name="room_state_not_retrievable">nie można pobrać</string>
+    <!-- Search filters -->
+    <string name="search_filter_upcoming">Nadchodzące</string>
+    <string name="search_filter_is_favorite">Ulubione</string>
+    <string name="search_filter_not_favorite">Nie ulubione</string>
+    <string name="search_filter_has_alarm">Ma alarm</string>
+    <string name="search_filter_not_recorded">Nienagrywane</string>
+    <string name="search_filter_recorded">Nagrywane</string>
+    <string name="search_filter_within_speaker_names">W prezentujących</string>
+    <string name="search_filter_within_title_subtitle">W tytułach/podtytułach</string>
+    <string name="search_filter_within_track_name">W ścieżce tematycznej</string>
+    <string name="search_filter_without_room">Bez sali</string>
+    <string name="search_filter_language">Język</string>
+    <string name="search_filter_language_with_count">Język (<xliff:g example="3" id="count">%d</xliff:g>)</string>
+    <string name="search_filter_language_name_other">Inne</string>
+    <!-- Engelsystem URL error -->
+    <string name="engelsystem_url_error_title">Błąd parsowania adresu URL eksportu JSON <xliff:g example="Engelsystem" id="engelsystemAlias">%s</xliff:g></string>
+    <string name="engelsystem_url_error_url">Zły adres URL: <xliff:g example="https://example.com" id="url">%s</xliff:g></string>
+    <string name="engelsystem_url_error_scheme">Brakujący schemat w URLu: <xliff:g example="https://example.com" id="url">%s</xliff:g></string>
+    <string name="engelsystem_url_error_host">Brakujący host w URLu: <xliff:g example="https://example.com" id="url">%s</xliff:g></string>
+    <string name="engelsystem_url_error_path">Brakująca ścieżka w URLu: <xliff:g example="https://example.com" id="url">%s</xliff:g></string>
+    <string name="engelsystem_url_error_query">Brakujące zapytanie w URLu: <xliff:g example="https://example.com" id="url">%s</xliff:g></string>
+    <string name="engelsystem_url_error_api_key">Niepoprawny klucz API w URLu: <xliff:g example="https://example.com" id="url">%s</xliff:g></string>
 </resources>
