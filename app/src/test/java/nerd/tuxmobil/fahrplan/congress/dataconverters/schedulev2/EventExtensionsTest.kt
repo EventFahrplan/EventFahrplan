@@ -41,12 +41,14 @@ class EventExtensionsTest {
 
     private companion object {
         @JvmStatic
-        fun audioStreamLanguageScenarios() = listOf(
-            of(listOf("de", "en"), null, emptyList<String>()),
-            of(listOf("de", "en"), listOf("en"), listOf("en")),
-            of(listOf("de"), null, listOf("de")),
-            of(listOf("de"), listOf("en", "pl"), listOf("en", "pl")),
-        )
+        fun audioStreamLanguageScenarios() = listOf(ReferenceType.AUDIO_STREAM, ReferenceType.LIVESTREAM).flatMap { type ->
+            listOf(
+                of(type, listOf("de", "en"), null, emptyList<String>()),
+                of(type, listOf("de", "en"), listOf("en"), listOf("en")),
+                of(type, listOf("de"), null, listOf("de")),
+                of(type, listOf("de"), listOf("en", "pl"), listOf("en", "pl")),
+            )
+        }
     }
 
     private val startsAt = OffsetDateTime.parse("2025-12-27T10:00:00+01:00")
@@ -414,7 +416,8 @@ class EventExtensionsTest {
             interpretations = listOf("gsg", "pt-BR", "de", "es"),
             links = listOf(
                 Reference(type = ReferenceType.INTERPRETATION, url = "https://example.org/#(2)", languages = listOf("pt-BR", "es")),
-                Reference(type = ReferenceType.AUDIO_STREAM, url = "https://example.org/#main", mimeType = "text/html"),
+                Reference(type = ReferenceType.LIVESTREAM, url = "https://audio.c3lingo.org/#Saal_1", languages = listOf("en")),
+                Reference(type = ReferenceType.AUDIO_STREAM, url = "https://example.org/floor.mp3", mimeType = "audio/mpeg"),
                 Reference(type = ReferenceType.INTERPRETATION, url = "file:///local", languages = listOf("gsg")),
                 Reference(type = ReferenceType.INTERPRETATION, url = "#relative", languages = listOf("de")),
                 Reference(type = ReferenceType.WEB, url = "https://example.org/notes", title = "Notes"),
@@ -424,24 +427,26 @@ class EventExtensionsTest {
         assertThat(session.language).isEqualTo("en")
         assertThat(session.links).isEqualTo("[Notes](https://example.org/notes)")
         assertThat(session.audioChannels).containsExactly(
-            AudioChannel(AudioChannel.Type.AUDIO_STREAM, "https://example.org/#main", listOf("en"), mimeType = "text/html"),
+            AudioChannel(AudioChannel.Type.AUDIO_STREAM, "https://audio.c3lingo.org/#Saal_1", listOf("en")),
+            AudioChannel(AudioChannel.Type.AUDIO_STREAM, "https://example.org/floor.mp3", listOf("en"), mimeType = "audio/mpeg"),
             AudioChannel(AudioChannel.Type.INTERPRETATION, "https://example.org/#(2)", listOf("pt-BR", "es")),
             AudioChannel(AudioChannel.Type.INTERPRETATION, null, listOf("gsg")),
             AudioChannel(AudioChannel.Type.INTERPRETATION, null, listOf("de")),
         ).inOrder()
     }
 
-    @ParameterizedTest(name = "{index}: spoken = {0}, link = {1} -> {2}")
+    @ParameterizedTest(name = "{index}: {0}, spoken = {1}, link = {2} -> {3}")
     @MethodSource("audioStreamLanguageScenarios")
     fun `audio stream language is derived from the link or a single spoken language`(
+        type: ReferenceType,
         spokenLanguages: List<String>,
         linkLanguages: List<String>?,
         expected: List<String>,
     ) {
         val link = Reference(
-            type = ReferenceType.AUDIO_STREAM,
-            url = "https://example.org/#main",
-            mimeType = "text/html",
+            type = type,
+            url = "https://example.org/stream",
+            mimeType = if (type == ReferenceType.AUDIO_STREAM) "audio/mpeg" else null,
             languages = linkLanguages,
         )
         val actual = requireNotNull(link.toAudioChannel(spokenLanguages))

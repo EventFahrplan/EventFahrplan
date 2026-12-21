@@ -116,7 +116,7 @@ private fun ScheduledEvent.getLanguagesText() = languages
     .orEmpty()
 
 private fun ReferenceType.audioType() = when (this) {
-    ReferenceType.AUDIO_STREAM -> AUDIO_STREAM
+    ReferenceType.AUDIO_STREAM, ReferenceType.LIVESTREAM -> AUDIO_STREAM
     ReferenceType.INTERPRETATION -> INTERPRETATION
     else -> null
 }
