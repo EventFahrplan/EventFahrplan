@@ -1,14 +1,8 @@
-* Show changes of favorites only: schedule changes screen, update dialog & notifications.
-* Add "Upcoming" filter to search screen.
-* Show end date & time on session details screen.
-* Revised session details screen with better text formatting and TalkBack support.
-* Open "Event online" links in the default browser.
-* Fix custom alarm tone not being played.
-* Session card shakes when its alarm goes off.
-* Faster schedule display; sessions and rooms update correctly after schedule changes.
-* Time column stays readable with larger font sizes.
-* Dim video icon of past sessions in favorites & search.
-* Tablets: side pane keeps its scroll position when tapping a link.
-* Clearer error message when entering URLs in settings.
-* Fix misaligned bars in schedule changes statistic.
-* Update Portuguese (Brazil) translation.
+* Show changes of favorites only: schedule changes screen, update dialog & notifications
+* Add "Upcoming" filter to search screen
+* Show end date & time on session details screen
+* Revised session details screen with better text formatting and TalkBack support
+* Open "Event online" links in the default browser
+* Fix custom alarm tone not being played
+* Session card shakes when its alarm goes off
+* Faster schedule display: sessions & rooms update correctly after schedule changes
