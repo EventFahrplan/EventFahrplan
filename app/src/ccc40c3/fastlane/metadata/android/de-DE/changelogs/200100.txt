@@ -1,0 +1,3 @@
+* Beiträge mit Ort (ohne Raum) werden einbezogen und sind über die Suche auffindbar
+* Anzeige für keine Video-Aufzeichnungen korrigiert
+* Übersetzungen für Deutsch (Österreich) und Polnisch aktualisiert. Danke binek & Ryszard K.

@@ -1,0 +1,3 @@
+* Include sessions with location (without room) and make them discoverable in the search screen
+* Fix showing recording opt-out by speakers correctly
+* Update German (Austria) and Polish translation. Thanks binek & Ryszard K.
