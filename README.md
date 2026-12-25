@@ -181,7 +181,8 @@ Matthias Geisler, Matthias Hunstock, Matthias Mair, MichaelRocks, Miguel Beltran
 mtpa, Muha Aliss, nautilusx, Nghiem Xuan Hien, NiciDieNase, Noemis, NWuensche, Oguz Yuksel,
 Omicron, ozgurbaykal, Poschi, Qwertele, Róbert Papp, Robin Janssens, rotrot, Ryszard Knop,
 Sebastian Zabel, Sjors van Mierlo, Smarzaro, Stefan Medack, SubOptimal, Su Jade, taseret, tct123,
-Teeranai.P, ThatWriterJon, Torsten Grote, Victor Herasme, Vladimir Alabov, Yanicka, zadintuvas
+Teal Bauer, Teeranai.P, ThatWriterJon, Torsten Grote, Victor Herasme, Vladimir Alabov, Yanicka,
+zadintuvas
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
