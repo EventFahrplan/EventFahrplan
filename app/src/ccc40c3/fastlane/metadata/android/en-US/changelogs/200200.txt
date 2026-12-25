@@ -1,0 +1,2 @@
+* Show the interpreted languages of a session, e.g. by c3lingo
+* Show buttons for the live audio and interpretations in the session details

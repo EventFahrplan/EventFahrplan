@@ -1,0 +1,2 @@
+* Übersetzte Sprachen eines Beitrags werden angezeigt, z. B. von c3lingo
+* Buttons für Live-Audio und Übersetzungen werden in den Beitragsdetails angezeigt
