@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -69,6 +70,7 @@ import nerd.tuxmobil.fahrplan.congress.commons.ToolbarMetrics
 import nerd.tuxmobil.fahrplan.congress.commons.useVerticalFloatingToolbar
 import nerd.tuxmobil.fahrplan.congress.designsystem.bars.NavigationBarProtection
 import nerd.tuxmobil.fahrplan.congress.designsystem.bars.StatusBarProtection
+import nerd.tuxmobil.fahrplan.congress.designsystem.buttons.Button
 import nerd.tuxmobil.fahrplan.congress.designsystem.buttons.ButtonBox
 import nerd.tuxmobil.fahrplan.congress.designsystem.icons.IconDecorative
 import nerd.tuxmobil.fahrplan.congress.designsystem.screenstates.Loading
@@ -89,6 +91,7 @@ import nerd.tuxmobil.fahrplan.congress.details.SessionDetailsToolbarAction.Favor
 import nerd.tuxmobil.fahrplan.congress.details.SessionDetailsToolbarAction.Feedback
 import nerd.tuxmobil.fahrplan.congress.details.SessionDetailsToolbarAction.Navigate
 import nerd.tuxmobil.fahrplan.congress.details.SessionDetailsToolbarAction.Share
+import nerd.tuxmobil.fahrplan.congress.details.SessionDetailsViewEvent.OnAudioChannelClick
 import nerd.tuxmobil.fahrplan.congress.details.SessionDetailsViewEvent.OnSessionLinkClick
 import nerd.tuxmobil.fahrplan.congress.extensions.navigationBarsBottomPadding
 import nerd.tuxmobil.fahrplan.congress.extensions.safeContentHorizontalPadding
@@ -237,19 +240,32 @@ fun SessionDetails(
                 Title(title)
                 Subtitle(subtitle)
                 Column(Modifier.padding(top = dimensionResource(R.dimen.session_details_extra_space_above_metadata))) {
+                    RoomName(roomName)
+                    LocationName(location)
                     SpeakerNamesAndLanguages(
                         speakerNamesProperty = speakerNames,
                         speakerCount = speakerCount,
                         languagesProperty = languages,
                     )
-                    RoomName(roomName)
-                    LocationName(location)
+                    if (interpretation != null) {
+                        MetadataItem(
+                            text = interpretation.value.uppercase(),
+                            contentDescription = interpretation.contentDescription,
+                            icon = interpretation.icon,
+                        )
+                    }
                     if (isRecordingOptOut) {
                         NotRecorded()
                     }
                 }
                 Abstract(abstract, htmlStyle)
                 Description(description, htmlStyle)
+                if (audioChannelUiStates.isNotEmpty()) {
+                    Column(Modifier.padding(top = dimensionResource(R.dimen.session_details_extra_space_above_section_header))) {
+                        TextSectionHeader(text = stringResource(R.string.session_details_listen))
+                        AudioChannels(audioChannelUiStates) { onViewEvent(it) }
+                    }
+                }
                 Links(links, htmlStyle, Modifier.padding(top = dimensionResource(R.dimen.session_details_extra_space_above_section_header)))
                 TrackName(trackName, Modifier.padding(top = dimensionResource(R.dimen.session_details_extra_space_above_section_header)))
                 SessionLink(
@@ -582,6 +598,30 @@ private fun TextMarkdown(
     }
 }
 
+@Composable
+private fun AudioChannels(
+    audioChannelUiStates: List<AudioChannelUiState>,
+    onViewEvent: (SessionDetailsViewEvent) -> Unit,
+) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        audioChannelUiStates.forEach { state ->
+            Button(
+                enabled = state.enabled,
+                onClick = { onViewEvent(state.viewEvent) },
+            ) {
+                Text(
+                    text = state.audioChannel.value,
+                    modifier = Modifier.clearAndSetSemantics {
+                        contentDescription = state.audioChannel.contentDescription
+                    },
+                )
+            }
+        }
+    }
+}
 
 @Composable
 private fun Links(
@@ -844,6 +884,18 @@ private fun SessionDetailsContentPreview() {
                     abstract = Markdown(stringResource(R.string.placeholder_session_abstract)),
                     description = Markdown(stringResource(R.string.placeholder_session_description)),
                     trackName = stringResource(R.string.placeholder_session_track),
+                    interpretation = SessionDetailsIconProperty(
+                        value = stringResource(R.string.session_details_interpreted_into, "Polish"),
+                        contentDescription = "",
+                        icon = R.drawable.ic_c3lingo,
+                    ),
+                    audioChannelUiStates = listOf(
+                        AudioChannelUiState(
+                            audioChannel = SessionDetailsProperty("Polish", "Listen in Polish"),
+                            enabled = true,
+                            viewEvent = OnAudioChannelClick("https://audio.c3lingo.org/#Saal_1_2_More"),
+                        ),
+                    ),
                     links = stringResource(R.string.placeholder_session_links),
                     startsAt = SessionDetailsProperty(stringResource(R.string.placeholder_session_date), ""),
                     endsAt = SessionDetailsProperty("6:00 PM", ""),

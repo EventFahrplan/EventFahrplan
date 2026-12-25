@@ -4,13 +4,18 @@ import androidx.core.net.toUri
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import info.metadude.android.eventfahrplan.commons.logging.Logging
+import info.metadude.android.eventfahrplan.commons.temporal.Duration
+import info.metadude.android.eventfahrplan.commons.temporal.Moment
 import info.metadude.android.eventfahrplan.commons.testing.MainDispatcherTestExtension
 import info.metadude.android.eventfahrplan.commons.testing.verifyInvokedNever
 import info.metadude.android.eventfahrplan.commons.testing.verifyInvokedOnce
 import info.metadude.kotlin.library.roomstates.base.models.State
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import nerd.tuxmobil.fahrplan.congress.TestExecutionContext
 import nerd.tuxmobil.fahrplan.congress.alarms.AlarmServices
@@ -34,6 +39,7 @@ import nerd.tuxmobil.fahrplan.congress.details.SessionDetailsViewEvent.OnAddAlar
 import nerd.tuxmobil.fahrplan.congress.details.SessionDetailsViewEvent.OnAddAlarmWithChecks
 import nerd.tuxmobil.fahrplan.congress.details.SessionDetailsViewEvent.OnAddFavoriteClick
 import nerd.tuxmobil.fahrplan.congress.details.SessionDetailsViewEvent.OnAddToCalendarClick
+import nerd.tuxmobil.fahrplan.congress.details.SessionDetailsViewEvent.OnAudioChannelClick
 import nerd.tuxmobil.fahrplan.congress.details.SessionDetailsViewEvent.OnDeleteAlarmClick
 import nerd.tuxmobil.fahrplan.congress.details.SessionDetailsViewEvent.OnDeleteFavoriteClick
 import nerd.tuxmobil.fahrplan.congress.details.SessionDetailsViewEvent.OnNavigateToRoomClick
@@ -42,6 +48,7 @@ import nerd.tuxmobil.fahrplan.congress.details.SessionDetailsViewEvent.OnSession
 import nerd.tuxmobil.fahrplan.congress.details.SessionDetailsViewEvent.OnShareClick
 import nerd.tuxmobil.fahrplan.congress.details.SessionDetailsViewEvent.OnShareToChaosflixClick
 import nerd.tuxmobil.fahrplan.congress.models.Alarm
+import nerd.tuxmobil.fahrplan.congress.models.AudioChannel
 import nerd.tuxmobil.fahrplan.congress.models.Meta
 import nerd.tuxmobil.fahrplan.congress.models.Room
 import nerd.tuxmobil.fahrplan.congress.models.Session
@@ -63,6 +70,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
 import org.mockito.kotlin.any
 import org.mockito.kotlin.anyOrNull
+import org.mockito.kotlin.doAnswer
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.times
@@ -126,6 +134,56 @@ class SessionDetailsViewModelTest {
             viewModel.uiState.test {
                 assertThat(awaitItem()).isEqualTo(SessionDetailsUiState(Loading))
                 expectNoEvents()
+            }
+        }
+
+        @OptIn(ExperimentalCoroutinesApi::class)
+        @Test
+        fun `audio channels are enabled from ten minutes before the session until its end`() = runTest {
+            val session = Session(
+                sessionId = "S1",
+                dateUTC = testScheduler.currentTime + Duration.ofMinutes(11).toWholeMilliseconds(),
+                duration = Duration.ofMinutes(30),
+                audioChannels = listOf(AudioChannel(true, listOf("de"), "https://example.org/live")),
+            )
+            val viewModel = createViewModel(
+                repository = createRepository(selectedSessionFlow = flowOf(session)),
+                settingsRepository = createSettingsRepository(settingsStream = flowOf(Settings())),
+                now = { Moment.ofEpochMilli(testScheduler.currentTime) },
+            )
+            viewModel.uiState.test {
+                suspend fun areAudioChannelsEnabled(): Boolean {
+                    val state = awaitItem().sessionDetailsState as Success
+                    return (state.sessionDetailsParameter as SessionDetails).audioChannelUiStates.single().enabled
+                }
+                assertThat(areAudioChannelsEnabled()).isFalse()
+                advanceTimeBy(Duration.ofMinutes(1).toWholeMilliseconds())
+                expectNoEvents()
+                runCurrent()
+                assertThat(areAudioChannelsEnabled()).isTrue()
+                advanceTimeBy(Duration.ofMinutes(40).toWholeMilliseconds())
+                expectNoEvents()
+                runCurrent()
+                assertThat(areAudioChannelsEnabled()).isFalse()
+            }
+        }
+
+        @Test
+        fun `audio channels stay disabled for an interpretation without a link`() = runTest {
+            val session = Session(
+                sessionId = "S1",
+                dateUTC = 100,
+                duration = Duration.ofMinutes(30),
+                audioChannels = listOf(AudioChannel(true, listOf("gsg"), null)),
+            )
+            val viewModel = createViewModel(
+                repository = createRepository(selectedSessionFlow = flowOf(session)),
+                settingsRepository = createSettingsRepository(settingsStream = flowOf(Settings())),
+                now = { session.startsAt },
+            )
+            viewModel.uiState.test {
+                val state = awaitItem().sessionDetailsState as Success
+                assertThat((state.sessionDetailsParameter as SessionDetails).audioChannelUiStates.all { it.enabled }).isFalse()
             }
         }
 
@@ -408,6 +466,30 @@ class SessionDetailsViewModelTest {
                     externalNavigation = externalNavigation,
                 )
                 viewModel.onViewEvent(OnSessionLinkClick(link))
+                assertThat(invokedLink).isEqualTo(link)
+            }
+
+        @Test
+        fun `OnAudioChannelClick opens the audio channel link like a session link`() =
+            runTest {
+                val link = "https://audio.c3lingo.org/#Saal_1_2_More"
+                var invokedLink = ""
+                val externalNavigation = object : ExternalNavigation {
+                    override fun openMap(locationText: String) = throw NotImplementedError()
+                    override fun getBrowsableApps() = emptyList<String>()
+                    override fun getBrowserApps() = emptyList<String>()
+                    override fun getDefaultBrowsableApp() = null
+                    override fun openLink(link: String) {
+                        invokedLink = link
+                    }
+
+                    override fun openLinkWithApp(link: String, packageName: String) =
+                        throw NotImplementedError()
+                }
+                val viewModel = createViewModel(
+                    externalNavigation = externalNavigation,
+                )
+                viewModel.onViewEvent(OnAudioChannelClick(link))
                 assertThat(invokedLink).isEqualTo(link)
             }
 
@@ -724,7 +806,8 @@ class SessionDetailsViewModelTest {
         feedbackUrlComposition: FeedbackUrlComposition = mock(),
         roomStateFormatting: RoomStateFormatting = mock(),
         indoorNavigation: IndoorNavigation = mock(),
-        runsAtLeastOnAndroidTiramisu: Boolean = false
+        runsAtLeastOnAndroidTiramisu: Boolean = false,
+        now: () -> Moment = { Moment.now() },
     ) = SessionDetailsViewModel(
         repository = repository,
         settingsRepository = settingsRepository,
@@ -741,28 +824,39 @@ class SessionDetailsViewModelTest {
         feedbackUrlComposition = feedbackUrlComposition,
         indoorNavigation = indoorNavigation,
         roomStateFormatting = roomStateFormatting,
-        runsAtLeastOnAndroidTiramisu = runsAtLeastOnAndroidTiramisu
+        runsAtLeastOnAndroidTiramisu = runsAtLeastOnAndroidTiramisu,
+        now = now,
     )
 
     private fun createSessionDetailsParameterFactory() = mock<SessionDetailsParameterFactory> {
-        on { createSessionDetailsParameters(any()) } doReturn SessionDetails(
-            id = SessionDetailsProperty("", ""),
-            title = SessionDetailsProperty("", ""),
-            subtitle = SessionDetailsProperty("", ""),
-            speakerNames = SessionDetailsProperty("", ""),
-            speakerCount = 0,
-            languages = SessionDetailsProperty("", ""),
-            abstract = Markdown(""),
-            description = Markdown(""),
-            trackName = "",
-            links = "",
-            startsAt = SessionDetailsProperty("", ""),
-            endsAt = SessionDetailsProperty("", ""),
-            roomName = SessionDetailsProperty("", ""),
-            location = SessionDetailsProperty("", ""),
-            isRecordingOptOut = false,
-            sessionLink = "",
-        )
+        on { createSessionDetailsParameters(any(), any()) } doAnswer { invocation ->
+            SessionDetails(
+                id = SessionDetailsProperty("", ""),
+                title = SessionDetailsProperty("", ""),
+                subtitle = SessionDetailsProperty("", ""),
+                speakerNames = SessionDetailsProperty("", ""),
+                speakerCount = 0,
+                languages = SessionDetailsProperty("", ""),
+                abstract = Markdown(""),
+                description = Markdown(""),
+                trackName = "",
+                interpretation = null,
+                audioChannelUiStates = listOf(
+                    AudioChannelUiState(
+                        audioChannel = SessionDetailsProperty("", ""),
+                        enabled = invocation.getArgument(1),
+                        viewEvent = OnAudioChannelClick(""),
+                    ),
+                ),
+                links = "",
+                startsAt = SessionDetailsProperty("", ""),
+                endsAt = SessionDetailsProperty("", ""),
+                roomName = SessionDetailsProperty("", ""),
+                location = SessionDetailsProperty("", ""),
+                isRecordingOptOut = false,
+                sessionLink = "",
+            )
+        }
     }
 
     private fun createSelectedSessionParameterFactory() = mock<SelectedSessionParameterFactory> {

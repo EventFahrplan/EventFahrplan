@@ -6,6 +6,8 @@ import info.metadude.android.eventfahrplan.commons.contracts.Delimiters.TRANSLAT
 import info.metadude.android.eventfahrplan.commons.extensions.sanitize
 import info.metadude.android.eventfahrplan.commons.temporal.Duration
 import info.metadude.android.eventfahrplan.commons.temporal.Moment
+import info.metadude.android.eventfahrplan.network.models.AudioChannel
+import info.metadude.android.eventfahrplan.network.models.AudioChannel.Type.INTERPRETATION
 import info.metadude.kotlin.library.schedule.v2.models.Day
 import info.metadude.kotlin.library.schedule.v2.models.Event
 import info.metadude.kotlin.library.schedule.v2.models.EventFlag
@@ -58,6 +60,7 @@ private fun ScheduledEvent.toSessionNetworkModel(
     sessionId = guid.toString(),
     sessionGuid = guid.toString(),
     abstractt = abstractText?.value.sanitize(),
+    audioChannels = getAudioChannels(),
     dateText = day.date.toString(),
     dateUTC = start.toInstant().toEpochMilli(),
     dayIndex = day.index,
@@ -109,8 +112,39 @@ private fun ScheduledEvent.getLanguagesText() = languages
     ?.joinToString(LANGUAGE_DELIMITER)
     .orEmpty()
 
+/**
+ * Returns the linked audio channels followed by an audio channel without URL
+ * for each announced interpretation which has no link yet.
+ */
+internal fun ScheduledEvent.getAudioChannels(): List<AudioChannel> {
+    val linkedAudioChannels = getLinkedAudioChannels()
+    return linkedAudioChannels + getUnlinkedInterpretationAudioChannels(linkedAudioChannels.interpretedLanguageTags())
+}
+
+/**
+ * Returns the audio channels of type audio stream before those of type interpretation, each in link order.
+ */
+private fun ScheduledEvent.getLinkedAudioChannels() = links
+    .mapNotNull { it.toAudioChannel(spokenLanguages = languages.orEmpty()) }
+    .distinct()
+    .sortedBy { it.type == INTERPRETATION }
+
+private fun List<AudioChannel>.interpretedLanguageTags() = this
+    .filter { it.type == INTERPRETATION }
+    .flatMap { it.languages }
+
+/**
+ * Returns one audio channel without URL per announced interpretation language
+ * which is not covered by any of the [linkedLanguageTags].
+ */
+private fun ScheduledEvent.getUnlinkedInterpretationAudioChannels(linkedLanguageTags: List<String>) = interpretations
+    .orEmpty()
+    .toDistinctLanguageTags()
+    .filterNot { linkedLanguageTags.containsLanguageTag(it) }
+    .map { AudioChannel(INTERPRETATION, url = null, languages = listOf(it)) }
+
 private fun ScheduledEvent.getLinks(): String {
-    val references = attachments + links
+    val references = attachments + links.filter { it.type.toAudioChannelType() == null }
     return references.filter { it.type != ReferenceType.FEEDBACK }.toMarkdownLinks()
 }
 

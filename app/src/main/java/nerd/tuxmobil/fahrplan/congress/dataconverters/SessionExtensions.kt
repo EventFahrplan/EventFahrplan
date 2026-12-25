@@ -33,6 +33,7 @@ fun SessionDatabaseModel.toSessionAppModel(): SessionAppModel {
     return SessionAppModel(
         sessionId = sessionId,
         abstractt = abstractt,
+        audioChannels = audioChannels.map { it.toAudioChannelAppModel() },
         dateText = dateText,
         dateUTC = dateUTC,
         dayIndex = dayIndex,
@@ -79,6 +80,7 @@ fun SessionDatabaseModel.toSessionNetworkModel(): SessionNetworkModel {
         sessionId = sessionId,
         sessionGuid = sessionGuid,
         abstractt = abstractt,
+        audioChannels = audioChannels.map { it.toAudioChannelNetworkModel() },
         dateText = dateText,
         dateUTC = dateUTC,
         dayIndex = dayIndex,
@@ -125,6 +127,7 @@ fun SessionNetworkModel.toSessionDatabaseModel(): SessionDatabaseModel {
         sessionId = sessionId,
         sessionGuid = sessionGuid,
         abstractt = abstractt,
+        audioChannels = audioChannels.map { it.toAudioChannelDatabaseModel() },
         dateText = dateText,
         dateUTC = dateUTC,
         dayIndex = dayIndex,

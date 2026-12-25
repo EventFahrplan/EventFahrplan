@@ -8,6 +8,7 @@ import info.metadude.android.eventfahrplan.commons.extensions.onFailure
 import info.metadude.android.eventfahrplan.commons.logging.Logging
 import info.metadude.android.eventfahrplan.commons.temporal.Duration
 import info.metadude.android.eventfahrplan.commons.temporal.Moment
+import info.metadude.android.eventfahrplan.database.extensions.toContentValue
 import info.metadude.android.eventfahrplan.database.extensions.toContentValues
 import info.metadude.android.eventfahrplan.database.models.ColumnStatistic
 import info.metadude.android.eventfahrplan.database.repositories.AlarmsDatabaseRepository
@@ -1042,9 +1043,14 @@ object AppRepository : SearchRepository,
             .mapNotNull { session -> session.location?.let { session.sessionId to it.toContentValues() } }
             .toMap()
         val toBeDeleted = toBeDeletedSessions.map { it.sessionId }
+
+        val audioChannelsBySessionId = toBeUpdatedSessions
+            .associate { it.sessionId to it.audioChannels.map { ch -> ch.toContentValue() } }
+
         sessionsDatabaseRepository.updateSessions(
             contentValuesBySessionId = toBeUpdated,
             locationContentValuesBySessionId = locationBySessionId,
+            audioChannelsContentValuesBySessionId = audioChannelsBySessionId,
             toBeDeletedSessionIds = toBeDeleted,
         )
         refreshFavoriteSessions()

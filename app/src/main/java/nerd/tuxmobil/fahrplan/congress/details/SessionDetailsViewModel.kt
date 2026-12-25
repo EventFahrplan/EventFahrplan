@@ -5,14 +5,20 @@ import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import info.metadude.android.eventfahrplan.commons.logging.Logging
+import info.metadude.android.eventfahrplan.commons.temporal.Moment
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
@@ -37,6 +43,7 @@ import nerd.tuxmobil.fahrplan.congress.details.SessionDetailsViewEvent.OnAddAlar
 import nerd.tuxmobil.fahrplan.congress.details.SessionDetailsViewEvent.OnAddAlarmWithChecks
 import nerd.tuxmobil.fahrplan.congress.details.SessionDetailsViewEvent.OnAddFavoriteClick
 import nerd.tuxmobil.fahrplan.congress.details.SessionDetailsViewEvent.OnAddToCalendarClick
+import nerd.tuxmobil.fahrplan.congress.details.SessionDetailsViewEvent.OnAudioChannelClick
 import nerd.tuxmobil.fahrplan.congress.details.SessionDetailsViewEvent.OnDeleteAlarmClick
 import nerd.tuxmobil.fahrplan.congress.details.SessionDetailsViewEvent.OnDeleteFavoriteClick
 import nerd.tuxmobil.fahrplan.congress.details.SessionDetailsViewEvent.OnNavigateToRoomClick
@@ -54,6 +61,7 @@ import nerd.tuxmobil.fahrplan.congress.roomstates.RoomStateFormatting
 import nerd.tuxmobil.fahrplan.congress.sharing.JsonSessionFormat
 import nerd.tuxmobil.fahrplan.congress.sharing.SimpleSessionFormat
 import nerd.tuxmobil.fahrplan.congress.utils.FeedbackUrlComposition
+import kotlin.time.Duration.Companion.milliseconds
 
 internal class SessionDetailsViewModel(
 
@@ -72,7 +80,8 @@ internal class SessionDetailsViewModel(
     private val feedbackUrlComposition: FeedbackUrlComposition,
     private val indoorNavigation: IndoorNavigation,
     private val roomStateFormatting: RoomStateFormatting,
-    runsAtLeastOnAndroidTiramisu: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+    runsAtLeastOnAndroidTiramisu: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU,
+    private val now: () -> Moment = { Moment.now() },
 
 ) : ViewModel(), RoomStateFormatting by roomStateFormatting {
 
@@ -88,14 +97,17 @@ internal class SessionDetailsViewModel(
             runsAtLeastOnAndroidTiramisu,
         )
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     val uiState: StateFlow<SessionDetailsUiState> = combine(
         settingsRepository.settingsStream,
-        repository.selectedSession
-    ) { settings, selectedSession ->
+        repository.selectedSession.flatMapLatest { session ->
+            audioChannelsAvailability(session).map { enabled -> session to enabled }
+        },
+    ) { settings, (selectedSession, enabled) ->
         val actions = createToolbarActions(selectedSessionParameterFactory.createSelectedSessionParameter(selectedSession))
         SessionDetailsUiState(
             sessionDetailsState = Success(
-                sessionDetailsParameter = sessionDetailsParameterFactory.createSessionDetailsParameters(selectedSession),
+                sessionDetailsParameter = sessionDetailsParameterFactory.createSessionDetailsParameters(selectedSession, areAudioChannelsEnabled = enabled),
                 toolbarActions = actions,
             ),
             settings = settings,
@@ -119,6 +131,26 @@ internal class SessionDetailsViewModel(
             updateRoomState()
         }
         sendSessionAlarmEffects()
+    }
+
+    private fun audioChannelsAvailability(session: Session) = flow {
+        if (session.audioChannels.none { it.url != null }) {
+            emit(false)
+            return@flow
+        }
+        val opensAt = session.startsAt.minusMinutes(10)
+        val endsAt = session.endsAt
+        while (true) {
+            val current = now()
+            if (current >= endsAt) {
+                emit(false)
+                return@flow
+            }
+            val enabled = current >= opensAt
+            emit(enabled)
+            val nextChange = if (enabled) endsAt else opensAt
+            delay(current.durationUntil(nextChange).toWholeMilliseconds().milliseconds)
+        }
     }
 
     private fun sendSessionAlarmEffects() {
@@ -151,6 +183,7 @@ internal class SessionDetailsViewModel(
         is OnAddAlarm -> addAlarm(viewEvent.alarmTime)
         OnDeleteAlarmClick -> deleteAlarm()
         OnNavigateToRoomClick -> navigateToRoom()
+        is OnAudioChannelClick -> openLink(viewEvent.url)
     }
 
     private fun openLink(link: String) {

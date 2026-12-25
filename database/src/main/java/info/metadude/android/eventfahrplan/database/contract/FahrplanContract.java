@@ -140,6 +140,26 @@ public interface FahrplanContract {
 
     }
 
+    interface AudioChannelsTable {
+
+        String NAME = "audio_channels";
+
+        interface Columns {
+
+            String SESSION_ID = "session_id";
+            String POSITION = "position";
+            String TYPE = "type";
+            String URL = "url";
+            String LANGUAGES = "languages";
+            String MIME_TYPE = "mime_type";
+            String TITLE = "title";
+        }
+
+        interface Separators {
+            String COMMA = ",";
+        }
+    }
+
     interface LocationsTable {
 
         String NAME = "locations";
@@ -231,6 +251,13 @@ public interface FahrplanContract {
 
             String LOCATION_ID_NONE = "location_id_none_count";
             String LOCATION_ID_PRESENT = "location_id_present_count";
+
+            /**
+             * Not a column of the sessions table: counts sessions with and without audio channels.
+             */
+            String AUDIO_CHANNELS = "audio_channels";
+            String AUDIO_CHANNELS_NONE = "audio_channels_none_count";
+            String AUDIO_CHANNELS_PRESENT = "audio_channels_present_count";
         }
     }
 
