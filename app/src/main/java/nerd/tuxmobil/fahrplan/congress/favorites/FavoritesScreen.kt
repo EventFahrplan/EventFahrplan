@@ -65,6 +65,14 @@ fun FavoritesScreen(
                 is ShareJson -> if (!SessionSharer.shareJson(context, effect.formattedSessions)) {
                     context.showActivityNotFoundError()
                 }
+                FavoritesEffect.HubAuthenticationFailed ->
+                    context.showToast(R.string.hub_favorites_auth_failed, showShort = false)
+                FavoritesEffect.HubImportFailed ->
+                    context.showToast(R.string.hub_favorites_import_failed, showShort = false)
+                is FavoritesEffect.HubImported -> context.showToast(
+                    context.getString(R.string.hub_favorites_import_result, effect.result.added, effect.result.unavailable),
+                    showShort = false,
+                )
             }
         }
     }

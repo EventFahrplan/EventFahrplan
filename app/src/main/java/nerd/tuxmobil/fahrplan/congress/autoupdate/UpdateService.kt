@@ -47,7 +47,9 @@ class UpdateService : SafeJobIntentService() {
         if (changesList.isNotEmpty() && result is ParseScheduleResult) {
             showScheduleUpdateNotification(result.version, changesList.size)
         }
-        finishWork()
+        if (result is ParseScheduleResult && !result.isSuccess) {
+            finishWork()
+        }
     }
 
     private fun showScheduleUpdateNotification(version: String, changesCount: Int) {
@@ -76,6 +78,9 @@ class UpdateService : SafeJobIntentService() {
     private fun onGotResponse(fetchScheduleResult: FetchScheduleResult) {
         val status = fetchScheduleResult.httpStatus
         MyApp.taskRunning = MyApp.TASKS.NONE
+        if (status == HttpStatus.HTTP_NOT_MODIFIED) {
+            return
+        }
         if (status !== HttpStatus.HTTP_OK) {
             finishWork()
             return
@@ -96,7 +101,8 @@ class UpdateService : SafeJobIntentService() {
                 isUserRequest = false,
                 onFetchingDone = ::onGotResponse,
                 onParsingDone = ::onParseDone,
-                onLoadingShiftsDone = ::onLoadShiftsDone
+                onLoadingShiftsDone = ::onLoadShiftsDone,
+                onHubFavoritesImportDone = ::finishWork,
             )
         } else {
             logging.d(LOG_TAG, "Fetching already in progress.")

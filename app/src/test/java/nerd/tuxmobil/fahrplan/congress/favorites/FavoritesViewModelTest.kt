@@ -24,6 +24,9 @@ import nerd.tuxmobil.fahrplan.congress.favorites.FavoritesViewEvent.OnDeleteAllW
 import nerd.tuxmobil.fahrplan.congress.favorites.FavoritesViewEvent.OnItemClick
 import nerd.tuxmobil.fahrplan.congress.favorites.FavoritesViewEvent.OnShareClick
 import nerd.tuxmobil.fahrplan.congress.favorites.FavoritesViewEvent.OnShareToChaosflixClick
+import nerd.tuxmobil.fahrplan.congress.hub.HubAuthenticationException
+import nerd.tuxmobil.fahrplan.congress.hub.HubFavoritesImporter
+import nerd.tuxmobil.fahrplan.congress.hub.HubImportResult
 import nerd.tuxmobil.fahrplan.congress.models.Meta
 import nerd.tuxmobil.fahrplan.congress.models.Session
 import nerd.tuxmobil.fahrplan.congress.repositories.AppRepository
@@ -39,12 +42,49 @@ import org.mockito.kotlin.any
 import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
+import java.io.IOException
 
 @ExtendWith(MainDispatcherTestExtension::class)
 class FavoritesViewModelTest {
 
     private val simpleSessionFormat = mock<SimpleSessionFormat>()
     private val jsonSessionFormat = mock<JsonSessionFormat>()
+
+    @Nested
+    inner class HubImport {
+        @Test
+        fun `reports imported and unavailable favorites`() = runTest {
+            val result = HubImportResult(added = 2, unavailable = 1)
+            val viewModel = createViewModel(createRepository(), hubFavoritesImporter = importer { result })
+            viewModel.effects.test {
+                assertThat(awaitItem()).isEqualTo(FavoritesEffect.HubImported(result))
+            }
+        }
+
+        @Test
+        fun `reports authentication failure`() = runTest {
+            val viewModel = createViewModel(createRepository(), hubFavoritesImporter = importer {
+                throw HubAuthenticationException()
+            })
+            viewModel.effects.test {
+                assertThat(awaitItem()).isEqualTo(FavoritesEffect.HubAuthenticationFailed)
+            }
+        }
+
+        @Test
+        fun `reports network failure`() = runTest {
+            val viewModel = createViewModel(createRepository(), hubFavoritesImporter = importer {
+                throw IOException()
+            })
+            viewModel.effects.test {
+                assertThat(awaitItem()).isEqualTo(FavoritesEffect.HubImportFailed)
+            }
+        }
+
+        private fun importer(action: suspend () -> HubImportResult?) = object : HubFavoritesImporter {
+            override suspend fun importFavorites() = action()
+        }
+    }
 
     @Nested
     inner class UiState {
@@ -296,13 +336,15 @@ class FavoritesViewModelTest {
         repository: AppRepository,
         simpleSessionFormat: SimpleSessionFormat = this.simpleSessionFormat,
         jsonSessionFormat: JsonSessionFormat = this.jsonSessionFormat,
-        searchResultParameterFactory: SearchResultParameterFactory = FakeSearchResultParameterFactory()
+        searchResultParameterFactory: SearchResultParameterFactory = FakeSearchResultParameterFactory(),
+        hubFavoritesImporter: HubFavoritesImporter? = null,
     ) = FavoritesViewModel(
         repository,
         TestExecutionContext,
         simpleSessionFormat,
         jsonSessionFormat,
-        searchResultParameterFactory
+        searchResultParameterFactory,
+        hubFavoritesImporter,
     )
 
 }

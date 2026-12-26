@@ -17,6 +17,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import nerd.tuxmobil.fahrplan.congress.R
+import nerd.tuxmobil.fahrplan.congress.BuildConfig
 import nerd.tuxmobil.fahrplan.congress.commons.alarmTimeToUiString
 import nerd.tuxmobil.fahrplan.congress.designsystem.bars.NavigationBarProtection
 import nerd.tuxmobil.fahrplan.congress.designsystem.bars.TopBar
@@ -74,6 +75,10 @@ internal fun SettingsListScreen(
                 CategoryGeneral(state, showDivider, onViewEvent)
                 CategoryAlarms(state, showDivider, onViewEvent)
                 CategorySharing(state, onViewEvent)
+
+                if (BuildConfig.ENABLE_HUB_FAVORITES) {
+                    HubTokenPreference()
+                }
 
                 if (state.isEngelsystemCategoryVisible) {
                     CategoryEngelsystem(state, onViewEvent)

@@ -97,6 +97,10 @@ The following options can be enabled via a `buildConfigField` and configured in 
 - Alternative schedule URL via `ENABLE_ALTERNATIVE_SCHEDULE_URL`
 - c3nav integration via `C3NAV_URL`
 - Chaosflix export via `ENABLE_CHAOSFLIX_EXPORT`
+- CCC Hub favorites import via `ENABLE_HUB_FAVORITES` (disabled by default). For each enabled flavor,
+  configure the HTTPS event-list endpoint in `HUB_FAVORITES_API_URL` and the HTTPS token settings
+  page in `HUB_TOKEN_MANAGEMENT_URL`. See `ccc40c3` for an example and the
+  [Hub favorites guide](HUB-FAVORITES.md) for user setup.
 - Engelsystem shifts via `ENABLE_ENGELSYSTEM_SHIFTS`
   - Customize the name for the Engelsystem via `engelsystem_alias`
   - Customize the name for the Engelsystem shifts via `engelsystem_shifts_alias`

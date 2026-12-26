@@ -4,6 +4,7 @@ package nerd.tuxmobil.fahrplan.congress.repositories
 
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
+import info.metadude.android.eventfahrplan.commons.logging.Logging
 import info.metadude.android.eventfahrplan.commons.testing.MainDispatcherTestExtension
 import info.metadude.android.eventfahrplan.commons.testing.verifyInvokedNever
 import info.metadude.android.eventfahrplan.commons.testing.verifyInvokedOnce
@@ -15,6 +16,7 @@ import info.metadude.android.eventfahrplan.network.fetching.HttpStatus.HTTP_NOT_
 import info.metadude.android.eventfahrplan.network.models.HttpHeader
 import info.metadude.android.eventfahrplan.network.repositories.ScheduleNetworkRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import nerd.tuxmobil.fahrplan.congress.TestExecutionContext
@@ -23,6 +25,8 @@ import nerd.tuxmobil.fahrplan.congress.utils.ScheduleFileFormat.SCHEDULE_V1_XML
 import nerd.tuxmobil.fahrplan.congress.dataconverters.toAppFetchScheduleResult
 import nerd.tuxmobil.fahrplan.congress.engelsystem.EngelsystemUriParsingResult.Error
 import nerd.tuxmobil.fahrplan.congress.engelsystem.EngelsystemUriParsingResult.Error.Type.HOST_MISSING
+import nerd.tuxmobil.fahrplan.congress.hub.HubFavoritesImporter
+import nerd.tuxmobil.fahrplan.congress.hub.HubImportResult
 import nerd.tuxmobil.fahrplan.congress.models.ScheduleData
 import nerd.tuxmobil.fahrplan.congress.net.FetchScheduleResult
 import nerd.tuxmobil.fahrplan.congress.net.HttpStatus
@@ -47,6 +51,7 @@ import org.mockito.kotlin.mock
 import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
+import java.io.IOException
 import info.metadude.android.eventfahrplan.database.models.Favorite as DatabaseFavorite
 import info.metadude.android.eventfahrplan.database.models.Meta as DatabaseMeta
 import info.metadude.android.eventfahrplan.database.models.Session as DatabaseSession
@@ -88,12 +93,14 @@ class AppRepositoryLoadAndParseScheduleTest {
         on { getAlternativeScheduleUrl() } doReturn ""
     }
     private val sessionsTransformer = mock<SessionsTransformer>()
+    private val logging = mock<Logging>()
+    private var hubImporter: HubFavoritesImporter? = null
 
     private val testableAppRepository: AppRepository
         get() = with(AppRepository) {
             initialize(
                 context = mock(),
-                logging = mock(),
+                logging = logging,
                 executionContext = TestExecutionContext,
                 buildConfigProvision = BuildConfigProvider(
                     enableEngelsystemShifts = true,
@@ -110,10 +117,107 @@ class AppRepositoryLoadAndParseScheduleTest {
                 engelsystemRepository = mock(),
                 sharedPreferencesRepository = sharedPreferencesRepository,
                 settingsRepository = settingsRepository,
-                sessionsTransformer = sessionsTransformer
+                sessionsTransformer = sessionsTransformer,
+                hubFavoritesImporter = hubImporter,
             )
             return this
         }
+
+    @Test
+    fun `imports Hub favorites after the schedule is parsed`() = runTest {
+        var imports = 0
+        hubImporter = object : HubFavoritesImporter {
+            override suspend fun importFavorites(): HubImportResult? {
+                imports++
+                return null
+            }
+        }
+        whenever(metaDatabaseRepository.query()) doReturn DatabaseMeta(numDays = 1)
+        whenever(settingsRepository.getEngelsystemShiftsUrl()) doReturn EMPTY_ENGELSYSTEM_URL
+        val repository = testableAppRepository
+        repository.loadSchedule(isUserRequest = true)
+        scheduleNetworkRepository.onFetchScheduleFinished(createFetchScheduleResult(NetworkHttpStatus.HTTP_OK))
+        advanceUntilIdle()
+        assertThat(imports).isEqualTo(0)
+
+        scheduleNetworkRepository.onParsingDone(true, "1.0")
+        advanceUntilIdle()
+        assertThat(imports).isEqualTo(1)
+    }
+
+    @Test
+    fun `unchanged schedule waits for Hub import completion`() = runTest {
+        val finishImport = CompletableDeferred<Unit>()
+        var imports = 0
+        var completed = false
+        hubImporter = object : HubFavoritesImporter {
+            override suspend fun importFavorites(): HubImportResult? {
+                imports++
+                finishImport.await()
+                return null
+            }
+        }
+        whenever(metaDatabaseRepository.query()) doReturn DatabaseMeta(numDays = 1)
+        whenever(settingsRepository.getEngelsystemShiftsUrl()) doReturn EMPTY_ENGELSYSTEM_URL
+        val repository = testableAppRepository
+        repository.loadSchedule(isUserRequest = false, onHubFavoritesImportDone = { completed = true })
+        scheduleNetworkRepository.onFetchScheduleFinished(createFetchScheduleResult(NetworkHttpStatus.HTTP_NOT_MODIFIED))
+        advanceUntilIdle()
+        assertThat(imports).isEqualTo(1)
+        assertThat(completed).isFalse()
+
+        finishImport.complete(Unit)
+        advanceUntilIdle()
+        assertThat(completed).isTrue()
+    }
+
+    @Test
+    fun `does not import Hub favorites after a failed fetch or parse`() = runTest {
+        var imports = 0
+        hubImporter = object : HubFavoritesImporter {
+            override suspend fun importFavorites(): HubImportResult? {
+                imports++
+                return null
+            }
+        }
+        whenever(metaDatabaseRepository.query()) doReturn DatabaseMeta(numDays = 1)
+        whenever(settingsRepository.getEngelsystemShiftsUrl()) doReturn EMPTY_ENGELSYSTEM_URL
+        val repository = testableAppRepository
+        repository.loadSchedule(isUserRequest = false)
+        scheduleNetworkRepository.onFetchScheduleFinished(createFetchScheduleResult(NetworkHttpStatus.HTTP_NOT_FOUND))
+        repository.loadSchedule(isUserRequest = false)
+        scheduleNetworkRepository.onFetchScheduleFinished(createFetchScheduleResult(NetworkHttpStatus.HTTP_OK))
+        scheduleNetworkRepository.onParsingDone(false, "1.0")
+        advanceUntilIdle()
+        assertThat(imports).isEqualTo(0)
+    }
+
+    @Test
+    fun `reports Hub import completion even when the import fails`() = runTest {
+        var completed = false
+        hubImporter = object : HubFavoritesImporter {
+            override suspend fun importFavorites(): HubImportResult? = throw IOException("offline")
+        }
+        whenever(metaDatabaseRepository.query()) doReturn DatabaseMeta(numDays = 1)
+        whenever(settingsRepository.getEngelsystemShiftsUrl()) doReturn EMPTY_ENGELSYSTEM_URL
+        val repository = testableAppRepository
+        repository.loadSchedule(isUserRequest = false, onHubFavoritesImportDone = { completed = true })
+        scheduleNetworkRepository.onFetchScheduleFinished(createFetchScheduleResult(NetworkHttpStatus.HTTP_NOT_MODIFIED))
+        advanceUntilIdle()
+        assertThat(completed).isTrue()
+        verify(logging).report("AppRepository", "Hub favorites import failed")
+    }
+
+    @Test
+    fun `unchanged schedule completes when Hub integration is disabled`() = runTest {
+        var completed = false
+        whenever(metaDatabaseRepository.query()) doReturn DatabaseMeta(numDays = 1)
+        whenever(settingsRepository.getEngelsystemShiftsUrl()) doReturn EMPTY_ENGELSYSTEM_URL
+        val repository = testableAppRepository
+        repository.loadSchedule(isUserRequest = false, onHubFavoritesImportDone = { completed = true })
+        scheduleNetworkRepository.onFetchScheduleFinished(createFetchScheduleResult(NetworkHttpStatus.HTTP_NOT_MODIFIED))
+        assertThat(completed).isTrue()
+    }
 
     @Test
     fun `loadScheduleState emits InitialFetching when invoking loadSchedule for the first time`() =

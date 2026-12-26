@@ -4,9 +4,13 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import info.metadude.android.eventfahrplan.commons.temporal.Moment
+import nerd.tuxmobil.fahrplan.congress.BuildConfig
 import nerd.tuxmobil.fahrplan.congress.commons.DateFormatterDelegate
 import nerd.tuxmobil.fahrplan.congress.commons.DaySeparatorFactory
 import nerd.tuxmobil.fahrplan.congress.commons.ResourceResolver
+import nerd.tuxmobil.fahrplan.congress.hub.DefaultHubFavoritesImporter
+import nerd.tuxmobil.fahrplan.congress.hub.HubFavoritesApi
+import nerd.tuxmobil.fahrplan.congress.hub.HubTokenStore
 import nerd.tuxmobil.fahrplan.congress.repositories.AppExecutionContext
 import nerd.tuxmobil.fahrplan.congress.repositories.AppRepository
 import nerd.tuxmobil.fahrplan.congress.search.DefaultSearchResultParameterFactory
@@ -45,6 +49,11 @@ class FavoritesViewModelFactory(
             simpleSessionFormat = SimpleSessionFormat(),
             jsonSessionFormat = JsonSessionFormat(),
             searchResultParameterFactory = searchResultParameterFactory,
+            hubFavoritesImporter = if (BuildConfig.ENABLE_HUB_FAVORITES) {
+                DefaultHubFavoritesImporter(HubTokenStore(context), HubFavoritesApi(), AppRepository, AppExecutionContext)
+            } else {
+                null
+            },
         ) as T
     }
 

@@ -68,6 +68,17 @@
         Der Fahrplan wurde aktualisiert.
     </string>
     <string name="settings">Einstellungen</string>
+    <string name="hub_favorites_title">Hub-Favoriten</string>
+    <string name="hub_favorites_token_title">Hub-API-Token</string>
+    <string name="hub_favorites_token_configured">Token gespeichert. Hub-Favoriten werden beim Laden der Favoriten und beim Aktualisieren des Fahrplans ergänzt.</string>
+    <string name="hub_favorites_token_not_configured">Hub-Konto verbinden, um Favoriten zu importieren.</string>
+    <string name="hub_favorites_token_instructions">Erstelle im Hub einen persönlichen API-Token mit ausschließlich read_public und read_favorites. Füge ihn hier ein. Hub-Favoriten werden in der App ergänzt; App-Favoriten werden weder entfernt noch an den Hub übertragen.</string>
+    <string name="hub_favorites_token_open_hub">Hub-API-Tokens öffnen</string>
+    <string name="hub_favorites_token_remove">Verbindung trennen</string>
+    <string name="hub_favorites_token_storage_failed">Token konnte nicht gespeichert oder entfernt werden.</string>
+    <string name="hub_favorites_auth_failed">Hub-Favoriten: Token abgelaufen, ungültig oder ohne nötige Berechtigungen. Prüfe die Einstellungen.</string>
+    <string name="hub_favorites_import_failed">Hub-Favoriten konnten nicht importiert werden. Prüfe Verbindung und Fahrplan.</string>
+    <string name="hub_favorites_import_result">Hub-Favoriten: %1$d ergänzt, %2$d nicht im App-Fahrplan.</string>
     <string name="session_details_screen_name">Details</string>
     <string name="session_details_section_title_track">Themenfeld</string>
     <string name="session_details_section_title_session_online">Event online</string>

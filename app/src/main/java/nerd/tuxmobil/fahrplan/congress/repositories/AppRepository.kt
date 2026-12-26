@@ -11,6 +11,7 @@ import info.metadude.android.eventfahrplan.commons.temporal.Moment
 import info.metadude.android.eventfahrplan.database.extensions.toContentValue
 import info.metadude.android.eventfahrplan.database.extensions.toContentValues
 import info.metadude.android.eventfahrplan.database.models.ColumnStatistic
+import info.metadude.android.eventfahrplan.database.models.Favorite
 import info.metadude.android.eventfahrplan.database.repositories.AlarmsDatabaseRepository
 import info.metadude.android.eventfahrplan.database.repositories.FavoritesDatabaseRepository
 import info.metadude.android.eventfahrplan.database.repositories.MetaDatabaseRepository
@@ -63,6 +64,10 @@ import nerd.tuxmobil.fahrplan.congress.details.SessionDetailsRepository
 import nerd.tuxmobil.fahrplan.congress.engelsystem.EngelsystemUriParser
 import nerd.tuxmobil.fahrplan.congress.engelsystem.EngelsystemUriParsingResult
 import nerd.tuxmobil.fahrplan.congress.exceptions.AppExceptionHandler
+import nerd.tuxmobil.fahrplan.congress.hub.HubAuthenticationException
+import nerd.tuxmobil.fahrplan.congress.hub.HubFavoritesImporter
+import nerd.tuxmobil.fahrplan.congress.hub.HubImportResult
+import nerd.tuxmobil.fahrplan.congress.hub.matchHubFavorites
 import nerd.tuxmobil.fahrplan.congress.models.Alarm
 import nerd.tuxmobil.fahrplan.congress.models.ConferenceTimeFrame
 import nerd.tuxmobil.fahrplan.congress.models.ConferenceTimeFrame.Known
@@ -84,6 +89,8 @@ import nerd.tuxmobil.fahrplan.congress.schedule.Conference
 import nerd.tuxmobil.fahrplan.congress.schedule.FahrplanViewModel
 import nerd.tuxmobil.fahrplan.congress.search.SearchRepository
 import okhttp3.OkHttpClient
+import java.io.IOException
+import java.security.GeneralSecurityException
 import info.metadude.android.eventfahrplan.database.models.Meta as MetaDatabaseModel
 import info.metadude.android.eventfahrplan.database.models.Session as SessionDatabaseModel
 import info.metadude.android.eventfahrplan.network.models.Meta as MetaNetworkModel
@@ -132,6 +139,7 @@ object AppRepository : SearchRepository,
     private lateinit var roomStatesRepository: RoomStatesRepository
     private lateinit var sessionsTransformer: SessionsTransformer
     private lateinit var scheduleSource: ScheduleSource
+    private var hubFavoritesImporter: HubFavoritesImporter? = null
 
     private val mutableLoadScheduleState = MutableSharedFlow<LoadScheduleState>(
         replay = 1,
@@ -467,6 +475,7 @@ object AppRepository : SearchRepository,
                 logging = logging,
                 useLegacySessionId = buildConfigProvision.useLegacySessionIdInsteadOfGuid,
             ),
+            hubFavoritesImporter: HubFavoritesImporter? = null,
     ) {
         this.logging = logging
         this.executionContext = executionContext
@@ -483,6 +492,7 @@ object AppRepository : SearchRepository,
         this.roomStatesRepository = roomStatesRepository
         this.sessionsTransformer = sessionsTransformer
         this.scheduleSource = scheduleSource
+        this.hubFavoritesImporter = hubFavoritesImporter
 
         observeLoadScheduleState()
     }
@@ -510,14 +520,42 @@ object AppRepository : SearchRepository,
         onFetchingDone: (fetchScheduleResult: FetchScheduleResult) -> Unit = {},
         onParsingDone: (parseScheduleResult: ParseResult) -> Unit = {},
         onLoadingShiftsDone: (loadShiftsResult: LoadShiftsResult) -> Unit = {},
+        onHubFavoritesImportDone: () -> Unit = {},
     ) {
         scheduleSource.loadSchedule(
             meta = readMeta(),
             isUserRequest = isUserRequest,
-            onFetchingDone = onFetchingDone,
-            onParsingDone = onParsingDone,
+            onFetchingDone = { result ->
+                onFetchingDone(result)
+                if (result.isNotModified) importHubFavoritesAfterSchedule(onHubFavoritesImportDone)
+            },
+            onParsingDone = { result ->
+                onParsingDone(result)
+                if (result.isSuccess) importHubFavoritesAfterSchedule(onHubFavoritesImportDone)
+            },
             onLoadShifts = { loadShifts(onLoadingShiftsDone) },
         )
+    }
+
+    private fun importHubFavoritesAfterSchedule(onDone: () -> Unit) {
+        val importer = hubFavoritesImporter
+        if (importer == null) {
+            onDone()
+            return
+        }
+        networkScope.launchNamed("importHubFavoritesAfterSchedule") {
+            try {
+                importer.importFavorites()
+            } catch (_: HubAuthenticationException) {
+                logging.report(LOG_TAG, "Hub favorites authentication failed")
+            } catch (_: IOException) {
+                logging.report(LOG_TAG, "Hub favorites import failed")
+            } catch (_: GeneralSecurityException) {
+                logging.report(LOG_TAG, "Hub favorites token storage failed")
+            } finally {
+                onDone()
+            }
+        }
     }
 
     /**
@@ -879,6 +917,7 @@ object AppRepository : SearchRepository,
             favoritesDatabaseRepository.query()
 
     @WorkerThread
+    @Synchronized
     fun updateFavorite(session: SessionAppModel) {
         val favoriteDatabaseModel = session.toFavoriteDatabaseModel()
         val values = favoriteDatabaseModel.toContentValues()
@@ -893,6 +932,36 @@ object AppRepository : SearchRepository,
     }
 
     @WorkerThread
+    @Synchronized
+    fun importHubFavorites(eventIds: Set<String>): HubImportResult {
+        val sessions = sessionsDatabaseRepository.querySessionsOrderedByDateUtc()
+        if (sessions.isEmpty()) throw IOException("No schedule available for Hub favorites import")
+        val existing = readFavorites().filter { it.isFavorite }.map { it.sessionId }.toSet()
+        val matching = matchHubFavorites(eventIds, sessions, existing)
+        var added = 0
+        try {
+            for (sessionId in matching.sessionIds) {
+                val favorite = Favorite(sessionId, true)
+                if (favoritesDatabaseRepository.update(favorite.toContentValues(), sessionId) == DATABASE_UPDATE_ERROR) {
+                    throw IOException("Could not save Hub favorite")
+                }
+                added++
+            }
+        } finally {
+            if (added > 0) {
+                refreshFavoriteSessions()
+                refreshChangedSessions()
+                refreshSessions()
+                refreshSelectedSession()
+                refreshRoomStates()
+                refreshUncanceledSessions()
+            }
+        }
+        return HubImportResult(added = added, unavailable = matching.unavailable)
+    }
+
+    @WorkerThread
+    @Synchronized
     fun deleteFavorites(vararg sessionIds: String) {
         if (favoritesDatabaseRepository.delete(sessionIds.toSet()) > 0) {
             refreshFavoriteSessions()
@@ -905,6 +974,7 @@ object AppRepository : SearchRepository,
     }
 
     @WorkerThread
+    @Synchronized
     fun deleteAllFavorites() {
         if (favoritesDatabaseRepository.deleteAll() > 0) {
             refreshFavoriteSessions()
