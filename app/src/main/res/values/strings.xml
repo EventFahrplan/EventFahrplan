@@ -71,6 +71,17 @@
         The schedule has been updated.
     </string>
     <string name="settings">Settings</string>
+    <string name="hub_favorites_title">Hub favorites</string>
+    <string name="hub_favorites_token_title">Hub API token</string>
+    <string name="hub_favorites_token_configured">Token saved. Hub favorites are added when you open Favorites and when you update the schedule.</string>
+    <string name="hub_favorites_token_not_configured">Connect a Hub account to import favorites.</string>
+    <string name="hub_favorites_token_instructions">Create a personal API token in the Hub with only read_public and read_favorites enabled. Paste it here. Your existing app favorites are kept.</string>
+    <string name="hub_favorites_token_open_hub">Open Hub API tokens</string>
+    <string name="hub_favorites_token_remove">Disconnect</string>
+    <string name="hub_favorites_token_storage_failed">Could not save or remove the token.</string>
+    <string name="hub_favorites_auth_failed">Hub favorites: token expired, invalid, or missing required permissions. Check Settings.</string>
+    <string name="hub_favorites_import_failed">Could not import Hub favorites. Check your connection and schedule.</string>
+    <string name="hub_favorites_import_result">Hub favorites: %1$d added, %2$d not in the app schedule.</string>
     <string name="session_details_screen_name">Details</string>
     <string name="session_details_session_id" translatable="false">
         ID: <xliff:g example="5001a" id="id">%s</xliff:g>
