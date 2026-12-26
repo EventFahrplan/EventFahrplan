@@ -75,7 +75,6 @@ could look like:
 * [c3nav][c3nav-github] — Indoor navigation to session rooms
 * [Engelsystem][engelsystem-website] — Volunteer shift coordination at large events
 * [Chaosflix][chaosflix-github] — Share favorites with the media.ccc.de Android app
-* [CCC Hub (40C3)](docs/HUB-FAVORITES.md) — Optionally import Hub favorites into the app
 * In-app session feedback via [Frab][frab-website] or [Pretalx][pretalx-website]
 * [FOSDEM room status][fosdem-room-status-website] — Live room capacity at FOSDEM
 
