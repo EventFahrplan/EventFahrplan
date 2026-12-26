@@ -139,6 +139,7 @@ object AppRepository : SearchRepository,
     private lateinit var roomStatesRepository: RoomStatesRepository
     private lateinit var sessionsTransformer: SessionsTransformer
     private lateinit var scheduleSource: ScheduleSource
+    private var hubFavoritesImporter: HubFavoritesImporter? = null
 
     private val mutableLoadScheduleState = MutableSharedFlow<LoadScheduleState>(
         replay = 1,
@@ -474,6 +475,7 @@ object AppRepository : SearchRepository,
                 logging = logging,
                 useLegacySessionId = buildConfigProvision.useLegacySessionIdInsteadOfGuid,
             ),
+            hubFavoritesImporter: HubFavoritesImporter? = null,
     ) {
         this.logging = logging
         this.executionContext = executionContext
@@ -490,6 +492,7 @@ object AppRepository : SearchRepository,
         this.roomStatesRepository = roomStatesRepository
         this.sessionsTransformer = sessionsTransformer
         this.scheduleSource = scheduleSource
+        this.hubFavoritesImporter = hubFavoritesImporter
 
         observeLoadScheduleState()
     }
@@ -517,14 +520,42 @@ object AppRepository : SearchRepository,
         onFetchingDone: (fetchScheduleResult: FetchScheduleResult) -> Unit = {},
         onParsingDone: (parseScheduleResult: ParseResult) -> Unit = {},
         onLoadingShiftsDone: (loadShiftsResult: LoadShiftsResult) -> Unit = {},
+        onHubFavoritesImportDone: () -> Unit = {},
     ) {
         scheduleSource.loadSchedule(
             meta = readMeta(),
             isUserRequest = isUserRequest,
-            onFetchingDone = onFetchingDone,
-            onParsingDone = onParsingDone,
+            onFetchingDone = { result ->
+                onFetchingDone(result)
+                if (result.isNotModified) importHubFavoritesAfterSchedule(onHubFavoritesImportDone)
+            },
+            onParsingDone = { result ->
+                onParsingDone(result)
+                if (result.isSuccess) importHubFavoritesAfterSchedule(onHubFavoritesImportDone)
+            },
             onLoadShifts = { loadShifts(onLoadingShiftsDone) },
         )
+    }
+
+    private fun importHubFavoritesAfterSchedule(onDone: () -> Unit) {
+        val importer = hubFavoritesImporter
+        if (importer == null) {
+            onDone()
+            return
+        }
+        networkScope.launchNamed("importHubFavoritesAfterSchedule") {
+            try {
+                importer.importFavorites()
+            } catch (_: HubAuthenticationException) {
+                logging.report(LOG_TAG, "Hub favorites authentication failed")
+            } catch (_: IOException) {
+                logging.report(LOG_TAG, "Hub favorites import failed")
+            } catch (_: GeneralSecurityException) {
+                logging.report(LOG_TAG, "Hub favorites token storage failed")
+            } finally {
+                onDone()
+            }
+        }
     }
 
     /**
