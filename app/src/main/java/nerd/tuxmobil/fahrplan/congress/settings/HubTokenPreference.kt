@@ -24,8 +24,10 @@ import java.security.GeneralSecurityException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import nerd.tuxmobil.fahrplan.congress.BuildConfig
 import nerd.tuxmobil.fahrplan.congress.R
 import nerd.tuxmobil.fahrplan.congress.hub.HubTokenStore
+import nerd.tuxmobil.fahrplan.congress.hub.requireHubHttpsUrl
 import nerd.tuxmobil.fahrplan.congress.settings.widgets.ClickPreference
 import nerd.tuxmobil.fahrplan.congress.settings.widgets.PreferenceCategory
 
@@ -33,6 +35,7 @@ import nerd.tuxmobil.fahrplan.congress.settings.widgets.PreferenceCategory
 internal fun HubTokenPreference() {
     val context = LocalContext.current
     val tokenStore = remember(context) { HubTokenStore(context) }
+    val tokenManagementUrl = remember { requireHubHttpsUrl(BuildConfig.HUB_TOKEN_MANAGEMENT_URL).toString() }
     val scope = rememberCoroutineScope()
     val uriHandler = LocalUriHandler.current
     var configured by remember { mutableStateOf(tokenStore.isConfigured()) }
@@ -64,7 +67,7 @@ internal fun HubTokenPreference() {
                 Column {
                     Text(stringResource(R.string.hub_favorites_token_instructions))
                     TextButton(onClick = {
-                        uriHandler.openUri("https://events.ccc.de/congress/2026/hub/accounts/api_tokens/")
+                        uriHandler.openUri(tokenManagementUrl)
                     }) {
                         Text(stringResource(R.string.hub_favorites_token_open_hub))
                     }

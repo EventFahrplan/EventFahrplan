@@ -1,16 +1,18 @@
 # Import CCC Hub favorites
 
-The 40C3 app can optionally import favorites from the CCC Hub. This is a one-way import from the Hub
-to the app, not two-way synchronization.
+Apps configured for a CCC Hub event can optionally import favorites from that event's Hub. This is a
+one-way import from the Hub to the app, not two-way synchronization.
 
 ## Connect your account
 
-1. In the [40C3 Hub API token settings](https://events.ccc.de/congress/2026/hub/accounts/api_tokens/),
-   create a personal API token with only `read_public` and `read_favorites` enabled.
+1. In the Hub's API token settings, create a personal API token with only `read_public` and
+   `read_favorites` enabled. The app provides a link to the settings page for its event.
 2. In the app, open **Settings > Hub favorites** and enter the token.
 
 Keep the token private. The app stores it encrypted using Android Keystore and excludes it from
 device backups.
+Tokens are stored separately for each configured Hub API URL. When an app changes to another event,
+connect again with a token for that event.
 
 ## How the import works
 

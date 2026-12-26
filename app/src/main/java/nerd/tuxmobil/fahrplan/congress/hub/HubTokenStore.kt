@@ -7,19 +7,22 @@ import android.util.AtomicFile
 import java.io.File
 import java.io.IOException
 import java.security.KeyStore
+import java.security.MessageDigest
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
+import nerd.tuxmobil.fahrplan.congress.BuildConfig
 
-internal class HubTokenStore(context: Context) {
+internal class HubTokenStore(context: Context, apiUrl: String = BuildConfig.HUB_FAVORITES_API_URL) {
 
-    private val file = AtomicFile(File(context.applicationContext.noBackupFilesDir, "hub-token"))
+    private val tokenFile = hubTokenFile(context.applicationContext.noBackupFilesDir, apiUrl)
+    private val file = AtomicFile(tokenFile)
 
-    fun isConfigured(): Boolean = synchronized(lock) { file.baseFile.exists() }
+    fun isConfigured(): Boolean = synchronized(lock) { tokenFile.exists() }
 
     fun read(): String? = synchronized(lock) {
-        if (!file.baseFile.exists()) return null
+        if (!tokenFile.exists()) return null
         val encrypted = file.readFully()
         if (encrypted.size <= IV_SIZE) throw IOException("Invalid Hub token storage")
         val key = existingKey() ?: throw IOException("Hub token key is unavailable")
@@ -45,7 +48,7 @@ internal class HubTokenStore(context: Context) {
 
     fun clear() = synchronized(lock) {
         file.delete()
-        if (file.baseFile.exists()) throw IOException("Could not remove Hub token")
+        if (tokenFile.exists()) throw IOException("Could not remove Hub token")
     }
 
     fun <T> withTokenIfUnchanged(token: String, action: () -> T): T? = synchronized(lock) {
@@ -77,4 +80,15 @@ internal class HubTokenStore(context: Context) {
         const val IV_SIZE = 12
         val lock = Any()
     }
+}
+
+internal fun hubTokenFile(directory: File, apiUrl: String): File {
+    val url = requireHubHttpsUrl(apiUrl).toString()
+    // Retain tokens written before Hub URLs became flavor-specific.
+    if (url == "https://api.events.ccc.de/congress/2026/events/") {
+        return File(directory, "hub-token")
+    }
+    val digest = MessageDigest.getInstance("SHA-256").digest(url.toByteArray(Charsets.UTF_8))
+    val name = digest.joinToString("") { "%02x".format(it) }
+    return File(directory, "hub-token-$name")
 }

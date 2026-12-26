@@ -54,6 +54,23 @@ class HubFavoritesApiTest {
     }
 
     @Test
+    fun `configured event endpoint is used for requests`() {
+        responses.add(200 to page(emptyList(), page = 1, total = 0))
+        val api = HubFavoritesApi(client, "https://hub.example/congress/2027/v2/events/")
+
+        api.fetch("example-token")
+
+        assertThat(requests.single().url.encodedPath).isEqualTo("/congress/2027/v2/events/")
+    }
+
+    @Test
+    fun `rejects insecure or credential-bearing Hub URLs`() {
+        assertThrows<IllegalArgumentException> { HubFavoritesApi(client, "http://hub.example/events/") }
+        assertThrows<IllegalArgumentException> { HubFavoritesApi(client, "https://user@hub.example/events/") }
+        assertThrows<IllegalArgumentException> { HubFavoritesApi(client, "https://hub.example/events/#fragment") }
+    }
+
+    @Test
     fun `fetch refuses to return partial results when a later page fails`() {
         responses.add(200 to page((1L..100L).map { UUID(0, it).toString() }, page = 1, total = 101))
         responses.add(500 to "{}")

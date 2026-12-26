@@ -6,6 +6,8 @@ import com.squareup.moshi.JsonDataException
 import com.squareup.moshi.Moshi
 import java.io.IOException
 import java.util.UUID
+import nerd.tuxmobil.fahrplan.congress.BuildConfig
+import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -15,8 +17,9 @@ internal class HubFavoritesApi(
         .followRedirects(false)
         .followSslRedirects(false)
         .build(),
-    private val url: String = "https://api.events.ccc.de/congress/2026/events/",
+    url: String = BuildConfig.HUB_FAVORITES_API_URL,
 ) {
+    private val url = requireHubHttpsUrl(url)
     private val adapter = Moshi.Builder().build().adapter(HubEventsPage::class.java)
 
     fun fetch(token: String): Set<String> {
@@ -25,7 +28,7 @@ internal class HubFavoritesApi(
         var expectedTotal: Int? = null
         var expectedPageSize: Int? = null
         while (true) {
-            val pageUrl = url.toHttpUrl().newBuilder()
+            val pageUrl = url.newBuilder()
                 .addQueryParameter("favorited", "true")
                 .addQueryParameter("pageSize", "100")
                 .addQueryParameter("page", pageNumber.toString())
@@ -69,6 +72,12 @@ internal class HubFavoritesApi(
             if (offset + page.data.size >= pagination.total) return eventIds
             pageNumber++
         }
+    }
+}
+
+internal fun requireHubHttpsUrl(value: String): HttpUrl = value.toHttpUrl().also { url ->
+    require(url.isHttps && url.username.isEmpty() && url.password.isEmpty() && url.fragment == null) {
+        "Hub URL must use HTTPS and must not contain credentials or a fragment"
     }
 }
 
