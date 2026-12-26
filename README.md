@@ -75,20 +75,9 @@ could look like:
 * [c3nav][c3nav-github] — Indoor navigation to session rooms
 * [Engelsystem][engelsystem-website] — Volunteer shift coordination at large events
 * [Chaosflix][chaosflix-github] — Share favorites with the media.ccc.de Android app
-* CCC Hub (40C3) — Optionally import Hub favorites into the app using a personal API token
+* [CCC Hub (40C3)](docs/HUB-FAVORITES.md) — Optionally import Hub favorites into the app
 * In-app session feedback via [Frab][frab-website] or [Pretalx][pretalx-website]
 * [FOSDEM room status][fosdem-room-status-website] — Live room capacity at FOSDEM
-
-For the CCC Hub integration, create a personal Hub API token with `read_public` and
-`read_favorites`, then enter it under **Settings > Hub favorites**. The app reads Hub favorites
-when the favorites screen opens and after successful schedule updates, including when the schedule
-is unchanged. Scheduled background updates also import Hub favorites. The app adds matching
-sessions to local favorites; it never removes local favorites or changes Hub favorites. Events
-absent from the app's schedule cannot be imported.
-If a favorite is removed only in the app, a later import adds it again while it remains favored
-in the Hub.
-The token is encrypted using Android Keystore and is excluded from device backups. Disconnecting
-removes the local token; revoke it in the Hub separately if it should no longer be valid.
 
 ## Getting started
 

@@ -73,9 +73,9 @@
     <string name="settings">Settings</string>
     <string name="hub_favorites_title">Hub favorites</string>
     <string name="hub_favorites_token_title">Hub API token</string>
-    <string name="hub_favorites_token_configured">Token saved. Hub favorites are added when you open Favorites and when you update the schedule.</string>
+    <string name="hub_favorites_token_configured">Token saved. Hub favorites are added when Favorites loads and when you update the schedule.</string>
     <string name="hub_favorites_token_not_configured">Connect a Hub account to import favorites.</string>
-    <string name="hub_favorites_token_instructions">Create a personal API token in the Hub with only read_public and read_favorites enabled. Paste it here. Your existing app favorites are kept.</string>
+    <string name="hub_favorites_token_instructions">Create a personal API token in the Hub with only read_public and read_favorites enabled. Paste it here. Hub favorites are added to the app; app favorites are not removed or sent to the Hub.</string>
     <string name="hub_favorites_token_open_hub">Open Hub API tokens</string>
     <string name="hub_favorites_token_remove">Disconnect</string>
     <string name="hub_favorites_token_storage_failed">Could not save or remove the token.</string>
