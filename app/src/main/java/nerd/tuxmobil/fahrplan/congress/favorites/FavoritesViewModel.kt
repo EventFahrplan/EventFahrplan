@@ -25,11 +25,15 @@ import nerd.tuxmobil.fahrplan.congress.favorites.FavoritesViewEvent.OnDeleteAllW
 import nerd.tuxmobil.fahrplan.congress.favorites.FavoritesViewEvent.OnItemClick
 import nerd.tuxmobil.fahrplan.congress.favorites.FavoritesViewEvent.OnShareClick
 import nerd.tuxmobil.fahrplan.congress.favorites.FavoritesViewEvent.OnShareToChaosflixClick
+import nerd.tuxmobil.fahrplan.congress.hub.HubAuthenticationException
+import nerd.tuxmobil.fahrplan.congress.hub.HubFavoritesImporter
 import nerd.tuxmobil.fahrplan.congress.repositories.AppRepository
 import nerd.tuxmobil.fahrplan.congress.repositories.ExecutionContext
 import nerd.tuxmobil.fahrplan.congress.search.SearchResultParameterFactory
 import nerd.tuxmobil.fahrplan.congress.sharing.JsonSessionFormat
 import nerd.tuxmobil.fahrplan.congress.sharing.SimpleSessionFormat
+import java.io.IOException
+import java.security.GeneralSecurityException
 
 class FavoritesViewModel(
     private val repository: AppRepository,
@@ -37,6 +41,7 @@ class FavoritesViewModel(
     private val simpleSessionFormat: SimpleSessionFormat,
     private val jsonSessionFormat: JsonSessionFormat,
     private val searchResultParameterFactory: SearchResultParameterFactory,
+    private val hubFavoritesImporter: HubFavoritesImporter? = null,
 ) : ViewModel() {
 
     private val mutableUiState = MutableStateFlow<FavoritesUiState>(Loading)
@@ -49,6 +54,22 @@ class FavoritesViewModel(
     val effects = mutableEffects.receiveAsFlow()
 
     init {
+        if (hubFavoritesImporter != null) {
+            viewModelScope.launch {
+                try {
+                    val result = hubFavoritesImporter.importFavorites()
+                    if (result != null && (result.added > 0 || result.unavailable > 0)) {
+                        sendEffect(FavoritesEffect.HubImported(result))
+                    }
+                } catch (_: HubAuthenticationException) {
+                    sendEffect(FavoritesEffect.HubAuthenticationFailed)
+                } catch (_: IOException) {
+                    sendEffect(FavoritesEffect.HubImportFailed)
+                } catch (_: GeneralSecurityException) {
+                    sendEffect(FavoritesEffect.HubImportFailed)
+                }
+            }
+        }
         launch {
             val useDeviceTimeZone = repository.readUseDeviceTimeZoneEnabled()
             repository.favoriteSessions
